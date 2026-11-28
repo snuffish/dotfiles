@@ -20,7 +20,7 @@ const decode = (part: string) => {
 }
 
 const SHAPES = [
-  // grutbildning@vs-ssh.visualstudio.com:v3/grutbildning/PRIIS/GR.PRIIS, git@ssh.dev.azure.com:v3/org/project/repo
+  // contoso@vs-ssh.visualstudio.com:v3/contoso/Shop/GR.PRIIS, git@ssh.dev.azure.com:v3/org/project/repo
   /:v3\/([^/]+)\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/,
   // https://org@dev.azure.com/org/project/_git/repo
   /dev\.azure\.com\/([^/]+)\/([^/]+)\/_git\/([^/]+?)(?:\.git)?\/?$/,
@@ -66,6 +66,16 @@ const PR_FIELDS =
   'head:lastMergeSourceCommit.commitId,target:targetRefName,' +
   'reviewers:reviewers[].{name:displayName,vote:vote,isRequired:isRequired}}'
 
+/** A PR as the /prs pane lists it; parsed in browse.ts. */
+const ROW_FIELDS =
+  '{id:pullRequestId,title:title,status:status,isDraft:isDraft,' +
+  'author:createdBy.displayName,authorId:createdBy.id,created:creationDate,' +
+  'source:sourceRefName,target:targetRefName,labels:labels[].name,' +
+  'reviewers:reviewers[].{id:id,name:displayName,vote:vote,isRequired:isRequired}}'
+
+/** Azure DevOps' application id, for `az rest --resource`. */
+const ADO_RESOURCE = '499b84ac-1321-427f-aa17-267ca6975798'
+
 /** `az` reads of the branch's pull request; `-o json` on each, parsed in status.ts. */
 export const az = {
   prs: (repo: AdoRepo, branch: string) => [
@@ -83,7 +93,7 @@ export const az = {
     'az', 'repos', 'pr', 'policy', 'list', '--id', String(id), '--org', orgUrlOf(repo),
     '--query',
     '[].{name:configuration.type.displayName,display:configuration.settings.displayName,' +
-      'status:status,buildId:context.buildId,isExpired:context.isExpired}',
+      'status:status,buildId:context.buildId,isExpired:context.isExpired,isBlocking:configuration.isBlocking}',
     '-o', 'json',
   ],
   workItems: (repo: AdoRepo, id: number) => [
@@ -99,5 +109,23 @@ export const az = {
     '--api-version', '7.1',
     '--query', 'value[?!isDeleted].{status:status,type:comments[0].commentType}',
     '-o', 'json',
+  ],
+  /** The /prs pane's list: every active PR (Active, Mine and Review filter it), or the latest completed ones. */
+  list: (repo: AdoRepo, status: 'active' | 'completed') => [
+    'az', 'repos', 'pr', 'list',
+    '--org', orgUrlOf(repo), '--project', repo.project, '--repository', repo.repository,
+    '--status', status, '--top', status === 'active' ? '100' : '30',
+    '--query', `[].${ROW_FIELDS}`, '-o', 'json',
+  ],
+  /** One PR for the /prs pane's detail, with its full description. */
+  show: (repo: AdoRepo, id: number) => [
+    'az', 'repos', 'pr', 'show', '--id', String(id), '--org', orgUrlOf(repo),
+    '--query', `${ROW_FIELDS.slice(0, -1)},mergeStatus:mergeStatus,description:description}`, '-o', 'json',
+  ],
+  /** The signed-in user's Azure DevOps identity id (`az repos` has no "me"); the resource id is Azure DevOps'. */
+  me: (repo: AdoRepo) => [
+    'az', 'rest', '--method', 'get', '--resource', ADO_RESOURCE,
+    '--url', `${orgUrlOf(repo)}/_apis/connectionData`,
+    '--query', 'authenticatedUser.id', '-o', 'tsv',
   ],
 } as const

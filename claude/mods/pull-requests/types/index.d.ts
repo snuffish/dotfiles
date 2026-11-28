@@ -66,8 +66,69 @@ export type PrReport = {
   remote: PrRemote | null
 }
 
+/** The /prs pane's list tabs. Active, Mine and Review filter one read of the active PRs. */
+export type BrowseTab = 'active' | 'mine' | 'review' | 'completed'
+
+/** A reviewer as the PR list and the PR detail read it; `id` is the Azure DevOps identity id. */
+export type PrPerson = { id: string; name: string; vote: number; isRequired: boolean }
+
+/** One PR in the pane's list. */
+export type PrRow = {
+  id: number
+  title: string
+  status: string
+  isDraft: boolean
+  author: string
+  authorId: string
+  /** ISO time the PR was created. */
+  created: string
+  /** Branch names without `refs/heads/`. */
+  source: string
+  target: string
+  labels: string[]
+  reviewers: PrPerson[]
+}
+
+/** One `az repos pr list` read: the active PRs (for three tabs) or the completed ones. */
+export type PrListRead = { rows: PrRow[]; error: string | null; fetchedAt: number }
+
+/** A branch policy on the PR: builds, reviewer count, comment resolution, work-item linking. */
+export type PrPolicy = { name: string; status: string; isBlocking: boolean; buildId: number | null; isExpired: boolean }
+
+/** The PR open in the pane's detail view. */
+export type PrDetail = PrRow & {
+  mergeStatus: string
+  description: string
+  url: string
+  policies: PrPolicy[]
+  workItems: PrWorkItem[]
+  openThreads: number
+  resolvedThreads: number
+  /** The first line of an az failure; the rest of the detail is then the list row's. */
+  error: string | null
+  fetchedAt: number
+}
+
+export type BrowserState = {
+  tab: BrowseTab
+  isDraftsHidden: boolean
+  /** The first list row shown: a pane cannot scroll, so Up and Down move this window. */
+  top: number
+  /** The PR whose detail is open; null shows the list. */
+  selected: number | null
+  /** The first description line shown in the detail. */
+  descriptionTop: number
+  /** The signed-in user's identity id, for Mine and Review; null until read or when the read failed. */
+  me: string | null
+  active: PrListRead | null
+  completed: PrListRead | null
+  detail: PrDetail | null
+  /** What is being read now, shown in the pane's header. */
+  loading: string | null
+}
+
 declare module 'claude-code' {
   interface PluginState {
-    'pull-requests': { report: PrReport | null; isExpanded: boolean }
+    'pull-requests': { report: PrReport | null; isExpanded: boolean; browser: BrowserState }
   }
 }

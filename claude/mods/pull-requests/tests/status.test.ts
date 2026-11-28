@@ -6,12 +6,12 @@ import { azErrorOf, buildsOf, ciOf, nextStep, pickPr, threadsOf, withDescription
 import { build, draftPr, REPO } from './fixture'
 
 test('origin URLs of every Azure DevOps shape resolve; others do not', () => {
-  const priis = { org: 'grutbildning', project: 'PRIIS', repository: 'GR.PRIIS' }
-  expect(adoRepoOf('grutbildning@vs-ssh.visualstudio.com:v3/grutbildning/PRIIS/GR.PRIIS\n')).toEqual(priis)
-  expect(adoRepoOf('git@ssh.dev.azure.com:v3/grutbildning/PRIIS/GR.PRIIS')).toEqual(priis)
-  expect(adoRepoOf('https://grutbildning@dev.azure.com/grutbildning/PRIIS/_git/GR.PRIIS')).toEqual(priis)
-  expect(adoRepoOf('https://grutbildning.visualstudio.com/PRIIS/_git/GR.PRIIS')).toEqual(priis)
-  expect(adoRepoOf('https://grutbildning.visualstudio.com/DefaultCollection/PRIIS/_git/GR.PRIIS')).toEqual(priis)
+  const priis = { org: 'contoso', project: 'Shop', repository: 'GR.PRIIS' }
+  expect(adoRepoOf('contoso@vs-ssh.visualstudio.com:v3/contoso/Shop/GR.PRIIS\n')).toEqual(priis)
+  expect(adoRepoOf('git@ssh.dev.azure.com:v3/contoso/Shop/GR.PRIIS')).toEqual(priis)
+  expect(adoRepoOf('https://contoso@dev.azure.com/contoso/Shop/_git/GR.PRIIS')).toEqual(priis)
+  expect(adoRepoOf('https://contoso.visualstudio.com/Shop/_git/GR.PRIIS')).toEqual(priis)
+  expect(adoRepoOf('https://contoso.visualstudio.com/DefaultCollection/Shop/_git/GR.PRIIS')).toEqual(priis)
   expect(adoRepoOf('https://dev.azure.com/org/My%20Project/_git/repo')).toEqual({ org: 'org', project: 'My Project', repository: 'repo' })
   expect(adoRepoOf('git@github.com:someone/else.git')).toBe(null)
 })
@@ -30,7 +30,7 @@ test('the active PR wins over older completed ones; else the newest', () => {
 
 test('the description facts come from pr show, whose text is not cut', () => {
   const pr = pickPr(JSON.stringify([draftPr]), REPO)!
-  const long = `${'x'.repeat(3500)}\n\nResolved: #31500`
+  const long = `${'x'.repeat(3500)}\n\nResolved: #40500`
   expect(withDescription(pr, JSON.stringify({ description: long }))).toMatchObject({ descriptionLength: 3518, hasResolvedLine: true })
   expect(withDescription(pr, JSON.stringify({ description: null }))).toMatchObject({ descriptionLength: 0, hasResolvedLine: false })
   expect(withDescription(pr, 'not json').hasResolvedLine).toBe(false)

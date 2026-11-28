@@ -20,7 +20,7 @@ const asArray = (value: unknown): Record<string, unknown>[] =>
 const str = (value: unknown) => (typeof value === 'string' ? value : '')
 const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0)
 
-/** `Resolved: #31438` (or `Resolves #…`) anywhere in the description, as CLAUDE.local.md's work-item rule writes it. */
+/** `Resolved: #40001` (or `Resolves #…`) anywhere in the description, as CLAUDE.local.md's work-item rule writes it. */
 const RESOLVED_LINE = /\bResolved?s?:?\s*#\d+/i
 
 /**

@@ -1,10 +1,10 @@
 import { az, git } from '../hooks/commands'
 
 export const ROOT = '/work/GR.PRIIS'
-export const REPO = { org: 'grutbildning', project: 'PRIIS', repository: 'GR.PRIIS' }
-export const HEAD = 'd6a3f6fa50b5640a3f1a34319d31ec47c8df3ee8'
-export const BRANCH = 'feature/31438_review'
-export const PR_URL = 'https://dev.azure.com/grutbildning/PRIIS/_git/GR.PRIIS/pullrequest/19300'
+export const REPO = { org: 'contoso', project: 'Shop', repository: 'GR.PRIIS' }
+export const HEAD = '0123456789abcdef0123456789abcdef01234567'
+export const BRANCH = 'feature/40001_review'
+export const PR_URL = 'https://dev.azure.com/contoso/Shop/_git/GR.PRIIS/pullrequest/19300'
 
 type Run = { exitCode: number; stdout: string; stderr: string; isStdoutTruncated: boolean; isStderrTruncated: boolean }
 
@@ -13,7 +13,7 @@ const fail = (stderr = '', exitCode = 1): Run => ({ exitCode, stdout: '', stderr
 
 export const draftPr = {
   id: 19300,
-  title: '#31438: Add the review page',
+  title: '#40001: Add the review page',
   status: 'active',
   isDraft: true,
   mergeStatus: 'succeeded',
@@ -52,7 +52,7 @@ export function runsFor(s: Scenario): Record<string, Run> {
   const ahead = s.ahead === undefined ? 0 : s.ahead
   const runs: Record<string, Run> = {
     [git.top.join(' ')]: ok(`${ROOT}\n`),
-    [git.origin.join(' ')]: ok(`${s.origin ?? 'grutbildning@vs-ssh.visualstudio.com:v3/grutbildning/PRIIS/GR.PRIIS'}\n`),
+    [git.origin.join(' ')]: ok(`${s.origin ?? 'contoso@vs-ssh.visualstudio.com:v3/contoso/Shop/GR.PRIIS'}\n`),
     [git.branch.join(' ')]: branch === null ? fail() : ok(`${branch}\n`),
     [git.head.join(' ')]: ok(`${HEAD}\n`),
     [git.status.join(' ')]: ok(s.dirty ?? ''),
@@ -65,10 +65,10 @@ export function runsFor(s: Scenario): Record<string, Run> {
   if (branch !== null) {
     runs[az.prs(REPO, branch).join(' ')] = typeof s.prs === 'string' ? fail(s.prs) : ok(JSON.stringify(s.prs ?? [draftPr]))
   }
-  runs[az.description(REPO, 19300).join(' ')] = ok(JSON.stringify({ description: 'Summary\n\nResolved: #31500' }))
+  runs[az.description(REPO, 19300).join(' ')] = ok(JSON.stringify({ description: 'Summary\n\nResolved: #40500' }))
   runs[az.policies(REPO, 19300).join(' ')] = ok(JSON.stringify(s.policies ?? []))
   runs[az.workItems(REPO, 19300).join(' ')] = ok(
-    JSON.stringify(s.workItems ?? [{ id: 31500, type: 'Task', state: 'Active', title: 'Review page' }]),
+    JSON.stringify(s.workItems ?? [{ id: 40500, type: 'Task', state: 'Active', title: 'Review page' }]),
   )
   runs[az.threads(REPO, 19300).join(' ')] = ok(JSON.stringify(s.threads ?? []))
 
