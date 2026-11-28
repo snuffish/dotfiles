@@ -39,6 +39,7 @@ Default five roles (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 Single-context: root `GLOSSARY.md`, `frontend/GLOSSARY.md`, `docs/adr/`.
 ## Environment facts (don't rediscover)
 
+- Local DB/API work goes through the `priis-local-stack` skill: `scripts/priis-tool.ps1 local db|api`, writes per its §1. There is no `db.py` or `api.py`.
 - Local test user Lena (`lena@priis.se`) has the CaseworkerGuided role, which lacks `SystemAction.ListOperations`, so `GET /operations` returns 403 for her (`backend/source/GR.PRIIS.Library/Common/Users/AccessRules/Roles/CaseworkerGuidedAccessRules.cs`). Say so immediately rather than retrying.
 - The container registry `indra3acr` is in a different tenant than GR; GR tokens fail with `unknown tenantId`. Local AcrPull is not needed for normal work: note it once and move on, never block on it or repeat "still blocked".
 - Before giving an `az` or shell command to copy, double-check the tenant IDs and that there are no trailing commas.
