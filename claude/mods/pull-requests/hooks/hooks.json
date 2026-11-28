@@ -1,0 +1,4 @@
+{
+  "description": "The pull-request band above the prompt and the /pull-requests command; read-only git and az calls, listed in the README",
+  "modules": ["./register.ts"]
+}

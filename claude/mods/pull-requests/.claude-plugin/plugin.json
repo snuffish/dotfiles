@@ -1,0 +1,10 @@
+{
+  "name": "pull-requests",
+  "version": "0.1.0",
+  "description": "The branch's Azure DevOps pull request in a row above the prompt (draft, CI, open threads, work item, unpushed and uncommitted work) with a Next button that puts the usual next command in the prompt. GR.PRIIS only.",
+  "author": {
+    "name": "Snuffish"
+  },
+  "keywords": ["azure-devops", "pull-request", "ci", "mod", "status"],
+  "types": "./types/index.d.ts"
+}

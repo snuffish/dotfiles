@@ -1,0 +1,103 @@
+import type { AdoRepo } from '../types'
+
+/**
+ * Every command the mod runs, by name. All are reads: git plumbing on the
+ * checkout and `az` reads of the pull request. Nothing here writes, pushes or
+ * posts; the Next button only fills the prompt.
+ */
+
+/** The repositories the band shows for; any other repo gets no band. */
+export const REPOSITORIES = new Set(['GR.PRIIS'])
+
+export const DEFAULT_BRANCHES = new Set(['main', 'master'])
+
+const decode = (part: string) => {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return part
+  }
+}
+
+const SHAPES = [
+  // grutbildning@vs-ssh.visualstudio.com:v3/grutbildning/PRIIS/GR.PRIIS, git@ssh.dev.azure.com:v3/org/project/repo
+  /:v3\/([^/]+)\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/,
+  // https://org@dev.azure.com/org/project/_git/repo
+  /dev\.azure\.com\/([^/]+)\/([^/]+)\/_git\/([^/]+?)(?:\.git)?\/?$/,
+  // https://org.visualstudio.com/[DefaultCollection/]project/_git/repo
+  /\/\/(?:[^@/]+@)?([^./]+)\.visualstudio\.com\/(?:DefaultCollection\/)?([^/]+)\/_git\/([^/]+?)(?:\.git)?\/?$/,
+]
+
+/** The Azure DevOps repository an `origin` URL points at, or null for any other host. */
+export function adoRepoOf(remote: string): AdoRepo | null {
+  const url = remote.trim()
+  for (const shape of SHAPES) {
+    const found = url.match(shape)
+    if (found?.[1] && found[2] && found[3]) {
+      return { org: decode(found[1]), project: decode(found[2]), repository: decode(found[3]) }
+    }
+  }
+
+  return null
+}
+
+export const orgUrlOf = (repo: AdoRepo) => `https://dev.azure.com/${encodeURIComponent(repo.org)}`
+
+export const prUrlOf = (repo: AdoRepo, id: number) =>
+  `${orgUrlOf(repo)}/${encodeURIComponent(repo.project)}/_git/${encodeURIComponent(repo.repository)}/pullrequest/${id}`
+
+/** Git reads, run in the repository root. */
+export const git = {
+  top: ['git', 'rev-parse', '--show-toplevel'],
+  origin: ['git', 'remote', 'get-url', 'origin'],
+  branch: ['git', 'symbolic-ref', '--quiet', '--short', 'HEAD'],
+  head: ['git', 'rev-parse', 'HEAD'],
+  status: ['git', 'status', '--porcelain'],
+  upstream: ['git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'],
+  ahead: ['git', 'rev-list', '--count', '@{upstream}..HEAD'],
+  commits: ['git', 'rev-list', '--count', '--no-merges', 'origin/main..HEAD'],
+  behindMain: ['git', 'rev-list', '--count', 'HEAD..origin/main'],
+  /** Exit 0: the PR head is in this checkout's history; 1 or 128: it is not (moved, or never fetched). */
+  hasCommit: (sha: string) => ['git', 'merge-base', '--is-ancestor', sha, 'HEAD'],
+} as const
+
+const PR_FIELDS =
+  '[].{id:pullRequestId,title:title,status:status,isDraft:isDraft,mergeStatus:mergeStatus,' +
+  'head:lastMergeSourceCommit.commitId,target:targetRefName,' +
+  'reviewers:reviewers[].{name:displayName,vote:vote,isRequired:isRequired}}'
+
+/** `az` reads of the branch's pull request; `-o json` on each, parsed in status.ts. */
+export const az = {
+  prs: (repo: AdoRepo, branch: string) => [
+    'az', 'repos', 'pr', 'list',
+    '--org', orgUrlOf(repo), '--project', repo.project, '--repository', repo.repository,
+    '--source-branch', branch, '--status', 'all', '--top', '10',
+    '--query', PR_FIELDS, '-o', 'json',
+  ],
+  /** The full description: `pr list` cuts it at 400 characters. */
+  description: (repo: AdoRepo, id: number) => [
+    'az', 'repos', 'pr', 'show', '--id', String(id), '--org', orgUrlOf(repo),
+    '--query', '{description:description}', '-o', 'json',
+  ],
+  policies: (repo: AdoRepo, id: number) => [
+    'az', 'repos', 'pr', 'policy', 'list', '--id', String(id), '--org', orgUrlOf(repo),
+    '--query',
+    '[].{name:configuration.type.displayName,display:configuration.settings.displayName,' +
+      'status:status,buildId:context.buildId,isExpired:context.isExpired}',
+    '-o', 'json',
+  ],
+  workItems: (repo: AdoRepo, id: number) => [
+    'az', 'repos', 'pr', 'work-item', 'list', '--id', String(id), '--org', orgUrlOf(repo),
+    '--query',
+    '[].{id:id,type:fields."System.WorkItemType",state:fields."System.State",title:fields."System.Title"}',
+    '-o', 'json',
+  ],
+  threads: (repo: AdoRepo, id: number) => [
+    'az', 'devops', 'invoke', '--org', orgUrlOf(repo),
+    '--area', 'git', '--resource', 'pullRequestThreads',
+    '--route-parameters', `project=${repo.project}`, `repositoryId=${repo.repository}`, `pullRequestId=${id}`,
+    '--api-version', '7.1',
+    '--query', 'value[?!isDeleted].{status:status,type:comments[0].commentType}',
+    '-o', 'json',
+  ],
+} as const
