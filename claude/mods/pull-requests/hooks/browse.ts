@@ -25,6 +25,9 @@ const branchOf = (ref: unknown) => str(ref).replace(/^refs\/heads\//, '')
 export const EMPTY_BROWSER: BrowserState = {
   tab: 'active',
   isDraftsHidden: false,
+  label: null,
+  openThreads: {},
+  clockAt: 0,
   top: 0,
   selected: null,
   descriptionTop: 0,
@@ -52,6 +55,7 @@ function rowOf(row: Record<string, unknown>): PrRow {
     target: branchOf(row.target),
     labels: Array.isArray(row.labels) ? row.labels.filter((one): one is string => typeof one === 'string') : [],
     reviewers: asArray(row.reviewers).map(personOf),
+    mergeStatus: str(row.mergeStatus),
   }
 }
 
@@ -66,24 +70,170 @@ export function rowsOf(json: string): PrRow[] {
 /**
  * The rows a tab shows. Mine: PRs I created. Review: PRs someone else created
  * where I have not voted yet, as the Antigravity PR browser defines it. Mine and
- * Review show nothing until the user id is read.
+ * Review show nothing until the user id is read. The label chip filters last.
  */
-export function rowsFor(state: Pick<BrowserState, 'tab' | 'isDraftsHidden' | 'me' | 'active' | 'completed'>): PrRow[] {
+export function rowsFor(state: ListFilter): PrRow[] {
+  const rows = tabRowsOf(state)
+
+  return state.label === null ? rows : rows.filter(row => row.labels.includes(state.label ?? ''))
+}
+
+type ListFilter = Pick<BrowserState, 'tab' | 'isDraftsHidden' | 'label' | 'me' | 'active' | 'completed'>
+
+/** Someone else's PR the user has not voted on: the Review tab's rule. */
+const isToReview = (row: PrRow, me: string | null) => {
+  if (me === null || row.authorId === me) return false
+  const mine = row.reviewers.find(one => one.id === me)
+
+  return mine === undefined || mine.vote === 0
+}
+
+/** The tab's rows before the label chip filters them. */
+function tabRowsOf(state: Omit<ListFilter, 'label'>): PrRow[] {
   const { tab, me } = state
   const rows = (tab === 'completed' ? state.completed : state.active)?.rows ?? []
   const shown = rows.filter(row => {
     if (tab === 'mine') return me !== null && row.authorId === me
-    if (tab === 'review') {
-      if (me === null || row.authorId === me) return false
-      const mine = row.reviewers.find(one => one.id === me)
-
-      return mine === undefined || mine.vote === 0
-    }
+    if (tab === 'review') return isToReview(row, me)
 
     return true
   })
 
   return state.isDraftsHidden ? shown.filter(row => !row.isDraft) : shown
+}
+
+/** The label chips: every label on the tab's rows, sorted, plus the chosen one even when no row has it any more. */
+export function labelsOf(state: ListFilter): string[] {
+  const labels = new Set(tabRowsOf(state).flatMap(row => row.labels))
+  if (state.label !== null) labels.add(state.label)
+
+  return [...labels].sort((a, b) => a.localeCompare(b))
+}
+
+export type Attention = { toReview: number; conflicts: number; drafts: number }
+
+/** What waits on the user across the active PRs: the strip above the list. Drafts are not counted as to review. */
+export function attentionOf(state: Pick<BrowserState, 'me' | 'active'>): Attention {
+  const rows = state.active?.rows ?? []
+
+  return {
+    toReview: rows.filter(row => !row.isDraft && isToReview(row, state.me)).length,
+    conflicts: rows.filter(row => row.mergeStatus === 'conflicts').length,
+    drafts: rows.filter(row => row.isDraft).length,
+  }
+}
+
+export type Votes = { approved: number; waiting: number; rejected: number; none: number }
+
+/** The reviewers' votes by kind: 10 and 5 approve, -5 waits for the author, -10 rejects. */
+export function votesOf(reviewers: PrPerson[]): Votes {
+  const votes: Votes = { approved: 0, waiting: 0, rejected: 0, none: 0 }
+  for (const one of reviewers) {
+    if (one.vote > 0) votes.approved++
+    else if (one.vote === -5) votes.waiting++
+    else if (one.vote < 0) votes.rejected++
+    else votes.none++
+  }
+
+  return votes
+}
+
+export type Tone = 'success' | 'error' | 'warning' | 'claude' | 'suggestion' | 'dim'
+
+export type Pill = { text: string; tone: Tone }
+
+/** The one pill a card shows, most urgent first. */
+export function pillOf(row: PrRow, me: string | null, branch: string | null): Pill | null {
+  if (row.status === 'completed') return { text: 'MERGED', tone: 'success' }
+  if (row.status === 'abandoned') return { text: 'ABANDONED', tone: 'dim' }
+  if (row.mergeStatus === 'conflicts') return { text: 'CONFLICT', tone: 'error' }
+  if (branch !== null && branch === row.source) return { text: '● THIS BRANCH', tone: 'claude' }
+  if (row.isDraft) return { text: 'DRAFT', tone: 'dim' }
+  if (isToReview(row, me)) return { text: 'REVIEW', tone: 'warning' }
+  const votes = votesOf(row.reviewers)
+  if (votes.rejected > 0) return { text: 'REJECTED', tone: 'error' }
+  if (votes.waiting > 0) return { text: 'WAITING', tone: 'warning' }
+  if (votes.approved > 0 && votes.none === 0) return { text: 'APPROVED', tone: 'success' }
+
+  return null
+}
+
+/** The PRs before and after `id` in the tab, for ‹ › in the Overview; `at` is -1 when the filters hide it. */
+export function neighborsOf(state: ListFilter, id: number): { at: number; count: number; prev: number | null; next: number | null } {
+  const rows = rowsFor(state)
+  const at = rows.findIndex(row => row.id === id)
+
+  return {
+    at,
+    count: rows.length,
+    prev: at > 0 ? (rows[at - 1]?.id ?? null) : null,
+    next: at >= 0 && at < rows.length - 1 ? (rows[at + 1]?.id ?? null) : null,
+  }
+}
+
+/** The PR's CI in one word, from its build policies (the detail's policy read). */
+export function ciPillOf(policies: PrPolicy[]): Pill {
+  const builds = policies.filter(one => one.buildId !== null && !one.isExpired)
+  if (builds.length === 0) return { text: 'NO CI', tone: 'dim' }
+  if (builds.some(one => one.status === 'rejected')) return { text: 'CI ✗', tone: 'error' }
+  if (builds.some(one => one.status === 'running' || one.status === 'queued')) return { text: 'CI ⟳', tone: 'warning' }
+
+  return { text: 'CI ✓', tone: 'success' }
+}
+
+export type Segment = { cells: number; tone: Tone }
+
+/**
+ * A bar of `width` cells for counts out of `total`: each part gets its share,
+ * at least one cell when it has any, and the rest stays empty (`dim`).
+ */
+export function barOf(parts: { count: number; tone: Tone }[], total: number, width: number): Segment[] {
+  if (total <= 0) return [{ cells: width, tone: 'dim' }]
+  let left = width
+  const segments: Segment[] = []
+  for (const part of parts) {
+    if (part.count <= 0) continue
+    const cells = Math.min(left, Math.max(1, Math.round((part.count / total) * width)))
+    if (cells > 0) segments.push({ cells, tone: part.tone })
+    left -= cells
+  }
+  if (left > 0) segments.push({ cells: left, tone: 'dim' })
+
+  return segments
+}
+
+/** The policies that apply (not `notApplicable`), and the bar's parts: passed, failed, running. */
+export function policyBarOf(policies: PrPolicy[]): { passed: number; total: number; parts: { count: number; tone: Tone }[] } {
+  const applied = policies.filter(one => one.status !== 'notApplicable')
+  const passed = applied.filter(one => one.status === 'approved').length
+  const failed = applied.filter(one => one.status === 'rejected').length
+  const running = applied.filter(one => one.status === 'running' || one.status === 'queued').length
+
+  return {
+    passed,
+    total: applied.length,
+    parts: [
+      { count: passed, tone: 'success' },
+      { count: failed, tone: 'error' },
+      { count: running, tone: 'warning' },
+    ],
+  }
+}
+
+/** `just now`, `3m ago`, `2h ago`: how old a read is. */
+export function readAgoOf(fetchedAt: number, nowMs: number): string {
+  const minutes = Math.floor(Math.max(0, nowMs - fetchedAt) / 60_000)
+  if (minutes < 1) return 'just now'
+
+  return minutes < 60 ? `${minutes}m ago` : `${Math.floor(minutes / 60)}h ago`
+}
+
+/** Initials for a reviewer chip, first and last name: `Kim Lind` → `KL`, `Åsa van Berg` → `ÅB`. */
+export function initialsOf(name: string): string {
+  const words = name.split(/\s+/).filter(one => /^\p{L}/u.test(one))
+  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words
+
+  return picked.map(one => one?.[0]?.toUpperCase() ?? '').join('') || '?'
 }
 
 /** Every policy on the PR (`az repos pr policy list`), builds named by their pipeline. */
@@ -111,7 +261,7 @@ export function detailOf(
   return {
     ...fresh,
     labels: fresh.labels.length > 0 ? fresh.labels : row.labels,
-    mergeStatus: fields === null ? '' : str(fields.mergeStatus),
+    mergeStatus: fresh.mergeStatus || row.mergeStatus,
     description: fields === null ? '' : str(fields.description),
     url: prUrlOf(repo, row.id),
     policies: extra.policies,

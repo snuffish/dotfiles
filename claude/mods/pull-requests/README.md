@@ -16,17 +16,24 @@ upstream is its own branch. `/pull-requests refresh` re-reads without toggling.
 
 `/prs` opens a **Pull requests** side pane for the whole repository, not only this branch:
 
-- **List**: tabs Active, Mine (PRs you created), Review (someone else's PR you have not voted on yet) and Completed, each
-  with its count; Hide drafts; ▴ Up / ▾ Down page through a list longer than the pane (a pane cannot scroll). `●` marks
-  this checkout's own PR.
-- **Overview** (press a PR): branches, author, age and labels; PRIIS checks (conflicts, a failed build, no linked work
-  item or no `Resolved: #` line, a description over 4000 characters, a draft without CI); every policy and build, with
-  required ones marked; reviewers and votes; linked work items; open and resolved threads; the description, paged.
+- **List**: each PR is a rounded card: id and title (press it to open), one pill for its most urgent state (MERGED,
+  CONFLICT, ● THIS BRANCH, DRAFT, REVIEW, REJECTED, WAITING, APPROVED), author, age and labels, the votes by kind
+  (`✓2 ⏸1 ✗1 ◌1`) and, once you have opened it, its open threads. Tabs Active, Mine (PRs you created), Review (someone
+  else's PR you have not voted on yet) and Completed, each with its count; label chips (`#Frontend`) filter the tab, press
+  again to clear; Hide drafts. A strip above the cards counts what waits on you (`◆ 4 to review`, which opens Review,
+  `✗ 1 conflict`, `◌ 2 drafts`). ▴ Up / ▾ Down page through a list longer than the pane (a pane cannot scroll).
+- **Overview** (press a PR): ‹ › step to the tab's previous or next PR; pills for state, conflicts and CI; branches,
+  author, age and labels; then cards: PRIIS checks (conflicts, a failed build, no linked work item or no `Resolved: #`
+  line, a description over 4000 characters, a draft without CI); every policy and build with a pass bar (`▰▰▰▱ 3/4`) and
+  required ones marked; reviewers with vote chips, and open and resolved threads; linked work items; the description,
+  paged, with a bar for its 4000-character budget.
 - **Buttons** only fill the prompt: Review (`/priis-review !<id>`), Threads (`/pr-feedback-review !<id>`), Overview
   (`/pr-overview <id>`), Fix CI (`/pr-fix-pipeline <url>`, only when a build failed), Polish (`/pr-polish <id>`) and
   Describe (`/pr-desc`, only for this checkout's branch). Nothing changes on Azure DevOps until you press Enter.
 
-The list is read when the pane opens (again after two minutes) and on ↻; a PR's detail when you open it. Your user id for
+The list is read when the pane opens and on ↻; while the pane is shown, the header says how old the read is and the list
+is read again once it is two minutes old (checked every minute, stopped when the pane closes). A PR's detail is read when
+you open it. Your user id for
 Mine and Review comes from `connectionData` once per session.
 
 ## Next step

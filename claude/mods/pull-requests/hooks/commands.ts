@@ -70,7 +70,7 @@ const PR_FIELDS =
 const ROW_FIELDS =
   '{id:pullRequestId,title:title,status:status,isDraft:isDraft,' +
   'author:createdBy.displayName,authorId:createdBy.id,created:creationDate,' +
-  'source:sourceRefName,target:targetRefName,labels:labels[].name,' +
+  'source:sourceRefName,target:targetRefName,labels:labels[].name,mergeStatus:mergeStatus,' +
   'reviewers:reviewers[].{id:id,name:displayName,vote:vote,isRequired:isRequired}}'
 
 /** Azure DevOps' application id, for `az rest --resource`. */
@@ -120,7 +120,7 @@ export const az = {
   /** One PR for the /prs pane's detail, with its full description. */
   show: (repo: AdoRepo, id: number) => [
     'az', 'repos', 'pr', 'show', '--id', String(id), '--org', orgUrlOf(repo),
-    '--query', `${ROW_FIELDS.slice(0, -1)},mergeStatus:mergeStatus,description:description}`, '-o', 'json',
+    '--query', `${ROW_FIELDS.slice(0, -1)},description:description}`, '-o', 'json',
   ],
   /** The signed-in user's Azure DevOps identity id (`az repos` has no "me"); the resource id is Azure DevOps'. */
   me: (repo: AdoRepo) => [

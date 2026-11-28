@@ -87,6 +87,8 @@ export type PrRow = {
   target: string
   labels: string[]
   reviewers: PrPerson[]
+  /** `succeeded`, `conflicts`, `queued`, … as `az repos pr list` reports it; '' when not read. */
+  mergeStatus: string
 }
 
 /** One `az repos pr list` read: the active PRs (for three tabs) or the completed ones. */
@@ -97,7 +99,6 @@ export type PrPolicy = { name: string; status: string; isBlocking: boolean; buil
 
 /** The PR open in the pane's detail view. */
 export type PrDetail = PrRow & {
-  mergeStatus: string
   description: string
   url: string
   policies: PrPolicy[]
@@ -112,6 +113,12 @@ export type PrDetail = PrRow & {
 export type BrowserState = {
   tab: BrowseTab
   isDraftsHidden: boolean
+  /** The label chip that filters the list; null shows every label. */
+  label: string | null
+  /** Open reviewer threads per PR id, from each detail read so far: the list read has no thread counts. */
+  openThreads: Record<string, number>
+  /** When the auto-refresh last ticked, so "read 2m ago" redraws while nothing else changes. */
+  clockAt: number
   /** The first list row shown: a pane cannot scroll, so Up and Down move this window. */
   top: number
   /** The PR whose detail is open; null shows the list. */

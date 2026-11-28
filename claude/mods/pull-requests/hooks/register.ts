@@ -2,7 +2,7 @@ import type { EngineInterface, On, Timer } from 'claude-code'
 
 import type { AdoRepo, BrowserState, BrowseTab, LocalState, PrRemote, PrReport, PrRow } from '../types'
 import { drawBand } from './band'
-import { actionsFor, detailOf, EMPTY_BROWSER, policiesOf, rowsFor, rowsOf } from './browse'
+import { actionsFor, detailOf, EMPTY_BROWSER, neighborsOf, policiesOf, rowsFor, rowsOf } from './browse'
 import { adoRepoOf, az, DEFAULT_BRANCHES, git, REPOSITORIES } from './commands'
 import { descriptionWindowOf, drawPane, listWindowOf } from './pane'
 import { azErrorOf, buildsOf, ciOf, nextStep, pickPr, threadsOf, withDescription, workItemsOf } from './status'
@@ -15,6 +15,8 @@ const BROWSER = { plugin: 'pull-requests', key: 'browser' } as const
 const PANE = 'prs'
 const PANE_TITLE = 'Pull requests'
 const LIST_MAX_AGE_MS = 2 * 60_000
+/** How often the open pane redraws its "read 2m ago" and checks the list's age. */
+const PANE_TICK_MS = 60_000
 
 const GIT_TIMEOUT_MS = 15_000
 const AZ_TIMEOUT_MS = 45_000
@@ -31,6 +33,7 @@ const REMOTE_CHANGE = /\bgit\s+push\b|\baz\s+(repos|pipelines|boards|devops)\b/
 type Run = { exitCode: number; stdout: string; stderr?: string }
 
 let tick: Timer | null = null
+let paneTick: Timer | null = null
 let pending: Timer | null = null
 let isRefreshing = false
 let isQueued = false
@@ -221,10 +224,11 @@ async function readMe($: EngineInterface, at: { repo: AdoRepo; root: string }) {
 async function readList($: EngineInterface, at: { repo: AdoRepo; root: string }, which: 'active' | 'completed') {
   await once($, `list:${which}`, `reading ${which}`, async () => {
     const run = await $.process.run([...az.list(at.repo, which)], { cwd: at.root, timeoutMs: AZ_TIMEOUT_MS })
+    const fetchedAt = await $.clock.now()
     const read =
       run.exitCode === 0
-        ? { rows: rowsOf(run.stdout), error: null, fetchedAt: Date.now() }
-        : { rows: [], error: azErrorOf(run.stderr ?? ''), fetchedAt: Date.now() }
+        ? { rows: rowsOf(run.stdout), error: null, fetchedAt }
+        : { rows: [], error: azErrorOf(run.stderr ?? ''), fetchedAt }
     await patch($, () => (which === 'active' ? { active: read } : { completed: read }))
   })
 }
@@ -243,7 +247,11 @@ async function readDetail($: EngineInterface, at: { repo: AdoRepo; root: string 
       workItems: workItems.exitCode === 0 ? workItemsOf(workItems.stdout) : [],
       threads: threads.exitCode === 0 ? threadsOf(threads.stdout) : { open: 0, resolved: 0 },
     })
-    await patch($, () => ({ detail: shown.exitCode === 0 ? detail : { ...detail, error: azErrorOf(shown.stderr ?? '') } }))
+    await patch($, held => ({
+      detail: shown.exitCode === 0 ? detail : { ...detail, error: azErrorOf(shown.stderr ?? '') },
+      // The list read has no thread counts: keep each detail's, for the cards.
+      openThreads: threads.exitCode === 0 ? { ...held.openThreads, [String(row.id)]: detail.openThreads } : held.openThreads,
+    }))
   })
 }
 
@@ -257,10 +265,40 @@ async function refreshPane($: EngineInterface, at: { repo: AdoRepo; root: string
   const read = state[which]
   const reads: Promise<void>[] = []
   if (state.me === null) reads.push(readMe($, at))
-  if (isForced || read === null || Date.now() - read.fetchedAt >= LIST_MAX_AGE_MS) reads.push(readList($, at, which))
+  if (isForced || read === null || (await $.clock.now()) - read.fetchedAt >= LIST_MAX_AGE_MS) reads.push(readList($, at, which))
   const row = state.selected === null ? null : rowById(state, state.selected)
   if (row !== null && (isForced || state.detail?.id !== row.id)) reads.push(readDetail($, at, row))
   await Promise.all(reads)
+}
+
+async function openPr($: EngineInterface, at: { repo: AdoRepo; root: string } | null, state: BrowserState, id: number) {
+  await patch($, () => ({ selected: id, descriptionTop: 0 }))
+  const row = rowById(state, id)
+  if (at !== null && row !== null) await readDetail($, at, row)
+}
+
+/**
+ * While the pane is open, once a minute: redraw ("read 2m ago") and re-read
+ * the list once it is LIST_MAX_AGE_MS old. Stops when the pane is gone; skips
+ * while it is hidden.
+ */
+async function paneTickOnce($: EngineInterface, at: { repo: AdoRepo; root: string }, paneId: string) {
+  try {
+    const pane = (await $.ui.panes()).find(one => one.id === paneId)
+    if (pane === undefined) {
+      paneTick?.cancel()
+      paneTick = null
+
+      return
+    }
+    if (!pane.isShown) return
+    const now = await $.clock.now()
+    await patch($, () => ({ clockAt: now }))
+    await refreshPane($, at, false)
+  } catch {
+    paneTick?.cancel()
+    paneTick = null
+  }
 }
 
 const branchOf = async ($: EngineInterface) => (((await $.state.get(REPORT)).value ?? null) as PrReport | null)?.local.branch ?? null
@@ -274,8 +312,9 @@ async function press($: EngineInterface, key: string) {
   const descriptionSize = descriptionWindowOf()
 
   switch (kind) {
+    case 'go-review':
     case 'tab': {
-      const tab = arg as BrowseTab
+      const tab = kind === 'go-review' ? 'review' : (arg as BrowseTab)
       await patch($, () => ({ tab, top: 0 }))
       if (at !== null) await refreshPane($, at, false)
       break
@@ -283,17 +322,31 @@ async function press($: EngineInterface, key: string) {
     case 'drafts':
       await patch($, held => ({ isDraftsHidden: !held.isDraftsHidden, top: 0 }))
       break
+    case 'label': {
+      // Labels may hold a colon: the rest of the key is the label.
+      const label = key.split(':').slice(2).join(':')
+      await patch($, held => ({ label: held.label === label ? null : label, top: 0 }))
+      break
+    }
     case 'up':
       await patch($, held => ({ top: Math.max(0, held.top - listSize) }))
       break
     case 'down':
       await patch($, held => ({ top: Math.min(Math.max(0, rowsFor(held).length - listSize), held.top + listSize) }))
       break
-    case 'open': {
-      const id = Number(arg)
-      await patch($, () => ({ selected: id, descriptionTop: 0 }))
-      const row = rowById(state, id)
-      if (at !== null && row !== null) await readDetail($, at, row)
+    case 'open':
+      await openPr($, at, state, Number(arg))
+      break
+    case 'prev':
+    case 'next': {
+      if (state.selected === null) break
+      const near = neighborsOf(state, state.selected)
+      const id = kind === 'prev' ? near.prev : near.next
+      if (id === null) break
+      await openPr($, at, state, id)
+      // Keep the list's window on the PR, so Back lands next to it.
+      const index = rowsFor(state).findIndex(one => one.id === id)
+      await patch($, held => ({ top: index < held.top || index >= held.top + listSize ? Math.max(0, index - listSize + 1) : held.top }))
       break
     }
     case 'back':
@@ -348,9 +401,12 @@ export function register(on: On) {
   on('command.run', { command: 'prs' }, async $ => {
     const at = await repoOf($)
     if (at === null) return { text: 'prs: not in a GR.PRIIS checkout.' }
-    await $.ui.open({ id: PANE, title: PANE_TITLE })
+    const opened = await $.ui.open({ id: PANE, title: PANE_TITLE })
     // The pane draws at once; the reads fill it in as they land.
     void refreshPane($, at, false).catch(() => undefined)
+    paneTick?.cancel()
+    const paneId = 'id' in opened && typeof opened.id === 'string' ? opened.id : PANE
+    paneTick = $.clock.every(PANE_TICK_MS, () => void paneTickOnce($, at, paneId))
 
     return {}
   })
@@ -372,7 +428,7 @@ export function register(on: On) {
     return drawPane({ Box, Button, Text }, await browserOf($), {
       bodyColumns: e.props.bodyColumns,
       bodyRows: paneRows,
-      nowMs: Date.now(),
+      nowMs: await $.clock.now(),
       branch: await branchOf($),
     })
   })

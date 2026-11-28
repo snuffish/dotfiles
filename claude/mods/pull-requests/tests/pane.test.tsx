@@ -71,10 +71,15 @@ function arrange(on: On, browse: Browse = {}, scenario: Scenario = {}) {
   }
   const filled: string[] = []
   const opened: string[] = []
+  const ran: string[] = []
   const clock = mock.clock(on)
   on('session.cwd', () => ({ value: ROOT }))
   on('command.register', ($, e) => ({ value: { command: e.name } }))
-  on('process.run', ($, e) => ({ value: runs[e.argv.join(' ')] ?? fail(`no fixture: ${e.argv.join(' ')}`) }))
+  on('process.run', ($, e) => {
+    ran.push(e.argv.join(' '))
+
+    return { value: runs[e.argv.join(' ')] ?? fail(`no fixture: ${e.argv.join(' ')}`) }
+  })
   on('prompt.fill', ($, e) => {
     filled.push(e.text)
 
@@ -86,7 +91,7 @@ function arrange(on: On, browse: Browse = {}, scenario: Scenario = {}) {
     return { value: { id: (e as { id: string }).id } } as never
   })
 
-  return { filled, opened, clock }
+  return { filled, opened, clock, ran }
 }
 
 type RunInput = Parameters<Kit['command']['run']>[0]
@@ -161,7 +166,13 @@ test('a PR opens on its Overview: checks, policies, reviewers, threads and descr
   const text = await textOf(drawn)
 
   expect(text).toContain('feature/501 → main')
-  expect(text).toContain('active · Sam Berg')
+  expect(text).toContain(' ACTIVE ')
+  expect(text).toContain(' CI ✗ ')
+  expect(text).toMatch(/Sam Berg · \d+[mhd] · Frontend/)
+  expect(text).toContain('2 to fix')
+  expect(text).toContain('▰▰▰ 1/3')
+  expect(text).toContain('◌ KL')
+  expect(text).toContain('Threads 1')
   expect(text).toContain('Frontend')
   expect(text).toContain('✗ Failed build: CI Frontend')
   expect(text).toContain('No linked work item')
@@ -171,7 +182,7 @@ test('a PR opens on its Overview: checks, policies, reviewers, threads and descr
   expect(text).toContain('Kim Lind: no vote')
   expect(text).toContain('Work items (0)')
   expect(text).toContain('1 open · 1 resolved')
-  expect(text).toContain('Description 47/4000')
+  expect(text).toContain('Description▰▱▱▱▱▱▱▱▱▱ 47/4000')
   expect(text).toContain('Email stays the default.')
   expect(text).not.toContain('Describe')
 
@@ -194,7 +205,7 @@ test("this checkout's own PR gets a ● in the list and a Describe button; a dra
   await $.command.run({ command: 'pull-requests', args: 'refresh' } as RunInput)
   await openPane($, clock)
   const drawn = await pane($)
-  expect(await textOf(drawn)).toContain('!19300 draft ● #40001')
+  expect(await textOf(drawn)).toContain('!19300  #40001: Add the review page ● THIS BRANCH ')
 
   await drawn.press({ key: 'prs:open:19300' })
   await clock.settle()
@@ -210,8 +221,8 @@ test('a long list pages with Up and Down', async ($, on) => {
   const many = Array.from({ length: 12 }, (_, at) => row(19000 + at, `PR number ${at}`, [OTHER, 'Sam Berg']))
   const { clock } = arrange(on, { list: many })
   await openPane($, clock)
-  // 20 rows: 7 for the header, tabs and nav, so 6 PRs of two lines each.
-  const drawn = await pane($, 'terminal', 20)
+  // 32 rows: 8 for the header, tabs, chips, strip and nav, so 6 cards of four lines each.
+  const drawn = await pane($, 'terminal', 32)
   let text = await textOf(drawn)
   expect(text).toContain('1–6 of 12')
   expect(text).toContain('!19011')
@@ -247,4 +258,88 @@ test('outside GR.PRIIS the pane does not open', async ($, on) => {
   const { opened, clock } = arrange(on, {}, { origin: 'git@github.com:someone/else.git' })
   expect((await openPane($, clock)).text).toBe('prs: not in a GR.PRIIS checkout.')
   expect(opened).toEqual([])
+})
+
+test('the attention strip counts what waits on you and opens Review; a label chip filters the list', async ($, on) => {
+  const list = [
+    ...ACTIVE,
+    row(503, '#40003: Move the export job', [OTHER, 'Sam Berg'], {
+      labels: ['Backend'],
+      mergeStatus: 'conflicts',
+      reviewers: [person(ME, 'Kim Lind', 10)],
+    }),
+  ]
+  const { clock } = arrange(on, { list })
+  await openPane($, clock)
+  const drawn = await pane($)
+  let text = await textOf(drawn)
+  expect(text).toContain('◆ 1 to review')
+  expect(text).toContain('✗ 1 conflict')
+  expect(text).toContain('◌ 1 draft')
+  expect(text).toContain('!503  #40003: Move the export job CONFLICT ')
+  expect(text).toContain(' APPROVED ')
+
+  await drawn.press({ key: 'prs:go-review' })
+  await clock.settle()
+  text = await textOf(drawn)
+  expect(text).toContain(' Review 1 ')
+  expect(text).toContain('!501')
+  expect(text).not.toContain('!503')
+
+  await drawn.press({ key: 'prs:tab:active' })
+  await drawn.press({ key: 'prs:label:Backend' })
+  text = await textOf(drawn)
+  expect(text).toContain(' Backend ✕ ')
+  expect(text).toContain('!503')
+  expect(text).not.toContain('!501')
+  expect(text).toContain(' Active 1 ')
+
+  await drawn.press({ key: 'prs:label:Backend' })
+  text = await textOf(drawn)
+  expect(text).toContain('!501')
+  expect(text).toContain(' Active 4 ')
+})
+
+test("‹ › step through the tab's PRs, and a read PR's open threads show on its card", async ($, on) => {
+  const { clock } = arrange(on)
+  await openPane($, clock)
+  const drawn = await pane($)
+  await drawn.press({ key: 'prs:open:501' })
+  await clock.settle()
+  expect(await textOf(drawn)).toContain('3 of 3')
+
+  await drawn.press({ key: 'prs:prev' })
+  await clock.settle()
+  const text = await textOf(drawn)
+  expect(text).toContain('!502')
+  expect(text).toContain('2 of 3')
+
+  await drawn.press({ key: 'prs:back' })
+  // 501's detail counted one open thread; the list read has none.
+  expect(await textOf(drawn)).toContain('◌2 1 open')
+})
+
+test('while the pane is shown it re-reads the list once it is two minutes old, and stops once the pane is gone', async ($, on) => {
+  const { clock, ran } = arrange(on)
+  let panes = [{ id: 'prs', title: 'Pull requests', isFocused: true, isShown: true, isPlaced: true }]
+  on('ui.panes', () => ({ value: panes }) as never)
+  const listReads = () => ran.filter(one => one === az.list(REPO, 'active').join(' ')).length
+  await openPane($, clock)
+  const drawn = await pane($)
+  expect(await textOf(drawn)).toContain('read just now')
+  expect(listReads()).toBe(1)
+
+  await clock.advance(60_000)
+  await clock.settle()
+  expect(listReads()).toBe(1)
+  expect(await textOf(drawn)).toContain('read 1m ago')
+
+  await clock.advance(60_000)
+  await clock.settle()
+  expect(listReads()).toBe(2)
+
+  panes = []
+  await clock.advance(5 * 60_000)
+  await clock.settle()
+  expect(listReads()).toBe(2)
 })
