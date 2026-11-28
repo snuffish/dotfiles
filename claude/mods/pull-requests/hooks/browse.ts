@@ -1,5 +1,6 @@
-import type { AdoRepo, BrowserState, BrowseTab, PrDetail, PrPerson, PrPolicy, PrRow, PrWorkItem } from '../types'
+import type { AdoRepo, BrowserState, BrowseTab, PanePrefs, PrDetail, PrPerson, PrPolicy, PrRow, PrWorkItem } from '../types'
 import { prUrlOf } from './commands'
+import { areaLabelsOf, branchInfoOf, fixPoMentions, isChoreOf, withResolvedLine } from './priis'
 
 /**
  * The /prs pane's pure side: az JSON in, list rows, tab filters, the detail's
@@ -22,21 +23,52 @@ const str = (value: unknown) => (typeof value === 'string' ? value : '')
 const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0)
 const branchOf = (ref: unknown) => str(ref).replace(/^refs\/heads\//, '')
 
+/** The Antigravity browser's defaults (agy-pull-requests src/server/state.ts) for what applies here. */
+export const DEFAULT_PREFS: PanePrefs = {
+  hideAiThreads: false,
+  hideSystemThreads: true,
+  hideCoverageBot: true,
+  mergeStrategy: 'squash',
+  deleteSourceBranch: true,
+  transitionWorkItems: true,
+}
+
 export const EMPTY_BROWSER: BrowserState = {
   tab: 'active',
   isDraftsHidden: false,
+  query: '',
   label: null,
   openThreads: {},
   clockAt: 0,
   top: 0,
   selected: null,
-  descriptionTop: 0,
   me: null,
   active: null,
   completed: null,
+  abandoned: null,
   detail: null,
   loading: null,
+  enrichment: {},
+  detailTab: 'overview',
+  extra: null,
+  threadStatus: 'all',
+  expanded: [],
+  file: null,
+  diff: null,
+  failures: {},
+  prefs: DEFAULT_PREFS,
+  completion: { mergeStrategy: 'squash', deleteSourceBranch: true, transitionWorkItems: true, message: '' },
+  form: null,
+  pending: null,
+  notice: null,
 }
+
+/** The list read a tab shows: Active, Mine and Review share the active PRs. */
+export const readOf = (state: { tab: BrowseTab; active: BrowserState['active']; completed: BrowserState['completed']; abandoned?: BrowserState['abandoned'] }) =>
+  state.tab === 'completed' ? state.completed : state.tab === 'abandoned' ? (state.abandoned ?? null) : state.active
+
+export const statusOfTab = (tab: BrowseTab): 'active' | 'completed' | 'abandoned' =>
+  tab === 'completed' || tab === 'abandoned' ? tab : 'active'
 
 function personOf(row: Record<string, unknown>): PrPerson {
   return { id: str(row.id), name: str(row.name), vote: num(row.vote), isRequired: row.isRequired === true }
@@ -70,15 +102,20 @@ export function rowsOf(json: string): PrRow[] {
 /**
  * The rows a tab shows. Mine: PRs I created. Review: PRs someone else created
  * where I have not voted yet, as the Antigravity PR browser defines it. Mine and
- * Review show nothing until the user id is read. The label chip filters last.
+ * Review show nothing until the user id is read. The search box and the label
+ * chip filter last.
  */
 export function rowsFor(state: ListFilter): PrRow[] {
-  const rows = tabRowsOf(state)
+  const query = (state.query ?? '').trim().toLowerCase().replace(/^!/, '')
+  const rows = tabRowsOf(state).filter(
+    row => query === '' || `${row.id} ${row.title} ${row.source} ${row.author}`.toLowerCase().includes(query),
+  )
 
   return state.label === null ? rows : rows.filter(row => row.labels.includes(state.label ?? ''))
 }
 
-type ListFilter = Pick<BrowserState, 'tab' | 'isDraftsHidden' | 'label' | 'me' | 'active' | 'completed'>
+type ListFilter = Pick<BrowserState, 'tab' | 'isDraftsHidden' | 'label' | 'me' | 'active' | 'completed'> &
+  Partial<Pick<BrowserState, 'abandoned' | 'query'>>
 
 /** Someone else's PR the user has not voted on: the Review tab's rule. */
 const isToReview = (row: PrRow, me: string | null) => {
@@ -91,7 +128,7 @@ const isToReview = (row: PrRow, me: string | null) => {
 /** The tab's rows before the label chip filters them. */
 function tabRowsOf(state: Omit<ListFilter, 'label'>): PrRow[] {
   const { tab, me } = state
-  const rows = (tab === 'completed' ? state.completed : state.active)?.rows ?? []
+  const rows = readOf(state)?.rows ?? []
   const shown = rows.filter(row => {
     if (tab === 'mine') return me !== null && row.authorId === me
     if (tab === 'review') return isToReview(row, me)
@@ -102,9 +139,12 @@ function tabRowsOf(state: Omit<ListFilter, 'label'>): PrRow[] {
   return state.isDraftsHidden ? shown.filter(row => !row.isDraft) : shown
 }
 
-/** The label chips: every label on the tab's rows, sorted, plus the chosen one even when no row has it any more. */
+/** The label chips: the eight most used on the tab's rows (as the Antigravity browser picks them), plus the chosen one. */
 export function labelsOf(state: ListFilter): string[] {
-  const labels = new Set(tabRowsOf(state).flatMap(row => row.labels))
+  const counts = new Map<string, number>()
+  for (const label of tabRowsOf(state).flatMap(row => row.labels)) counts.set(label, (counts.get(label) ?? 0) + 1)
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8)
+  const labels = new Set(top.map(([label]) => label))
   if (state.label !== null) labels.add(state.label)
 
   return [...labels].sort((a, b) => a.localeCompare(b))
@@ -244,6 +284,7 @@ export function policiesOf(json: string): PrPolicy[] {
     isBlocking: row.isBlocking === true,
     buildId: typeof row.buildId === 'number' ? row.buildId : null,
     isExpired: row.isExpired === true,
+    evaluationId: str(row.evaluationId),
   }))
 }
 
@@ -268,6 +309,7 @@ export function detailOf(
     workItems: extra.workItems,
     openThreads: extra.threads.open,
     resolvedThreads: extra.threads.resolved,
+    autoCompleteBy: fields === null ? '' : str(fields.autoComplete),
     error: null,
     fetchedAt: Date.now(),
   }
@@ -279,19 +321,53 @@ export const DESCRIPTION_CAP = 4000
 /** `Resolved: #40001` (or `Resolves #…`), as CLAUDE.local.md's work-item rule writes it. */
 const RESOLVED_LINE = /\bResolved?s?:?\s*#\d+/i
 
-export type Check = { tone: 'error' | 'warning'; text: string }
+/** A check the pane can fix with one write: add the missing labels, or a corrected description. */
+export type CheckFix = { kind: 'labels'; labels: string[] } | { kind: 'description'; description: string; reason: string }
 
-/** The GR.PRIIS house rules a PR can break, worst first; none for a completed or abandoned PR. */
-export function checksOf(detail: PrDetail): Check[] {
+export type Check = { tone: 'error' | 'warning'; text: string; fix?: CheckFix }
+
+/**
+ * The GR.PRIIS house rules a PR can break, worst first; none for a completed
+ * or abandoned PR. `paths` (the changed files, once read) adds the area-label
+ * check; the label, Resolved and PO checks carry the Antigravity browser's
+ * fixes (agy-pull-requests src/server/priis.ts lintPullRequest).
+ */
+export function checksOf(detail: PrDetail, paths: string[] | null = null): Check[] {
   if (detail.status !== 'active' || detail.error !== null) return []
   const checks: Check[] = []
   if (detail.mergeStatus === 'conflicts') checks.push({ tone: 'error', text: `Merge conflicts with ${detail.target}` })
   const failed = detail.policies.filter(one => one.buildId !== null && one.status === 'rejected' && !one.isExpired)
   if (failed.length > 0) checks.push({ tone: 'error', text: `Failed build: ${failed.map(one => one.name).join(', ')}` })
-  if (detail.workItems.length === 0) {
+  if (/no reason recorded/i.test(detail.description)) {
+    checks.push({ tone: 'error', text: '"no reason recorded" in New tests: CI fails a raised test budget until a reason is written' })
+  }
+  const branch = branchInfoOf(detail.source)
+  if (paths !== null && paths.length > 0) {
+    const isBug = branch.prefix === 'bugfix' || branch.prefix === 'hotfix' || detail.workItems.some(one => one.type === 'Bug')
+    const missing = areaLabelsOf(paths, isBug).filter(one => !detail.labels.includes(one))
+    if (missing.length > 0) {
+      checks.push({ tone: 'warning', text: `Missing label${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}`, fix: { kind: 'labels', labels: missing } })
+    }
+  }
+  const isChore = isChoreOf(detail.source, detail.title)
+  const primary = detail.workItems[0]?.id ?? branch.workItemId
+  if (detail.workItems.length === 0 && !isChore) {
     checks.push({ tone: 'warning', text: 'No linked work item: every non-chore PR links a User Story, Task or Bug' })
-  } else if (!RESOLVED_LINE.test(detail.description)) {
-    checks.push({ tone: 'warning', text: 'No "Resolved: #<id>" line in the description' })
+  }
+  if (!isChore && primary !== null && !new RegExp(`Resolved:\\s*#${primary}\\b`, 'i').test(detail.description)) {
+    checks.push({
+      tone: 'warning',
+      text: RESOLVED_LINE.test(detail.description) ? `The Resolved line does not name #${primary}` : `No "Resolved: #${primary}" line in the description`,
+      fix: { kind: 'description', description: withResolvedLine(detail.description, primary), reason: `Add "Resolved: #${primary}"` },
+    })
+  }
+  const fixedPo = fixPoMentions(detail.description)
+  if (fixedPo !== detail.description) {
+    checks.push({
+      tone: 'warning',
+      text: 'Bare "PO" in the description: the first one is written "the PO @<id>"',
+      fix: { kind: 'description', description: fixedPo, reason: 'Fix the PO mentions' },
+    })
   }
   if (detail.description.length > DESCRIPTION_CAP) {
     checks.push({ tone: 'error', text: `Description is ${detail.description.length} characters, over the ${DESCRIPTION_CAP} cap` })
@@ -306,25 +382,19 @@ export function checksOf(detail: PrDetail): Check[] {
 export type PaneAction = { key: string; label: string; prompt: string }
 
 /**
- * The buttons above the detail. Each one only fills the prompt; nothing runs
- * until Enter. Fix CI shows only when a build failed, and Describe only for this
- * checkout's own branch, since /pr-desc writes from the local diff.
+ * The prompt buttons above the detail: the three this pane always had, then
+ * the Antigravity browser's Triage threads, Polish PR and PR overview. Each
+ * one only fills the prompt; nothing runs until Enter.
  */
-export function actionsFor(detail: PrDetail, branch: string | null): PaneAction[] {
-  const id = `!${detail.id}`
-  const actions: PaneAction[] = [
-    { key: 'review', label: 'Review', prompt: `/priis-review ${id}` },
-    { key: 'threads', label: 'Threads', prompt: `/pr-feedback-review ${id}` },
-    { key: 'overview', label: 'Overview', prompt: `/pr-overview ${detail.id}` },
+export function actionsFor(detail: PrDetail, _branch: string | null): PaneAction[] {
+  return [
+    { key: 'review', label: 'Priis-review', prompt: `/priis-review !${detail.id}` },
+    { key: 'fix-pipeline', label: 'Pr-fix-pipeline', prompt: `/pr-fix-pipeline ${detail.url}` },
+    { key: 'retro', label: 'Agent-skill-retro', prompt: `/priis-agent-retro !${detail.id}` },
+    { key: 'triage', label: 'Triage threads', prompt: `/pr-feedback-review !${detail.id}` },
+    { key: 'polish', label: 'Polish PR', prompt: `/pr-polish ${detail.id}` },
+    { key: 'overview', label: 'PR overview', prompt: `/pr-overview ${detail.id}` },
   ]
-  if (detail.status !== 'active') return actions
-  if (detail.policies.some(one => one.buildId !== null && one.status === 'rejected' && !one.isExpired)) {
-    actions.push({ key: 'fix-ci', label: 'Fix CI', prompt: `/pr-fix-pipeline ${detail.url}` })
-  }
-  actions.push({ key: 'polish', label: 'Polish', prompt: `/pr-polish ${detail.id}` })
-  if (branch !== null && branch === detail.source) actions.push({ key: 'describe', label: 'Describe', prompt: '/pr-desc' })
-
-  return actions
 }
 
 /** `7m`, `5h`, `3d`: how long ago an ISO time was. */
@@ -361,4 +431,10 @@ export function wrapLines(text: string, width: number): string[] {
   return lines
 }
 
-export const TAB_LABELS: Record<BrowseTab, string> = { active: 'Active', mine: 'Mine', review: 'Review', completed: 'Completed' }
+export const TAB_LABELS: Record<BrowseTab, string> = {
+  active: 'Active',
+  mine: 'Mine',
+  review: 'Review',
+  completed: 'Completed',
+  abandoned: 'Abandoned',
+}

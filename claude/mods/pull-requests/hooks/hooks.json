@@ -1,4 +1,4 @@
 {
-  "description": "The pull-request band above the prompt and the /pull-requests command; read-only git and az calls, listed in the README",
+  "description": "The pull-request band above the prompt (read-only) and the /prs pane, whose Azure DevOps writes each wait for a Confirm press; every git, az and REST call is listed in the README",
   "modules": ["./register.ts"]
 }

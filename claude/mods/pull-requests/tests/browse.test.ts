@@ -28,6 +28,7 @@ const policy = (status: string, buildId: number | null = null, isExpired = false
   isBlocking: true,
   buildId,
   isExpired,
+  evaluationId: '',
 })
 
 test('votes count by kind: 10 and 5 approve, -5 waits, -10 rejects, 0 has not voted', () => {

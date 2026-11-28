@@ -1,9 +1,10 @@
 import type { AdoRepo } from '../types'
 
 /**
- * Every command the mod runs, by name. All are reads: git plumbing on the
- * checkout and `az` reads of the pull request. Nothing here writes, pushes or
- * posts; the Next button only fills the prompt.
+ * The reads the band and the /prs list run, by name: git plumbing on the
+ * checkout and `az` reads of the pull requests. The /prs pane's writes, and
+ * its reads of threads, logs and work items, are REST calls in ado.ts and
+ * writes.ts, each sent only after its Confirm.
  */
 
 /** The repositories the band shows for; any other repo gets no band. */
@@ -93,7 +94,7 @@ export const az = {
     'az', 'repos', 'pr', 'policy', 'list', '--id', String(id), '--org', orgUrlOf(repo),
     '--query',
     '[].{name:configuration.type.displayName,display:configuration.settings.displayName,' +
-      'status:status,buildId:context.buildId,isExpired:context.isExpired,isBlocking:configuration.isBlocking}',
+      'status:status,buildId:context.buildId,isExpired:context.isExpired,isBlocking:configuration.isBlocking,evaluationId:evaluationId}',
     '-o', 'json',
   ],
   workItems: (repo: AdoRepo, id: number) => [
@@ -111,7 +112,7 @@ export const az = {
     '-o', 'json',
   ],
   /** The /prs pane's list: every active PR (Active, Mine and Review filter it), or the latest completed ones. */
-  list: (repo: AdoRepo, status: 'active' | 'completed') => [
+  list: (repo: AdoRepo, status: 'active' | 'completed' | 'abandoned') => [
     'az', 'repos', 'pr', 'list',
     '--org', orgUrlOf(repo), '--project', repo.project, '--repository', repo.repository,
     '--status', status, '--top', status === 'active' ? '100' : '30',
@@ -120,7 +121,7 @@ export const az = {
   /** One PR for the /prs pane's detail, with its full description. */
   show: (repo: AdoRepo, id: number) => [
     'az', 'repos', 'pr', 'show', '--id', String(id), '--org', orgUrlOf(repo),
-    '--query', `${ROW_FIELDS.slice(0, -1)},description:description}`, '-o', 'json',
+    '--query', `${ROW_FIELDS.slice(0, -1)},description:description,autoComplete:autoCompleteSetBy.displayName}`, '-o', 'json',
   ],
   /** The signed-in user's Azure DevOps identity id (`az repos` has no "me"); the resource id is Azure DevOps'. */
   me: (repo: AdoRepo) => [

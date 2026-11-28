@@ -1,7 +1,7 @@
 {
   "name": "pull-requests",
   "version": "0.1.0",
-  "description": "The branch's Azure DevOps pull request in a row above the prompt (draft, CI, open threads, work item, unpushed and uncommitted work) with a Next button that puts the usual next command in the prompt. GR.PRIIS only.",
+  "description": "The branch's Azure DevOps pull request in a row above the prompt (draft, CI, open threads, work item, unpushed and uncommitted work) with a Next button that puts the usual next command in the prompt, and a /prs pane to browse, review and change the repository's PRs (threads, files, commits, build logs, work items, New PR), each change behind a Confirm press. GR.PRIIS only.",
   "author": {
     "name": "Snuffish"
   },
