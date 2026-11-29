@@ -119,6 +119,17 @@ class Status(Base):
         self.session(d, pid=999999)
         self.assertEqual(self.cls("t1"), "safe")
 
+    @unittest.skipUnless(Path("/proc/self/stat").exists(), "Linux records procStart as /proc clock ticks")
+    def test_live_with_linux_tick_start(self):
+        d = self.new("t1", "--session", "linux-run")
+        p = subprocess.Popen(["sleep", "60"])
+        self.sleepers.append(p)
+        ticks = Path(f"/proc/{p.pid}/stat").read_text().rsplit(") ", 1)[1].split()[19]
+        self.session(self.repo, sid="linux-run", pid=p.pid, start=ticks)
+        self.assertEqual(self.cls("t1"), "keep:live")
+        self.session(self.repo, sid="linux-run", pid=p.pid, start=str(int(ticks) + 1))
+        self.assertEqual(self.cls("t1"), "safe", "a reused pid has other ticks")
+
     def test_lock_owner_alive_elsewhere_keeps(self):
         self.new("t1", "--session", "wt-run")
         self.session(self.repo, sid="wt-run")

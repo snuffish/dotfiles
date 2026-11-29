@@ -22,8 +22,13 @@ function _wt_live_sessions() {
     'select(.sessionId != $x) | [.pid, .procStart, .sessionId, .cwd] | @tsv' {} + 2>/dev/null |
     while IFS=$'\t' read -r pid start sid cwd; do
       kill -0 "$pid" 2>/dev/null || continue
-      # procStart is UTC; a reused pid has another start time
-      [[ "$(env TZ=UTC LC_ALL=C ps -o lstart= -p "$pid" | tr -s ' ' | sed 's/^ //;s/ $//')" == "$(tr -s ' ' <<<"$start")" ]] || continue
+      # A reused pid has another start time. On Linux procStart is clock ticks since boot (field 22 of
+      # /proc/<pid>/stat, counted after the parenthesised command name); on macOS it is the UTC `ps -o lstart` text
+      if [[ "$start" =~ ^[0-9]+$ && -r "/proc/$pid/stat" ]]; then
+        [[ "$(awk '{ sub(/.*\) /, ""); print $20 }' "/proc/$pid/stat")" == "$start" ]] || continue
+      else
+        [[ "$(env TZ=UTC LC_ALL=C ps -o lstart= -p "$pid" | tr -s ' ' | sed 's/^ //;s/ $//')" == "$(tr -s ' ' <<<"$start")" ]] || continue
+      fi
       printf '%s\t%s\n' "$sid" "$cwd"
     done
 }
