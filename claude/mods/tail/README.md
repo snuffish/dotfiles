@@ -37,7 +37,7 @@ The model-callable `tail-check` skill ("what is the agent doing?") uses the same
 python3 -I ../../../skills/tail-check/scripts/test_tail_task.py   # the script, and rewrites tests/contract.ts
 ```
 
-Load it in every session with a skills-dir link, like `pull-requests`:
+Load it in every session with a skills-dir link; `sync-skills --apply` makes it for every mod under `claude/mods/`, or by hand:
 
 ```sh
 ln -s ~/.terminal/claude/mods/tail ~/.claude/skills/tail

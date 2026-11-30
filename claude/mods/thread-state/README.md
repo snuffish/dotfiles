@@ -49,7 +49,7 @@ claude plugin test .              # tests/*.test.ts(x)
 claude --plugin-dir .             # try it in one session
 ```
 
-Load it in every session with a skills-dir link, like `pull-requests`:
+Load it in every session with a skills-dir link; `sync-skills --apply` makes it for every mod under `claude/mods/`, or by hand:
 
 ```sh
 ln -s ~/.terminal/claude/mods/thread-state ~/.claude/skills/thread-state

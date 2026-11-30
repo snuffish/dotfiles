@@ -348,7 +348,28 @@ def should_link(meta, is_claude):
     return True
 
 
-def plan_links(root, flat, skills, agents_dir=None, agents_skills=None, plugin_skills=None, plugins_base=None, is_claude=False):
+def discover_mods(mods_dir, skills):
+    """Claude Code mods under <repo>/claude/mods: each folder with .claude-plugin/plugin.json.
+
+    Claude Code loads a mod from a ~/.claude/skills/<name> link, like a skill. A registry
+    skill of the same name keeps the name; the mod is reported as shadowed.
+    """
+    mods, shadowed = {}, []
+    if not os.path.isdir(mods_dir):
+        return mods, shadowed
+    for name in sorted(os.listdir(mods_dir)):
+        path = os.path.join(mods_dir, name)
+        if not os.path.isfile(os.path.join(path, '.claude-plugin', 'plugin.json')):
+            continue
+        if name in skills:
+            shadowed.append(name)
+            continue
+        mods[name] = {'path': path, 'link': True, 'project': None}
+    return mods, shadowed
+
+
+def plan_links(root, flat, skills, agents_dir=None, agents_skills=None, plugin_skills=None, plugins_base=None, is_claude=False,
+               mods=None, mods_dir=None):
     """Return the link changes needed, as (action, name, target) tuples, plus untouched foreign dead links."""
     actions, foreign_dead = [], []
     combined = {}
@@ -356,6 +377,8 @@ def plan_links(root, flat, skills, agents_dir=None, agents_skills=None, plugin_s
         combined.update(plugin_skills)
     if agents_skills:
         combined.update(agents_skills)
+    if is_claude and mods:
+        combined.update(mods)
     combined.update(skills)
 
     if is_monolithic_symlink(flat, root):
@@ -371,7 +394,8 @@ def plan_links(root, flat, skills, agents_dir=None, agents_skills=None, plugin_s
                 continue
             target = os.path.normpath(os.path.join(flat, os.readlink(p)))
             if not os.path.exists(p):
-                if target.startswith(root + os.sep) or (agents_dir and target.startswith(agents_dir + os.sep)) or (plugins_base and target.startswith(plugins_base + os.sep)):
+                if target.startswith(root + os.sep) or (agents_dir and target.startswith(agents_dir + os.sep)) or (plugins_base and target.startswith(plugins_base + os.sep)) \
+                        or (is_claude and mods_dir and target.startswith(mods_dir + os.sep)):
                     actions.append(('prune', item, target))
                 else:
                     foreign_dead.append(f'{item} -> {target}')
@@ -749,6 +773,8 @@ def main():
     existing_for_plugins = set(skills.keys()) | set(agents_skills.keys())
     plugin_skills, plugin_shadowed = discover_plugin_skills(plugins_file, plugins_settings, existing_for_plugins)
     claude_plugin_names = installed_plugin_skill_names(plugins_file)
+    mods_dir = os.path.join(os.path.dirname(root), 'claude', 'mods')
+    mods, mods_shadowed = discover_mods(mods_dir, skills)
 
     if args.apply:
         for target_name, target_path in targets.items():
@@ -766,7 +792,7 @@ def main():
             root, target_path, skills,
             agents_dir=agents_dir, agents_skills=target_agents,
             plugin_skills=plugin_skills, plugins_base=plugins_base,
-            is_claude=is_claude
+            is_claude=is_claude, mods=mods, mods_dir=mods_dir
         )
         target_actions[target_name] = actions
         target_foreign[target_name] = foreign_dead
@@ -795,7 +821,8 @@ def main():
     print(f"{st.bold('sync-skills')}  {st.dim(tilde(root))}")
     print(f'  {len(skills)} skills ({general} general, {len(skills) - general} project) · {len(held)} held out')
     for label, linked, shadowed in [('~/.agents/skills', agents_skills, agents_shadowed),
-                                    ('plugins', plugin_skills, sorted(set(plugin_shadowed)))]:
+                                    ('plugins', plugin_skills, sorted(set(plugin_shadowed))),
+                                    ('claude/mods', mods, mods_shadowed)]:
         if linked or shadowed:
             names = f": {st.dim(', '.join(shadowed))}" if shadowed else ''
             print(f'  {label:<17} {len(linked)} linked · {len(shadowed)} shadowed{names}')
