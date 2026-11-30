@@ -11,13 +11,25 @@ Three kinds of task:
   pc     an /on-snuffish-pc run (id YYYYMMDD-HHMMSS-xxxx); handed to on_pc.py tail
 
 Subcommands:
-  list [--hours H] [--session S] [--pc]   tasks changed in the last H hours (default 6), newest last
-  show <id> [-n N]                        the last N lines (agent transcripts rendered as text)
+  list [--hours H] [--session S] [--pc] [--json]
+                                          tasks changed in the last H hours (default 6), newest last
+                                          (--json: newest first)
+  show <id> [-n N] [--session S] [--json] the last N lines (agent transcripts rendered as text)
   follow <id> [-n N] [--pane]             print new output until the task ends; --pane does it
                                           in a new tmux pane below this one
 
 <root> is $CLAUDE_TASKS_ROOT, else /private/tmp/claude-<uid> (macOS) or /tmp/claude-<uid>.
-Exit 2 = unknown id, no tmux for --pane, or the PC unreachable.
+Exit 2 = unknown id, no tmux for --pane, or the PC unreachable or slow (20 s).
+
+JSON contract (the /tail mod, claude/mods/tail, reads exactly this; its types/index.d.ts and
+tests/contract.json follow it). One JSON document on stdout; text output is unchanged.
+  list --json   [{"id", "kind": "bash"|"agent"|"pc", "state", "age_s", "project", "session",
+                  "label"}, ...]   newest first; "session" is the full session id, "" for pc
+  show --json   {"id", "kind", "state", "session", "lines": [...]}
+  "state" is "running", "done exit N", "done", "killed", "stale" (an agent still "running"
+  after 15 minutes without output), "gone" (the file vanished; show only), or a PC run's state.
+Text in "label" and "lines" has control characters and ESC removed: it is another session's
+output, shown as data. Duplicate ids resolve to the newest task, or the one in --session.
 """
 
 from __future__ import annotations
@@ -39,10 +51,31 @@ KILLED_LINE = re.compile(r"^\[killed\]$", re.M)  # stopped with TaskStop or a ki
 # "Command running in background with ID: X" (run_in_background) or "moved to the background (ID: X)".
 BG_ID = re.compile(r"background (?:with ID: |\(ID: )(\w+)")
 TEXT_MAX = 300  # characters kept from one rendered agent message
+STALE_S = 15 * 60  # an agent silent this long is shown as stale: a killed agent never sets "finished"
+TAIL_BYTES = 256 * 1024  # show reads this much of a task's output at most
+PC_TIMEOUT_S = 20  # on_pc.py reads go over ssh, which hangs while the PC is down
+PC_HEAD = re.compile(r"^run \S+: (\w+)(?: \(exit (-?\d+)\))?")
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")  # keeps tab and newline; drops ESC
 
 
 class TaskError(Exception):
     """Exit 2."""
+
+
+class PcListFailed(TaskError):
+    """on_pc.py list exited non-zero: text mode notes it and goes on, --json exits 2."""
+
+
+def clean(text: str) -> str:
+    return CONTROL.sub("", text)
+
+
+def run_pc(*argv: str) -> subprocess.CompletedProcess:
+    try:
+        return subprocess.run([sys.executable, "-I", str(ON_PC), *argv], text=True, capture_output=True,
+                              timeout=PC_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        raise TaskError(f"the PC did not answer within {PC_TIMEOUT_S} s") from None
 
 
 def tasks_root() -> Path:
@@ -57,11 +90,19 @@ def task_files() -> list[Path]:
     return sorted(tasks_root().glob("*/*/tasks/*.output"))
 
 
-def find(task_id: str) -> Path:
-    hits = [p for p in task_files() if p.stem == task_id]
+def mtime_of(path: Path) -> float:
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def find(task_id: str, session: str | None = None) -> Path:
+    hits = [p for p in task_files()
+            if p.stem == task_id and (not session or p.parent.parent.name.startswith(session))]
     if not hits:
-        raise TaskError(f"no task {task_id} under {tasks_root()}")
-    return hits[-1]
+        raise TaskError(f"no task {task_id} under {tasks_root()}" + (f" in session {session}" if session else ""))
+    return max(hits, key=mtime_of)
 
 
 def kind(path: Path) -> str:
@@ -126,9 +167,43 @@ def bash_labels(session_dir: Path) -> dict[str, str]:
     return labels
 
 
+def age_s(path: Path) -> int | None:
+    try:
+        return max(0, int(time.time() - path.stat().st_mtime))
+    except OSError:
+        return None
+
+
 def age(path: Path) -> str:
-    secs = int(time.time() - path.stat().st_mtime)
+    secs = age_s(path)
+    if secs is None:
+        return "?"
     return f"{secs // 60}m" if secs < 3600 else f"{secs // 3600}h{secs % 3600 // 60:02d}m"
+
+
+def state_json(path: Path) -> str:
+    """state(), except an agent still running after STALE_S without output is stale."""
+    st = state(path)
+    secs = age_s(path)
+    if st == "running" and kind(path) == "agent" and secs is not None and secs > STALE_S:
+        return "stale"
+    return st
+
+
+def pc_rows(cutoff: float) -> list[tuple[float, str, str]]:
+    """(started, run id, state) of the PC runs started after the cutoff."""
+    res = run_pc("list")
+    if res.returncode != 0:
+        raise PcListFailed(f"PC: {res.stderr.strip() or res.stdout.strip() or 'list failed'}")
+    rows = []
+    for line in res.stdout.splitlines():
+        run_id, _, st = line.partition(" ")
+        if not PC_ID.match(run_id):
+            continue
+        started = time.mktime(time.strptime(run_id[:15], "%Y%m%d-%H%M%S"))
+        if started >= cutoff:
+            rows.append((started, run_id, st))
+    return rows
 
 
 def cmd_list(args: argparse.Namespace) -> int:
@@ -150,20 +225,27 @@ def cmd_list(args: argparse.Namespace) -> int:
             if p.stem not in labels[session] and state(p) == "running":
                 continue  # foreground call: no background record
             label = labels[session].get(p.stem, "")
-        rows.append((mtime, f"{p.stem:20}  {kind(p):5}  {state(p):12}  {age(p):>6} ago  "
-                            f"{session.parent.name.rsplit('-', 1)[-1]}/{session.name[:8]}  {label}"))
-    if args.pc:
-        res = subprocess.run([sys.executable, "-I", str(ON_PC), "list"], text=True, capture_output=True)
-        if res.returncode != 0:
-            print(f"(PC: {res.stderr.strip()})")
-        for line in res.stdout.splitlines() if res.returncode == 0 else []:
-            run_id, _, st = line.partition(" ")
-            if not PC_ID.match(run_id):
-                continue
-            started = time.mktime(time.strptime(run_id[:15], "%Y%m%d-%H%M%S"))
-            if started >= cutoff:
+        project = session.parent.name.rsplit("-", 1)[-1]
+        if args.json:
+            rows.append((mtime, {"id": p.stem, "kind": kind(p), "state": state_json(p), "age_s": age_s(p) or 0,
+                                 "project": clean(project), "session": clean(session.name), "label": clean(str(label))}))
+        else:
+            rows.append((mtime, f"{p.stem:20}  {kind(p):5}  {state(p):12}  {age(p):>6} ago  "
+                                f"{project}/{session.name[:8]}  {label}"))
+    if args.pc and args.json:
+        for started, run_id, st in pc_rows(cutoff):
+            rows.append((started, {"id": run_id, "kind": "pc", "state": clean(st),
+                                   "age_s": max(0, int(time.time() - started)), "project": "", "session": "", "label": ""}))
+    elif args.pc:
+        try:
+            for started, run_id, st in pc_rows(cutoff):
                 rows.append((started, f"{run_id:20}  pc     {st:12}  started {time.strftime('%H:%M', time.localtime(started))}"))
-    for _, row in sorted(rows):
+        except PcListFailed as exc:
+            print(f"({exc})")
+    if args.json:
+        print(json.dumps([row for _, row in sorted(rows, key=lambda r: r[0], reverse=True)]))
+        return 0
+    for _, row in sorted(rows, key=lambda r: r[0]):
         print(row)
     if not rows:
         print(f"no tasks in the last {args.hours:g} h under {tasks_root()}" + (" or on the PC" if args.pc else ""))
@@ -205,11 +287,50 @@ def lines_of(path: Path, text: str) -> list[str]:
     return [line for raw in text.splitlines() for line in render(raw)]
 
 
+def read_tail(path: Path) -> str:
+    """The last TAIL_BYTES of the output; a cut-off first line is dropped."""
+    with path.open("rb") as fh:
+        size = fh.seek(0, os.SEEK_END)
+        fh.seek(max(0, size - TAIL_BYTES))
+        text = fh.read().decode(errors="replace")
+    if size > TAIL_BYTES:
+        text = text.partition("\n")[2]
+    return text
+
+
+def show_pc(args: argparse.Namespace) -> int:
+    res = run_pc("tail", args.id, "-n", str(args.lines))
+    if not args.json:
+        sys.stdout.write(res.stdout)
+        sys.stderr.write(res.stderr)
+        return res.returncode
+    if res.returncode != 0:
+        raise TaskError(f"PC: {res.stderr.strip() or res.stdout.strip() or 'tail failed'}")
+    head, _, rest = res.stdout.partition("\n")
+    m = PC_HEAD.match(head)
+    st = "unknown" if m is None else m.group(1) + (f" exit {m.group(2)}" if m.group(2) is not None else "")
+    lines = rest.splitlines() if m is not None else res.stdout.splitlines()
+    print(json.dumps({"id": args.id, "kind": "pc", "state": clean(st), "session": "",
+                      "lines": [clean(line) for line in lines[-args.lines:]]}))
+    return 0
+
+
 def cmd_show(args: argparse.Namespace) -> int:
     if PC_ID.match(args.id):
-        os.execv(sys.executable, [sys.executable, "-I", str(ON_PC), "tail", args.id, "-n", str(args.lines)])
-    path = find(args.id)
-    lines = lines_of(path, path.read_text(errors="replace"))
+        return show_pc(args)
+    path = find(args.id, args.session)
+    session = path.parent.parent.name
+    try:
+        lines = lines_of(path, read_tail(path))
+    except OSError:
+        if not args.json:
+            raise TaskError(f"task {args.id} is gone: {path}") from None
+        print(json.dumps({"id": args.id, "kind": kind(path), "state": "gone", "session": clean(session), "lines": []}))
+        return 0
+    if args.json:
+        print(json.dumps({"id": args.id, "kind": kind(path), "state": state_json(path), "session": clean(session),
+                          "lines": [clean(line) for line in lines[-args.lines:]]}))
+        return 0
     print(f"{args.id} ({kind(path)}): {state(path)}  {path}")
     print("\n".join(lines[-args.lines:]) if lines else "(no output yet)")
     return 0
@@ -271,10 +392,13 @@ def parser() -> argparse.ArgumentParser:
     ls.add_argument("--hours", type=float, default=6)
     ls.add_argument("--session")
     ls.add_argument("--pc", action="store_true")
+    ls.add_argument("--json", action="store_true")
     ls.set_defaults(fn=cmd_list)
     sh = sub.add_parser("show")
     sh.add_argument("id")
     sh.add_argument("-n", "--lines", type=int, default=40)
+    sh.add_argument("--session")
+    sh.add_argument("--json", action="store_true")
     sh.set_defaults(fn=cmd_show)
     fo = sub.add_parser("follow")
     fo.add_argument("id")

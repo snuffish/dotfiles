@@ -4702,7 +4702,7 @@
       },
       "kind": "skill_ref",
       "value": "standup-recap",
-      "quote": "fication`, `squash-code-review`, `squash-ef-core-migrations`, `standup-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail`, `verify-assumptions`, `",
+      "quote": "fication`, `squash-code-review`, `squash-ef-core-migrations`, `standup-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `",
       "verify": {
         "method": "skill_exists",
         "name": "standup-recap",
@@ -4717,7 +4717,7 @@
       },
       "kind": "skill_ref",
       "value": "suggestion",
-      "quote": "uash-ef-core-migrations`, `standup-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail`, `verify-assumptions`, `visual-companion`, `walk",
+      "quote": "uash-ef-core-migrations`, `standup-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walk",
       "verify": {
         "method": "skill_exists",
         "name": "suggestion",
@@ -4735,7 +4735,7 @@
       },
       "kind": "skill_ref",
       "value": "sync-skills",
-      "quote": "grations`, `standup-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what",
+      "quote": "grations`, `standup-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what",
       "verify": {
         "method": "skill_exists",
         "name": "sync-skills",
@@ -4750,7 +4750,7 @@
       },
       "kind": "skill_ref",
       "value": "verify-assumptions",
-      "quote": "p-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `w",
+      "quote": "p-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `w",
       "verify": {
         "method": "skill_exists",
         "name": "verify-assumptions",
@@ -4765,7 +4765,7 @@
       },
       "kind": "skill_ref",
       "value": "visual-companion",
-      "quote": "subagent`, `suggestion`, `sync-skills`, `tail`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": "subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
       "verify": {
         "method": "skill_exists",
         "name": "visual-companion",
@@ -4780,7 +4780,7 @@
       },
       "kind": "skill_ref",
       "value": "what-am-I-missing",
-      "quote": "subagent`, `suggestion`, `sync-skills`, `tail`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": "subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
       "verify": {
         "method": "skill_exists",
         "name": "what-am-I-missing",
@@ -4795,7 +4795,7 @@
       },
       "kind": "skill_ref",
       "value": "wt",
-      "quote": "subagent`, `suggestion`, `sync-skills`, `tail`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": "subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
       "verify": {
         "method": "skill_exists",
         "name": "wt",
@@ -27547,26 +27547,26 @@
       }
     },
     {
-      "id": "skills/tail/SKILL.md:9:path:skills/tail/scripts/tail_task.py",
+      "id": "skills/tail-check/SKILL.md:9:path:skills/tail-check/scripts/tail_task.py",
       "source": {
-        "file": "skills/tail/SKILL.md",
+        "file": "skills/tail-check/SKILL.md",
         "line": 9
       },
       "kind": "path",
-      "value": "skills/tail/scripts/tail_task.py",
+      "value": "skills/tail-check/scripts/tail_task.py",
       "quote": "through [`scripts/tail_task.py`](scripts/tail_task.py)",
       "context": " the script",
       "verify": {
         "method": "path_exists",
-        "path": "skills/tail/scripts/tail_task.py",
+        "path": "skills/tail-check/scripts/tail_task.py",
         "base": "repo",
         "type": "file"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:13:other:exit line",
+      "id": "skills/tail-check/SKILL.md:13:other:exit line",
       "source": {
-        "file": "skills/tail/SKILL.md",
+        "file": "skills/tail-check/SKILL.md",
         "line": 13
       },
       "kind": "other",
@@ -27577,16 +27577,16 @@
         "method": "grep",
         "pattern": "\\\\\\[exited with code \\(-\\?\\\\d\\+\\)\\\\\\]",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:13:other:killed line",
+      "id": "skills/tail-check/SKILL.md:13:other:killed line",
       "source": {
-        "file": "skills/tail/SKILL.md",
+        "file": "skills/tail-check/SKILL.md",
         "line": 13
       },
       "kind": "other",
@@ -27597,16 +27597,16 @@
         "method": "grep",
         "pattern": "return \"killed\" if KILLED_LINE.search",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:14:other:agent symlink",
+      "id": "skills/tail-check/SKILL.md:14:other:agent symlink",
       "source": {
-        "file": "skills/tail/SKILL.md",
+        "file": "skills/tail-check/SKILL.md",
         "line": 14
       },
       "kind": "other",
@@ -27617,16 +27617,16 @@
         "method": "grep",
         "pattern": "return \"agent\" if path\\.is_symlink\\(\\) else \"bash\"",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:14:other:meta.json finished",
+      "id": "skills/tail-check/SKILL.md:14:other:meta.json finished",
       "source": {
-        "file": "skills/tail/SKILL.md",
+        "file": "skills/tail-check/SKILL.md",
         "line": 14
       },
       "kind": "other",
@@ -27637,16 +27637,16 @@
         "method": "grep",
         "pattern": "agent_meta\\(path\\)\\.get\\(\"finished\"\\)[\\s\\S]*agent_meta\\(p\\)\\.get\\(\"description\"",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:15:cli_command:on_pc.py tail",
+      "id": "skills/tail-check/SKILL.md:15:cli_command:on_pc.py tail",
       "source": {
-        "file": "skills/tail/SKILL.md",
+        "file": "skills/tail-check/SKILL.md",
         "line": 15
       },
       "kind": "cli_command",
@@ -27657,16 +27657,16 @@
         "method": "grep",
         "pattern": "str\\(ON_PC\\), \"tail\"",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:15:other:log.txt",
+      "id": "skills/tail-check/SKILL.md:15:other:log.txt",
       "source": {
-        "file": "skills/tail/SKILL.md",
+        "file": "skills/tail-check/SKILL.md",
         "line": 15
       },
       "kind": "other",
@@ -27684,9 +27684,9 @@
       }
     },
     {
-      "id": "skills/tail/SKILL.md:17:env_var:CLAUDE_TASKS_ROOT",
+      "id": "skills/tail-check/SKILL.md:17:env_var:CLAUDE_TASKS_ROOT",
       "source": {
-        "file": "skills/tail/SKILL.md",
+        "file": "skills/tail-check/SKILL.md",
         "line": 17
       },
       "kind": "env_var",
@@ -27697,17 +27697,17 @@
         "method": "grep",
         "pattern": "CLAUDE_TASKS_ROOT[\\s\\S]*Path\\(\"/private/tmp\"\\) / f\"claude-\\{os\\.getuid\\(\\)\\}\"[\\s\\S]*Path\\(\"/tmp\"\\)",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:51:other:list default 6h",
+      "id": "skills/tail-check/SKILL.md:41:other:list default 6h",
       "source": {
-        "file": "skills/tail/SKILL.md",
-        "line": 51
+        "file": "skills/tail-check/SKILL.md",
+        "line": 41
       },
       "kind": "other",
       "value": "list default 6h",
@@ -27717,17 +27717,17 @@
         "method": "grep",
         "pattern": "\"--hours\", type=float, default=6",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:61:other:show default 40",
+      "id": "skills/tail-check/SKILL.md:51:other:show default 40",
       "source": {
-        "file": "skills/tail/SKILL.md",
-        "line": 61
+        "file": "skills/tail-check/SKILL.md",
+        "line": 51
       },
       "kind": "other",
       "value": "show default 40",
@@ -27737,17 +27737,17 @@
         "method": "grep",
         "pattern": "sh\\.add_argument\\(\"-n\", \"--lines\", type=int, default=40\\)",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:61:symbol:render",
+      "id": "skills/tail-check/SKILL.md:51:symbol:render",
       "source": {
-        "file": "skills/tail/SKILL.md",
-        "line": 61
+        "file": "skills/tail-check/SKILL.md",
+        "line": 51
       },
       "kind": "symbol",
       "value": "render",
@@ -27757,17 +27757,17 @@
         "method": "grep",
         "pattern": "f\"\\[\\{role\\}\\] [\\s\\S]*f\"  -> \\{block\\.get\\(\\'name\\'\\)\\}[\\s\\S]*f\"  <- ",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:73:other:split-window -d 30%",
+      "id": "skills/tail-check/SKILL.md:63:other:split-window -d 30%",
       "source": {
-        "file": "skills/tail/SKILL.md",
-        "line": 73
+        "file": "skills/tail-check/SKILL.md",
+        "line": 63
       },
       "kind": "other",
       "value": "split-window -d 30%",
@@ -27777,17 +27777,17 @@
         "method": "grep",
         "pattern": "\"split-window\", \"-d\", \"-v\", \"-l\", \"30%\"",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:73:other:remain-on-exit",
+      "id": "skills/tail-check/SKILL.md:63:other:remain-on-exit",
       "source": {
-        "file": "skills/tail/SKILL.md",
-        "line": 73
+        "file": "skills/tail-check/SKILL.md",
+        "line": 63
       },
       "kind": "other",
       "value": "remain-on-exit",
@@ -27797,17 +27797,17 @@
         "method": "grep",
         "pattern": "f\"=== \\{args\\.id\\} \\{st\\}\"",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:73:other:remain-on-exit on",
+      "id": "skills/tail-check/SKILL.md:63:other:remain-on-exit on",
       "source": {
-        "file": "skills/tail/SKILL.md",
-        "line": 73
+        "file": "skills/tail-check/SKILL.md",
+        "line": 63
       },
       "kind": "other",
       "value": "remain-on-exit on",
@@ -27817,17 +27817,17 @@
         "method": "grep",
         "pattern": "\"remain-on-exit\", \"on\"",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:73:other:--pane needs tmux",
+      "id": "skills/tail-check/SKILL.md:63:other:--pane needs tmux",
       "source": {
-        "file": "skills/tail/SKILL.md",
-        "line": 73
+        "file": "skills/tail-check/SKILL.md",
+        "line": 63
       },
       "kind": "other",
       "value": "--pane needs tmux",
@@ -27837,17 +27837,17 @@
         "method": "grep",
         "pattern": "--pane needs tmux",
         "paths": [
-          "skills/tail/scripts/tail_task.py"
+          "skills/tail-check/scripts/tail_task.py"
         ],
         "base": "repo",
         "expect": "present"
       }
     },
     {
-      "id": "skills/tail/SKILL.md:38:skill_ref:on-snuffish-pc",
+      "id": "skills/tail-check/SKILL.md:28:skill_ref:on-snuffish-pc",
       "source": {
-        "file": "skills/tail/SKILL.md",
-        "line": 38
+        "file": "skills/tail-check/SKILL.md",
+        "line": 28
       },
       "kind": "skill_ref",
       "value": "on-snuffish-pc",
@@ -27860,18 +27860,18 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:86:skill_ref:tail",
+      "id": "skills/on-snuffish-pc/SKILL.md:86:skill_ref:tail-check",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
         "line": 86
       },
       "kind": "skill_ref",
-      "value": "tail",
+      "value": "tail-check",
       "quote": "`<script> tail [<id>] [-n N] [-f | --pane]`",
-      "context": " tail skill",
+      "context": " tail-check skill",
       "verify": {
         "method": "skill_exists",
-        "name": "tail",
+        "name": "tail-check",
         "base": "repo"
       }
     },

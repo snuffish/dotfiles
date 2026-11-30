@@ -1,0 +1,4 @@
+{
+  "description": "The /tail pane: lists background tasks through tail_task.py --json and follows one live; read-only",
+  "modules": ["./register.ts"]
+}

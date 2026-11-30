@@ -1,0 +1,10 @@
+{
+  "name": "tail",
+  "version": "0.1.0",
+  "description": "The /tail side pane: background Bash calls, sub-agents and Snuffish-PC runs of every session on this machine, listed and followed live, read-only and with no model context.",
+  "author": {
+    "name": "Snuffish"
+  },
+  "keywords": ["tail", "background", "tasks", "mod", "pane"],
+  "types": "./types/index.d.ts"
+}
