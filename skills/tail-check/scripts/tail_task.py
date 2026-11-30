@@ -39,6 +39,7 @@ import json
 import os
 import re
 import shlex
+import socket
 import subprocess
 import sys
 import time
@@ -137,9 +138,29 @@ def state(path: Path) -> str:
     return bash_state(path)
 
 
+def project_transcripts(project: str) -> Path:
+    return Path.home() / ".claude" / "projects" / project
+
+
 def bash_labels(session_dir: Path) -> dict[str, str]:
     """Task id -> the Bash call's description, read from the session transcript."""
-    transcript = Path.home() / ".claude" / "projects" / session_dir.parent.name / f"{session_dir.name}.jsonl"
+    return transcript_labels(project_transcripts(session_dir.parent.name) / f"{session_dir.name}.jsonl")
+
+
+def project_labels(project: str, cutoff: float) -> dict[str, str]:
+    """bash_labels over every transcript of the project written since the cutoff.
+
+    After /clear a session keeps its tasks folder under the old session id while its
+    transcript gets a new id, so a task's own session transcript can lack its record.
+    """
+    labels: dict[str, str] = {}
+    for transcript in sorted(project_transcripts(project).glob("*.jsonl"), key=mtime_of):
+        if mtime_of(transcript) >= cutoff:
+            labels.update(transcript_labels(transcript))
+    return labels
+
+
+def transcript_labels(transcript: Path) -> dict[str, str]:
     labels: dict[str, str] = {}
     inputs: dict[str, dict] = {}
     try:
@@ -190,8 +211,16 @@ def state_json(path: Path) -> str:
     return st
 
 
+def is_the_pc() -> bool:
+    """This machine is the PC on_pc.py would ssh to: it has no key for itself, so --pc adds nothing here."""
+    pc = os.environ.get("ON_PC_HOST", "snuffish-pc")
+    return socket.gethostname().split(".")[0].lower() == pc.split(".")[0].lower()
+
+
 def pc_rows(cutoff: float) -> list[tuple[float, str, str]]:
-    """(started, run id, state) of the PC runs started after the cutoff."""
+    """(started, run id, state) of the PC runs started after the cutoff; none when run on the PC itself."""
+    if is_the_pc():
+        return []
     res = run_pc("list")
     if res.returncode != 0:
         raise PcListFailed(f"PC: {res.stderr.strip() or res.stdout.strip() or 'list failed'}")
@@ -208,7 +237,7 @@ def pc_rows(cutoff: float) -> list[tuple[float, str, str]]:
 
 def cmd_list(args: argparse.Namespace) -> int:
     cutoff = time.time() - args.hours * 3600
-    rows, labels = [], {}
+    rows, labels, by_project = [], {}, {}
     for p in task_files():
         try:
             mtime = p.stat().st_mtime
@@ -222,6 +251,11 @@ def cmd_list(args: argparse.Namespace) -> int:
         else:
             if session not in labels:
                 labels[session] = bash_labels(session)
+            if p.stem not in labels[session]:
+                if session.parent.name not in by_project:
+                    by_project[session.parent.name] = project_labels(session.parent.name, cutoff)
+                if p.stem in by_project[session.parent.name]:
+                    labels[session][p.stem] = by_project[session.parent.name][p.stem]
             if p.stem not in labels[session] and state(p) == "running":
                 continue  # foreground call: no background record
             label = labels[session].get(p.stem, "")

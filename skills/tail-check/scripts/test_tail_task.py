@@ -47,6 +47,10 @@ class Base(unittest.TestCase):
         clock = mock.patch.object(tail_task.time, "time", return_value=NOW)
         clock.start()
         self.addCleanup(clock.stop)
+        # Not the PC: the tests run on any machine, the PC included.
+        hostname = mock.patch.object(tail_task.socket, "gethostname", return_value="test-mac.local")
+        hostname.start()
+        self.addCleanup(hostname.stop)
 
     def tasks_dir(self, session: str = SESSION) -> Path:
         d = self.root / PROJECT / session / "tasks"
@@ -80,7 +84,9 @@ class Base(unittest.TestCase):
                                                      "input": {"description": description, "command": "x"}}]}})
             records.append({"message": {"content": [{"type": "tool_result", "tool_use_id": use,
                                                      "content": f"Command running in background with ID: {task_id}"}]}})
-        (d / f"{session}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+        path = d / f"{session}.jsonl"
+        path.write_text("".join(json.dumps(r) + "\n" for r in records))
+        os.utime(path, (NOW, NOW))
 
     def call(self, *argv: str) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
@@ -170,6 +176,25 @@ class ListTests(Base):
             rc, _, err = self.call("list", "--json", "--pc")
         self.assertEqual(rc, 2)
         self.assertIn("did not answer within 20 s", err)
+
+    def test_after_clear_the_label_comes_from_the_new_transcript(self):
+        # The tasks folder keeps the old session id; the record is in the new session's transcript.
+        self.bash("bfakeclr1", "tick\n", age=10)
+        self.transcript(OTHER_SESSION, [("bfakeclr1", "Tick after clear", "use9")])
+        rows = self.json_of("list", "--json")
+        self.assertEqual([(r["id"], r["state"], r["session"], r["label"]) for r in rows],
+                         [("bfakeclr1", "running", SESSION, "Tick after clear")])
+
+    def test_on_the_pc_itself_pc_adds_no_rows_and_no_ssh(self):
+        self.bash("bfakedone", "ok\n[exited with code 0]\n")
+        with mock.patch.object(tail_task.socket, "gethostname", return_value="Snuffish-PC"), \
+                mock.patch.object(tail_task.subprocess, "run") as sp:
+            rows = self.json_of("list", "--json", "--pc")
+            rc, out, _ = self.call("list", "--pc")
+        sp.assert_not_called()
+        self.assertEqual([r["id"] for r in rows], ["bfakedone"])
+        self.assertEqual(rc, 0)
+        self.assertNotIn("PC:", out)
 
     def test_pc_failure_exits_2_in_json_and_is_noted_in_text(self):
         self.bash("bfakedone", "ok\n[exited with code 0]\n")
