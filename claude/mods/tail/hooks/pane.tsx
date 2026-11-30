@@ -97,7 +97,16 @@ function drawList(ui: PaneUi, view: TailView, at: PaneView, width: number): Rend
     <Box key="controls" flexDirection="row" columnGap={1} marginTop={1}>
       {toggle('tail:filter:running', 'Running', view.filter === 'running')}
       {toggle('tail:filter:all', 'All', view.filter === 'all')}
-      {toggle('tail:pc', view.hasPc ? 'PC on' : 'PC off', view.hasPc)}
+      {view.hasPc ? (
+        // A switch, not a choice: the lit state stays pressable so a second press turns the PC off.
+        <Button key="tail:pc" plain onPress={noop}>
+          <Text inverse bold>
+            {' PC on '}
+          </Text>
+        </Button>
+      ) : (
+        toggle('tail:pc', 'PC off', false)
+      )}
     </Box>,
     note === null ? null : (
       <Box key="note" marginTop={1}>
