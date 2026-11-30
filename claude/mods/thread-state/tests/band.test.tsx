@@ -137,6 +137,26 @@ test('your /state answer replaces the recap without a Haiku call', async ($, on)
   await drawn.unmount()
 })
 
+test('↻ with no task list keeps the Step and Done of your /state answer, and sends it to Haiku', async ($, on) => {
+  const lost = 'Doing: Ship the mod\nStep: no plan\nDone: no plan\nStatus: on track\nETA: unknown\nNext: queue the build'
+  const { asked, clock } = arrange(on, lost)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  await turn($, MINE)
+  const drawn = await band($)
+  await drawn.press({ key: 'refresh' })
+  await clock.settle()
+  expect(asked.length).toBe(1)
+  expect(asked[0]!.prompt).toContain("Last recap (the agent's own /state answer):")
+  expect(asked[0]!.prompt).toContain('Step: 3 of 3, tests → last: tests')
+
+  await drawn.press({ key: 'toggle' })
+  const open = await textOf(drawn)
+  expect(open).toContain('3 of 3, tests')
+  expect(open).toContain('~67%')
+  expect(open).toContain('queue the build')
+  await drawn.unmount()
+})
+
 test("a subagent's plan is not the thread's", async ($, on) => {
   const { asked, clock } = arrange(on)
   await $.session.start({ source: 'startup', cwd: '/work' } as never)
