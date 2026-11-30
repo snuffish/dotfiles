@@ -1,0 +1,10 @@
+{
+  "name": "thread-state",
+  "version": "0.1.0",
+  "description": "The /state recap in a row above the prompt: step N of M and % done from the session's task list (Task tools, TodoWrite, the desktop app's plan, claude-mem work state), with Doing, Status, ETA and Next from your last /state answer or a small Haiku recap when the task list changes.",
+  "author": {
+    "name": "Snuffish"
+  },
+  "keywords": ["state", "progress", "tasks", "mod", "status"],
+  "types": "./types/index.d.ts"
+}

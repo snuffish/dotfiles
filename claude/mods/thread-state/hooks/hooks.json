@@ -1,0 +1,4 @@
+{
+  "description": "The thread-state row above the prompt: reads the session's task-list tool calls and turn answers, and asks Haiku for a recap only when the task list changed or ↻ is pressed",
+  "modules": ["./register.ts"]
+}
