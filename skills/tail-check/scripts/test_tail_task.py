@@ -135,6 +135,15 @@ class ListTests(Base):
         self.assertEqual(by_id["afakestale00000001"]["state"], "stale")
         self.assertEqual(by_id["afakestale00000001"]["label"], "Quiet agent")
 
+    def test_end_marker_followed_by_dying_output_still_ends_the_task(self):
+        trace = "Unhandled exception. System.InvalidOperationException: already completed.\n" + "   at Frame()\n" * 40
+        self.bash("bfakekil2", "Press CTRL+C to stop.\n[killed]\n" + trace + "Stopping Aspire.\n", age=60)
+        self.bash("bfakedon2", "ok\n[exited with code 0]\n" + trace, age=70)
+        self.transcript(SESSION, [("bfakekil2", "Start the stack", "use1"), ("bfakedon2", "Build it", "use2")])
+        by_id = {r["id"]: r for r in self.json_of("list", "--json")}
+        self.assertEqual(by_id["bfakekil2"]["state"], "killed")
+        self.assertEqual(by_id["bfakedon2"]["state"], "done exit 0")
+
     def test_text_list_is_unchanged(self):
         populate(self)
         rc, out, _ = self.call("list")

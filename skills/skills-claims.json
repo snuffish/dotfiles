@@ -27595,7 +27595,27 @@
       "context": " bash killed marker",
       "verify": {
         "method": "grep",
-        "pattern": "return \"killed\" if KILLED_LINE.search",
+        "pattern": "for m in KILLED_LINE\\.finditer",
+        "paths": [
+          "skills/tail-check/scripts/tail_task.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/tail-check/SKILL.md:13:value:state window 8 KiB",
+      "source": {
+        "file": "skills/tail-check/SKILL.md",
+        "line": 13
+      },
+      "kind": "value",
+      "value": "8 KiB",
+      "quote": "the last such line in the final 8 KiB counts",
+      "context": " bash end-marker window",
+      "verify": {
+        "method": "grep",
+        "pattern": "STATE_BYTES = 8 \\* 1024",
         "paths": [
           "skills/tail-check/scripts/tail_task.py"
         ],
