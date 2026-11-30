@@ -1,6 +1,6 @@
 # Azure DevOps MCP Route for `/pr-post-comments`
 
-On-demand reference for [SKILL.md](../SKILL.md). Use the `azure-devops` MCP server when the project Profile's **PR tooling** prefers it or when an `az` CLI call fails with `The requested resource requires user authentication` (`pr-host` › *Tool: MCP vs CLI*). Keep one route for the whole run.
+On-demand reference for [SKILL.md](../SKILL.md). Use the `azure-devops` MCP server when the project Profile's **PR tooling** prefers it, when an `az` CLI call fails with `The requested resource requires user authentication` (`pr-host` › *Tool: MCP vs CLI*), or in a worktree-isolated session, where the guard refuses `az devops invoke --area git` ([pr-host-threads.md](../../_modules/references/pr-host-threads.md)). Otherwise prefer the CLI: `repo_pull_request_thread_write` fails on and off with "A potentially dangerous Request.Path value was detected from the client (:)" (every `create`, `reply` and `update` on 2026-11-30), while `post_pr_comments.py --post` goes through `az devops invoke`. Keep one route for the whole run.
 
 ---
 
