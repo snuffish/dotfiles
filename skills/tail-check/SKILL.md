@@ -10,7 +10,7 @@ Shows what a session's background work is doing through [`scripts/tail_task.py`]
 
 | Kind | Id | Where the output is |
 |---|---|---|
-| `bash` | `b…` (9 characters) | `<root>/<project>/<session>/tasks/<id>.output`, written as the command prints, ending with `[exited with code N]` (state `done exit N`) or `[killed]` (state `killed`); neither line means `running`, also for a task killed with its session |
+| `bash` | `b…` (9 characters) | `<root>/<project>/<session>/tasks/<id>.output`, written as the command prints, ending with `[exited with code N]` (state `done exit N`) or `[killed]` (state `killed`), possibly followed by the dying process's own output (the last such line in the final 8 KiB counts); neither line means `running`, also for a task killed with its session |
 | `agent` | `a…` (17 characters) | the same path, a symlink to the sub-agent's JSONL transcript; `agent-<id>.meta.json` beside the transcript holds `description` and `finished` |
 | `pc` | `YYYYMMDD-HHMMSS-xxxx` | `~/.cache/on-snuffish-pc/<id>/log.txt` on the PC, read by `on_pc.py tail` ([`/on-snuffish-pc`](../on-snuffish-pc/SKILL.md)), or straight from that folder when this machine is the PC |
 

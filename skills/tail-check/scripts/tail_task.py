@@ -4,8 +4,9 @@
 Three kinds of task:
   bash   a Bash call with run_in_background (or moved to the background):
          <root>/<project>/<session>/tasks/<id>.output, written as the command prints and
-         ending with "[exited with code N]" or "[killed]"; neither line = running (or killed
-         with its session)
+         ending with "[exited with code N]" or "[killed]", possibly followed by output from the
+         dying process (the last such line within 8 KiB of the end wins); neither line = running
+         (or killed with its session)
   agent  a background sub-agent: tasks/<id>.output links to its JSONL transcript; the
          sibling <id>.meta.json holds the description and "finished"
   pc     an /on-snuffish-pc run (id YYYYMMDD-HHMMSS-xxxx); handed to on_pc.py tail, or read from
@@ -55,6 +56,9 @@ BG_ID = re.compile(r"background (?:with ID: |\(ID: )(\w+)")
 TEXT_MAX = 300  # characters kept from one rendered agent message
 STALE_S = 15 * 60  # an agent silent this long is shown as stale: a killed agent never sets "finished"
 TAIL_BYTES = 256 * 1024  # show reads this much of a task's output at most
+# The end marker can be followed by output from the dying process (a .NET signal-handler stack
+# trace after [killed]), so the state is the last marker within this many bytes of the end.
+STATE_BYTES = 8 * 1024
 PC_TIMEOUT_S = 20  # on_pc.py reads go over ssh, which hangs while the PC is down
 PC_HEAD = re.compile(r"^run \S+: (\w+)(?: \(exit (-?\d+)\))?")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")  # keeps tab and newline; drops ESC
@@ -123,14 +127,13 @@ def bash_state(path: Path) -> str:
     try:
         size = path.stat().st_size
         with path.open("rb") as fh:
-            fh.seek(max(0, size - 200))
+            fh.seek(max(0, size - STATE_BYTES))
             tail = fh.read().decode(errors="replace")
     except OSError:
         return "gone"
-    m = EXIT_LINE.search(tail)
-    if m:
-        return f"done exit {m.group(1)}"
-    return "killed" if KILLED_LINE.search(tail) else "running"
+    ends = [(m.start(), f"done exit {m.group(1)}") for m in EXIT_LINE.finditer(tail)]
+    ends += [(m.start(), "killed") for m in KILLED_LINE.finditer(tail)]
+    return max(ends)[1] if ends else "running"
 
 
 def state(path: Path) -> str:
