@@ -34,7 +34,8 @@ Ctrl+X Ctrl+A hides every band row (Claude Code's `abovePrompt:toggle`).
   - your own `/state` answer: any turn whose final text has the `Doing:` … `Next:` lines replaces the recap, with no
     model call;
   - otherwise a Haiku call (`$.model.complete`, `hooks/recap.ts` › `SYSTEM`, the skill's rules) on the transcript's
-    newest 30 entries and the task list. It runs only when the task list changed since the last recap: 20 seconds after
+    newest 30 entries, the task list and the last recap. With no task list, a recap that says "no plan" keeps the
+    last recap's Step and Done (a plan kept only in an artifact, which the task list never sees). It runs only when the task list changed since the last recap: 20 seconds after
     the last change, or at once at the end of a turn. `↻` or `/thread-state refresh` asks for one now. Billed to your
     plan like any Haiku call.
 

@@ -18,7 +18,7 @@ import {
   withSeed,
   workStateWritten,
 } from './plan'
-import { parseRecap, recapPrompt, SYSTEM, type Turn } from './recap'
+import { keepStep, parseRecap, recapPrompt, SYSTEM, type Turn } from './recap'
 
 const VIEW = { plugin: 'thread-state', key: 'view' } as const
 const IS_EXPANDED = { plugin: 'thread-state', key: 'isExpanded' } as const
@@ -80,11 +80,12 @@ async function recap($: EngineInterface, isForced: boolean) {
     const answer = await $.model.complete({
       model: 'haiku',
       system: SYSTEM,
-      prompt: recapPrompt(turns, plan),
+      prompt: recapPrompt(turns, plan, held.recap),
       maxTokens: RECAP_MAX_TOKENS,
       timeoutMs: RECAP_TIMEOUT_MS,
     })
-    const fields = answer.isAnswered ? parseRecap(answer.text) : null
+    const parsed = answer.isAnswered ? parseRecap(answer.text) : null
+    const fields = parsed === null ? null : keepStep(parsed, held.recap, plan)
     const at = await $.clock.now()
     await patch($, () =>
       fields === null

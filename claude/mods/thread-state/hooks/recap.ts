@@ -7,7 +7,7 @@ import type { Plan, Recap } from '../types'
 
 const FIELDS = { doing: 'Doing', step: 'Step', done: 'Done', status: 'Status', eta: 'ETA', next: 'Next' } as const
 
-type Fields = Pick<Recap, keyof typeof FIELDS>
+export type Fields = Pick<Recap, keyof typeof FIELDS>
 
 /** The six `Label: value` lines, wherever they sit in the text (code fence or not); null unless Doing and Next are there. */
 export function parseRecap(text: string): Fields | null {
@@ -39,8 +39,9 @@ Status: on track / blocked on X / waiting on you for X
 ETA: …
 Next: …
 
-- Step: name the plan phase or to-do item in progress, its number out of the total, and the last one. With no task list, write "no plan".
-- Done: finished items against the total. With no task list, write "no plan".
+- Step: name the plan phase or to-do item in progress, its number out of the total, and the last one. Take them from the task list; with none, from a plan the transcript or the last recap names (phases, numbered next steps). Write "no plan" only when neither has one.
+- Done: finished items against the total, from the same source as Step. Write "no plan" only when Step does.
+- Last recap: keep what it says unless the transcript shows it changed.
 - ETA: base it on the work left, e.g. "2 steps left". Write "unknown" when you can't tell. Never give a clock time.
 - Status: if the next step needs the user (an approval, a run they must do, a review, a question the agent asked), say so.
 Be extremely concise: each line under 80 characters.`
@@ -74,6 +75,25 @@ export function transcriptText(turns: readonly Turn[]): string {
     .join('\n')
 }
 
-export function recapPrompt(turns: readonly Turn[], plan: Plan | null): string {
-  return `${planText(plan)}\n\nTranscript tail (oldest first):\n${transcriptText(turns)}\n\nWrite the recap now.`
+export function lastRecapText(last: Recap | null): string {
+  if (last === null) return 'Last recap: none'
+  const from = last.source === 'state' ? "the agent's own /state answer" : 'an earlier Haiku recap'
+
+  return [`Last recap (${from}):`, ...(Object.entries(FIELDS) as [keyof Fields, string][]).map(([key, label]) => `${label}: ${last[key]}`)].join('\n')
+}
+
+export function recapPrompt(turns: readonly Turn[], plan: Plan | null, last: Recap | null = null): string {
+  return `${planText(plan)}\n\n${lastRecapText(last)}\n\nTranscript tail (oldest first):\n${transcriptText(turns)}\n\nWrite the recap now.`
+}
+
+const NO_PLAN = /^no plan\b/i
+
+/**
+ * With no task list, a recap that says "no plan" keeps the last recap's Step and Done: the plan then lives only in
+ * the transcript (an artifact's phases), and a refresh must not lose what the last recap knew.
+ */
+export function keepStep(fields: Fields, last: Recap | null, plan: Plan | null): Fields {
+  if (plan !== null || last === null || NO_PLAN.test(last.step) || !NO_PLAN.test(fields.step)) return fields
+
+  return { ...fields, step: last.step, done: NO_PLAN.test(fields.done) ? last.done : fields.done }
 }
