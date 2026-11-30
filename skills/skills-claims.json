@@ -26003,10 +26003,24 @@
       },
       "kind": "other",
       "value": "MCP PR update without isDraft publishes a draft",
-      "quote": "pass `isDraft` with the value from item 2's read-back",
+      "quote": "and `isDraft` from the read-back (left out, the update published draft !19126)",
       "verify": {
         "method": "manual",
         "reason": "azure-devops MCP repo_pull_request_write update without isDraft returned isDraft false on draft !19126 (2026-11-18)"
+      }
+    },
+    {
+      "id": "skills/pr-desc/SKILL.md:136:other:MCP PR update fails on Request.Path, az first",
+      "source": {
+        "file": "skills/pr-desc/SKILL.md",
+        "line": 136
+      },
+      "kind": "other",
+      "value": "MCP PR update fails on Request.Path, az first",
+      "quote": "Use `az` first: the MCP `repo_pull_request_write` `update` fails with",
+      "verify": {
+        "method": "manual",
+        "reason": "azure-devops MCP repo_pull_request_write update failed with 'A potentially dangerous Request.Path value was detected from the client (:)'; az repos pr update --description \"$(cat file)\" --draft false succeeded on the same PR (2026-11-30)"
       }
     },
     {
