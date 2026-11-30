@@ -119,6 +119,24 @@ test('the PC is off until the toggle: no --pc, then --pc, read once per ten seco
   expect(text).toContain('PC')
 })
 
+test('a second press turns the PC off: the list drops --pc and the PC run', async ($, on) => {
+  const { ran, clock } = arrange(on, { ...SEVERAL, [listArgv(true)]: ok(JSON.stringify(listOf(true))) })
+  await open($, clock)
+  const drawn = await pane($)
+  await drawn.press({ key: 'tail:pc' })
+  await clock.settle()
+  expect(await textOf(drawn)).toContain(PC_RUN)
+  const plainReads = reads(ran, listArgv())
+
+  await drawn.press({ key: 'tail:pc' })
+  await clock.settle()
+  const text = await textOf(drawn)
+  expect(text).toContain('[PC off]')
+  expect(text).not.toContain(PC_RUN)
+  expect(reads(ran, listArgv())).toBe(plainReads + 1)
+  expect(reads(ran, listArgv(true))).toBe(1)
+})
+
 test('an id that is not a task id never reaches a process', async ($, on) => {
   const { ran, opened, clock } = arrange(on, SEVERAL)
   const result = await $.command.run({ command: 'tail', args: 'x; touch y' } as RunInput)
