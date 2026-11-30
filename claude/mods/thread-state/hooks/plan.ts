@@ -10,6 +10,9 @@ export const TOOLS = {
   workState: 'mcp__plugin_claude-mem_mcp-search__work_state_write',
 } as const
 
+/** claude-mem's MCP server and its read tool, for a list's items from earlier sessions. */
+export const CLAUDE_MEM = { server: 'plugin_claude-mem_mcp-search', read: 'work_state_read' } as const
+
 /** Every tool whose calls write a task list. */
 export const TRACKED: ReadonlySet<string> = new Set(['TodoWrite', 'TaskCreate', 'TaskUpdate', TOOLS.appPlan, TOOLS.workState])
 
@@ -129,6 +132,53 @@ export function workStateWritten(plans: Record<string, Plan>, input: unknown, no
     : [...plan.tasks, { id: title, title, status: status ?? 'todo' }]
 
   return { key, plan: { ...plan, tasks, isClosed: false, updatedAt: nowMs } }
+}
+
+/**
+ * work_state_read's text, one block per list:
+ *   - <list>
+ *     - [doing] <task> (note=…, work_product=…), updated 2 days ago
+ * A task's own parentheses stay: the fields start at the first ` (<key>=`.
+ */
+export function parseWorkState(text: string): Record<string, Task[]> {
+  const lists: Record<string, Task[]> = {}
+  let tasks: Task[] | null = null
+  for (const line of text.split('\n')) {
+    const item = /^\s+- \[(\w+)\] (.+?)(?: \([\w-]+=.*)?(?:, updated .*)?$/.exec(line)
+    if (item && tasks !== null) {
+      const title = item[2]?.trim() ?? ''
+      if (title !== '') tasks.push({ id: title, title, status: statusOf(item[1]) ?? 'todo' })
+      continue
+    }
+    const header = /^- (.+?)\s*$/.exec(line)
+    if (header?.[1]) {
+      tasks = []
+      lists[header[1].replace(/\s+[([][^)\]]*[)\]]$/, '')] = tasks
+    }
+  }
+
+  return lists
+}
+
+/** A list as claude-mem holds it (items from earlier sessions too), with this session's writes on top. */
+export function withSeed(plan: Plan, seed: readonly Task[]): Plan {
+  const own = new Map(plan.tasks.map(one => [one.title, one]))
+  const tasks = seed.map(one => ({ ...one, status: own.get(one.title)?.status ?? one.status }))
+  const known = new Set(seed.map(one => one.title))
+
+  return { ...plan, tasks: [...tasks, ...plan.tasks.filter(one => !known.has(one.title))] }
+}
+
+/** The text of an MCP tool result: its text blocks, or a bare string. */
+export function mcpText(result: unknown): string {
+  const content = asRecord(result).content
+  if (typeof content === 'string') return content
+  if (!Array.isArray(content)) return ''
+
+  return content
+    .map(block => asRecord(block).text)
+    .filter((text): text is string => typeof text === 'string')
+    .join('\n')
 }
 
 function safeJson(text: string): unknown {

@@ -149,6 +149,54 @@ test("a subagent's plan is not the thread's", async ($, on) => {
   await drawn.unmount()
 })
 
+test('a work-state list from earlier sessions is read once, so Step counts its earlier items', async ($, on) => {
+  const { clock } = arrange(on)
+  const reads: unknown[] = []
+  on('mcp.call', ($, e) => {
+    reads.push(e)
+
+    return {
+      value: {
+        content: [
+          {
+            type: 'text',
+            text: [
+              '- carried',
+              '  - [done] One (note=x), updated 3 days ago',
+              '  - [done] Two, updated 3 days ago',
+              '  - [doing] Three, updated today',
+              '  - [todo] Four, updated today',
+            ].join('\n'),
+          },
+        ],
+      } as never,
+    }
+  })
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  const write = (task: string, status: string) =>
+    $.tool.call({
+      tool: 'mcp__plugin_claude-mem_mcp-search__work_state_write',
+      tool_use_id: 'w',
+      list: 'carried',
+      fields: { task, status },
+    } as unknown as ToolInput)
+  await write('Three', 'doing')
+  await clock.settle()
+  const drawn = await band($)
+  expect(await textOf(drawn)).toContain('Step 3/4')
+  expect(await textOf(drawn)).toContain('~50%')
+  expect(reads.length).toBe(1)
+  expect(reads[0]).toMatchObject({ server: 'plugin_claude-mem_mcp-search', tool: 'work_state_read' })
+
+  // Read once per list: a second write uses what the row already holds.
+  await write('Three', 'done')
+  await clock.settle()
+  expect(reads.length).toBe(1)
+  expect(await textOf(drawn)).toContain('Step 4/4')
+  expect(await textOf(drawn)).toContain('~75%')
+  await drawn.unmount()
+})
+
 test('an answer in another shape shows as a failed recap, not as text', async ($, on) => {
   const { clock } = arrange(on, 'I cannot tell.')
   await $.session.start({ source: 'startup', cwd: '/work' } as never)

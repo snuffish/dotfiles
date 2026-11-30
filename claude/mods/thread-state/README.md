@@ -27,7 +27,9 @@ Ctrl+X Ctrl+A hides every band row (Claude Code's `abovePrompt:toggle`).
 
 - **Step, Done, the task list**: free, from the main agent's own tool calls (`hooks/plan.ts`), the newest open list wins:
   `TodoWrite`, `TaskCreate` / `TaskUpdate`, the desktop app's `mcp__ccd_turn__update_plan`, and claude-mem's
-  `work_state_write` (one list per `list`, closed by `status: done`). Subagents' calls are ignored.
+  `work_state_write` (one list per `list`, closed by `status: done`). Subagents' calls are ignored. A work-state list
+  carries over between sessions, so the first write to one in a session reads the whole list once
+  (`$.mcp.call` → `work_state_read`, closed items included) and Step and Done count its earlier items too.
 - **Doing, Status, ETA, Next**:
   - your own `/state` answer: any turn whose final text has the `Doing:` … `Next:` lines replaces the recap, with no
     model call;

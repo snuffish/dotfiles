@@ -1,6 +1,18 @@
 import { expect, test } from 'claude-code/testing'
 
-import { appPlanned, currentPlan, fromTodos, progressOf, signatureOf, taskCreated, taskUpdated, workStateWritten } from '../hooks/plan'
+import {
+  appPlanned,
+  currentPlan,
+  fromTodos,
+  mcpText,
+  parseWorkState,
+  progressOf,
+  signatureOf,
+  taskCreated,
+  taskUpdated,
+  withSeed,
+  workStateWritten,
+} from '../hooks/plan'
 import { parseRecap } from '../hooks/recap'
 
 test('TodoWrite gives step, percent, current and last', () => {
@@ -64,6 +76,46 @@ test('work state: items by task name, a closed list is not current, the newest o
   expect(currentPlan(plans)?.name).toBe('old')
   write({ fields: { task: 'no list' } }, 5)
   expect(Object.keys(plans).length).toBe(2)
+})
+
+/** work_state_read's text as claude-mem prints it (2026-11-30), names made up. */
+const READ = [
+  '- overlay',
+  '  - [done] Build the overlay (P1–P6) (note=P1–P6 done (pushed), work_product=[{"title": "Plan", "url": "/x.md"}]), updated about 18 days ago',
+  '  - [doing] Live check on the Mac (note=left for user), updated 2 days ago',
+  '  - [todo] Remove the old timer, updated 2 days ago',
+  '  - [dropped] Port to Windows, updated 3 days ago',
+  '- other',
+  '  - [todo] Something else, updated today',
+].join('\n')
+
+test('work_state_read text parses per list, keeping a title\'s own parentheses', () => {
+  const lists = parseWorkState(READ)
+  expect(Object.keys(lists)).toEqual(['overlay', 'other'])
+  expect(lists.overlay?.map(one => `${one.status} ${one.title}`)).toEqual([
+    'done Build the overlay (P1–P6)',
+    'doing Live check on the Mac',
+    'todo Remove the old timer',
+    'dropped Port to Windows',
+  ])
+  expect(parseWorkState('Nothing recorded in "x" for .terminal.')).toEqual({})
+  expect(mcpText({ content: [{ type: 'text', text: READ }] })).toBe(READ)
+  expect(mcpText({ content: 'plain' })).toBe('plain')
+  expect(mcpText(null)).toBe('')
+})
+
+test('a list carried over from earlier sessions counts its earlier items; this session\'s writes win', () => {
+  let plans = {}
+  const written = workStateWritten(plans, { list: 'overlay', fields: { task: 'Live check on the Mac', status: 'done' } }, 5)!
+  plans = { [written.key]: written.plan }
+  expect(progressOf(written.plan)).toMatchObject({ index: 1, total: 1, percent: 100 })
+
+  const seeded = withSeed(written.plan, parseWorkState(READ).overlay!)
+  expect(progressOf(seeded)).toEqual({ index: 3, total: 3, done: 2, percent: 67, current: 'Remove the old timer', last: 'Remove the old timer' })
+  expect(seeded.updatedAt).toBe(5)
+
+  const extra = workStateWritten({ [written.key]: seeded }, { list: 'overlay', fields: { task: 'New item', status: 'todo' } }, 6)!
+  expect(withSeed(extra.plan, parseWorkState(READ).overlay!).tasks.at(-1)?.title).toBe('New item')
 })
 
 test('the signature follows titles and statuses, not times', () => {

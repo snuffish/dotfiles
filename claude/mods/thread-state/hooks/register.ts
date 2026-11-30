@@ -2,7 +2,22 @@ import type { EngineInterface, On, Timer } from 'claude-code'
 
 import type { Plan, ThreadView } from '../types'
 import { drawBand } from './band'
-import { appPlanned, currentPlan, fromTodos, keyOf, signatureOf, taskCreated, taskUpdated, TOOLS, TRACKED, workStateWritten } from './plan'
+import {
+  appPlanned,
+  CLAUDE_MEM,
+  currentPlan,
+  fromTodos,
+  keyOf,
+  mcpText,
+  parseWorkState,
+  signatureOf,
+  taskCreated,
+  taskUpdated,
+  TOOLS,
+  TRACKED,
+  withSeed,
+  workStateWritten,
+} from './plan'
 import { parseRecap, recapPrompt, SYSTEM, type Turn } from './recap'
 
 const VIEW = { plugin: 'thread-state', key: 'view' } as const
@@ -19,6 +34,8 @@ const EMPTY: ThreadView = { plans: {}, recap: null, isRecapping: false, error: n
 
 let pending: Timer | null = null
 let tick: Timer | null = null
+/** Work-state lists already read from claude-mem in this session. */
+const seeded = new Set<string>()
 
 async function viewOf($: EngineInterface): Promise<ThreadView> {
   return ((await $.state.get(VIEW)).value ?? EMPTY) as ThreadView
@@ -110,7 +127,34 @@ async function track($: EngineInterface, tool: string, input: unknown, result: u
     await savePlan($, keyOf('app'), appPlanned(view.plans[keyOf('app')], input, now))
   } else {
     const written = workStateWritten(view.plans, input, now)
-    if (written !== null) await savePlan($, written.key, written.plan)
+    if (written === null) return
+    await savePlan($, written.key, written.plan)
+    const name = written.plan.name
+    if (!seeded.has(name)) {
+      seeded.add(name)
+      // Off the tool call's path: the read is a second MCP round trip.
+      $.clock.after(0, () => void seed($, name))
+    }
+  }
+}
+
+/**
+ * A work-state list carries over between sessions, but this session saw only its own writes:
+ * read the whole list once, closed items included, so Step and Done count the earlier items too.
+ */
+async function seed($: EngineInterface, name: string) {
+  try {
+    const read = await $.mcp.call(CLAUDE_MEM.server, CLAUDE_MEM.read, { list: name, includeClosed: true })
+    const items = parseWorkState(mcpText(read))[name]
+    if (items === undefined || items.length === 0) return
+    const key = keyOf('work-state', name)
+    await patch($, view => {
+      const plan = view.plans[key]
+
+      return plan === undefined ? {} : { plans: { ...view.plans, [key]: withSeed(plan, items) } }
+    })
+  } catch {
+    // The row keeps what this session wrote.
   }
 }
 
