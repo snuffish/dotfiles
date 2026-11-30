@@ -185,16 +185,64 @@ class ListTests(Base):
         self.assertEqual([(r["id"], r["state"], r["session"], r["label"]) for r in rows],
                          [("bfakeclr1", "running", SESSION, "Tick after clear")])
 
-    def test_on_the_pc_itself_pc_adds_no_rows_and_no_ssh(self):
+    def pc_run(self, run_id: str, log: str, exit_code: str | None = None) -> None:
+        d = self.home / ".cache" / "on-snuffish-pc" / run_id
+        d.mkdir(parents=True)
+        (d / "log.txt").write_text(log)
+        if exit_code is not None:
+            (d / "exit").write_text(exit_code + "\n")
+
+    def on_the_pc(self, tmux_rc: int = 1):
+        """This machine is the PC; tmux answers has-session with tmux_rc; nothing may ssh."""
+        host = mock.patch.object(tail_task.socket, "gethostname", return_value="Snuffish-PC")
+        sp = mock.patch.object(tail_task.subprocess, "run", return_value=done(rc=tmux_rc))
+        host.start()
+        self.addCleanup(host.stop)
+        mocked = sp.start()
+        self.addCleanup(sp.stop)
+        return mocked
+
+    def test_on_the_pc_runs_are_listed_from_disk(self):
         self.bash("bfakedone", "ok\n[exited with code 0]\n")
-        with mock.patch.object(tail_task.socket, "gethostname", return_value="Snuffish-PC"), \
-                mock.patch.object(tail_task.subprocess, "run") as sp:
-            rows = self.json_of("list", "--json", "--pc")
-            rc, out, _ = self.call("list", "--pc")
-        sp.assert_not_called()
-        self.assertEqual([r["id"] for r in rows], ["bfakedone"])
+        self.pc_run("20270115-070000-aaaa", "a\n", "0")
+        self.pc_run("20270115-075500-bbbb", "b\n")
+        self.pc_run("20270101-000000-cccc", "old\n", "1")
+        (self.home / ".cache" / "on-snuffish-pc" / "runs").mkdir()  # the Mac-side meta folder: not a run
+        sp = self.on_the_pc(tmux_rc=0)
+        rows = self.json_of("list", "--json", "--pc")
+        self.assertEqual([(r["id"], r["kind"], r["state"]) for r in rows],
+                         [("bfakedone", "bash", "done exit 0"), ("20270115-075500-bbbb", "pc", "running"),
+                          ("20270115-070000-aaaa", "pc", "done exit 0")])
+        self.assertTrue(all(c.args[0][0] == "tmux" for c in sp.call_args_list))
+        rc, out, _ = self.call("list", "--pc")
         self.assertEqual(rc, 0)
-        self.assertNotIn("PC:", out)
+        self.assertRegex(out, r"20270115-070000-aaaa +pc +done exit 0")
+
+    def test_on_the_pc_show_reads_the_local_log(self):
+        self.pc_run("20270115-070000-aaaa", "one\ntwo\nthree\n", "3")
+        self.on_the_pc()
+        doc = self.json_of("show", "20270115-070000-aaaa", "--json", "-n", "2")
+        self.assertEqual(doc, {"id": "20270115-070000-aaaa", "kind": "pc", "state": "done exit 3", "session": "",
+                               "lines": ["two", "three"]})
+        rc, out, _ = self.call("show", "20270115-070000-aaaa")
+        self.assertEqual((rc, out.splitlines()[0]), (0, "run 20270115-070000-aaaa: done (exit 3)"))
+
+    def test_on_the_pc_show_states_and_missing_log(self):
+        self.pc_run("20270115-070000-aaaa", "x\n")
+        self.on_the_pc(tmux_rc=1)
+        self.assertEqual(self.json_of("show", "20270115-070000-aaaa", "--json")["state"], "died")
+        rc, _, err = self.call("show", "20270115-070000-zzzz", "--json")
+        self.assertEqual((rc, "no log for run" in err), (2, True))
+
+    def test_on_the_pc_follow_prints_until_the_run_ends(self):
+        self.pc_run("20270115-070000-aaaa", "one\ntwo\n", "0")
+        self.on_the_pc()
+        rc, out, _ = self.call("follow", "20270115-070000-aaaa")
+        self.assertEqual(rc, 0)
+        self.assertIn("one\ntwo\n", out)
+        self.assertTrue(out.rstrip().endswith("=== 20270115-070000-aaaa done exit 0"))
+        rc, _, err = self.call("follow", "20270115-070000-zzzz")
+        self.assertEqual((rc, "no run" in err), (2, True))
 
     def test_pc_failure_exits_2_in_json_and_is_noted_in_text(self):
         self.bash("bfakedone", "ok\n[exited with code 0]\n")

@@ -27564,6 +27564,43 @@
       }
     },
     {
+      "id": "skills/tail-check/SKILL.md:9:path:claude/mods/tail",
+      "source": {
+        "file": "skills/tail-check/SKILL.md",
+        "line": 9
+      },
+      "kind": "path",
+      "value": "claude/mods/tail",
+      "quote": "the `/tail` mod pane (`claude/mods/tail`)",
+      "context": " the mod that reads the script",
+      "verify": {
+        "method": "path_exists",
+        "path": "claude/mods/tail/.claude-plugin/plugin.json",
+        "base": "repo",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/tail-check/SKILL.md:9:other:--json",
+      "source": {
+        "file": "skills/tail-check/SKILL.md",
+        "line": 9
+      },
+      "kind": "other",
+      "value": "--json",
+      "quote": "which reads the same script with `--json`",
+      "context": " the mod's JSON mode",
+      "verify": {
+        "method": "grep",
+        "pattern": "ls\\.add_argument\\(\"--json\"[\\s\\S]*sh\\.add_argument\\(\"--json\"",
+        "paths": [
+          "skills/tail-check/scripts/tail_task.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
       "id": "skills/tail-check/SKILL.md:13:other:exit line",
       "source": {
         "file": "skills/tail-check/SKILL.md",
@@ -27860,14 +27897,14 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:86:skill_ref:tail-check",
+      "id": "skills/on-snuffish-pc/SKILL.md:87:skill_ref:tail-check",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 86
+        "line": 87
       },
       "kind": "skill_ref",
       "value": "tail-check",
-      "quote": "`<script> tail [<id>] [-n N] [-f | --pane]`",
+      "quote": "[`tail-check`](../tail-check/SKILL.md) wraps it",
       "context": " tail-check skill",
       "verify": {
         "method": "skill_exists",

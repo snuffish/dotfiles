@@ -8,7 +8,8 @@ Three kinds of task:
          with its session)
   agent  a background sub-agent: tasks/<id>.output links to its JSONL transcript; the
          sibling <id>.meta.json holds the description and "finished"
-  pc     an /on-snuffish-pc run (id YYYYMMDD-HHMMSS-xxxx); handed to on_pc.py tail
+  pc     an /on-snuffish-pc run (id YYYYMMDD-HHMMSS-xxxx); handed to on_pc.py tail, or read from
+         ~/.cache/on-snuffish-pc/<id>/ when this machine is the PC
 
 Subcommands:
   list [--hours H] [--session S] [--pc] [--json]
@@ -212,15 +213,49 @@ def state_json(path: Path) -> str:
 
 
 def is_the_pc() -> bool:
-    """This machine is the PC on_pc.py would ssh to: it has no key for itself, so --pc adds nothing here."""
+    """This machine is the PC on_pc.py would ssh to: it has no key for itself, so its runs are read from disk."""
     pc = os.environ.get("ON_PC_HOST", "snuffish-pc")
     return socket.gethostname().split(".")[0].lower() == pc.split(".")[0].lower()
 
 
+def pc_run_dir(run_id: str) -> Path:
+    """Where on_pc.py keeps a run on the PC (its REMOTE_ROOT, under the PC's home)."""
+    return Path.home() / ".cache" / "on-snuffish-pc" / run_id
+
+
+def pc_run_state(run_id: str) -> tuple[str, int | None]:
+    """on_pc.py's state(), read from this disk: exit file = done, tmux session onpc-<id> = running."""
+    rdir = pc_run_dir(run_id)
+    try:
+        code = (rdir / "exit").read_text().strip()
+    except OSError:
+        code = ""
+    if code.lstrip("-").isdigit():
+        return "done", int(code)
+    try:
+        has_session = subprocess.run(["tmux", "has-session", "-t", f"onpc-{run_id}"], capture_output=True).returncode == 0
+    except OSError:
+        has_session = False
+    if has_session:
+        return "running", None
+    return ("died" if rdir.is_dir() else "missing"), None
+
+
+def pc_run_text(st: str, code: int | None) -> str:
+    return st if code is None else f"{st} exit {code}"
+
+
 def pc_rows(cutoff: float) -> list[tuple[float, str, str]]:
-    """(started, run id, state) of the PC runs started after the cutoff; none when run on the PC itself."""
+    """(started, run id, state) of the PC runs started after the cutoff; read from disk on the PC itself."""
     if is_the_pc():
-        return []
+        rows = []
+        for rdir in sorted(pc_run_dir("").glob("*")):
+            if not PC_ID.match(rdir.name) or not rdir.is_dir():
+                continue
+            started = time.mktime(time.strptime(rdir.name[:15], "%Y%m%d-%H%M%S"))
+            if started >= cutoff:
+                rows.append((started, rdir.name, pc_run_text(*pc_run_state(rdir.name))))
+        return rows
     res = run_pc("list")
     if res.returncode != 0:
         raise PcListFailed(f"PC: {res.stderr.strip() or res.stdout.strip() or 'list failed'}")
@@ -332,8 +367,20 @@ def read_tail(path: Path) -> str:
     return text
 
 
+def pc_tail_local(run_id: str, lines: int) -> subprocess.CompletedProcess:
+    """What `on_pc.py tail` prints, from this disk: a `run <id>: <state> (exit N)` line, then the log's last lines."""
+    log = pc_run_dir(run_id) / "log.txt"
+    try:
+        text = read_tail(log)
+    except OSError:
+        return subprocess.CompletedProcess([], 1, "", f"no log for run {run_id} on this machine")
+    st, code = pc_run_state(run_id)
+    head = f"run {run_id}: {st}" + (f" (exit {code})" if code is not None else "")
+    return subprocess.CompletedProcess([], 0, head + "\n" + "\n".join(text.splitlines()[-lines:]) + "\n", "")
+
+
 def show_pc(args: argparse.Namespace) -> int:
-    res = run_pc("tail", args.id, "-n", str(args.lines))
+    res = pc_tail_local(args.id, args.lines) if is_the_pc() else run_pc("tail", args.id, "-n", str(args.lines))
     if not args.json:
         sys.stdout.write(res.stdout)
         sys.stderr.write(res.stderr)
@@ -385,11 +432,39 @@ def open_pane(task_id: str, lines: int) -> int:
     return 0
 
 
+def follow_pc_local(args: argparse.Namespace) -> int:
+    """cmd_follow for a PC run when this is the PC: print the log as it grows until the run ends."""
+    log = pc_run_dir(args.id) / "log.txt"
+    if not pc_run_dir(args.id).is_dir():
+        raise TaskError(f"no run {args.id} on this machine")
+    print(f"following run {args.id} on this machine; Ctrl-C stops the view, not the run", flush=True)
+    pos, shown = 0, False
+    while True:
+        try:
+            with log.open("rb") as fh:
+                fh.seek(pos)
+                chunk = fh.read().decode(errors="replace")
+                pos = fh.tell()
+        except OSError:
+            chunk = ""
+        new = chunk.splitlines()
+        if new:
+            print("\n".join(new if shown else new[-args.lines:]), flush=True)
+            shown = True
+        st, code = pc_run_state(args.id)
+        if st != "running":
+            print(f"=== {args.id} {pc_run_text(st, code)}", flush=True)
+            return 0
+        time.sleep(args.poll)
+
+
 def cmd_follow(args: argparse.Namespace) -> int:
     if args.pane:
         if not PC_ID.match(args.id):
             find(args.id)
         return open_pane(args.id, args.lines)
+    if PC_ID.match(args.id) and is_the_pc():
+        return follow_pc_local(args)
     if PC_ID.match(args.id):
         os.execv(sys.executable, [sys.executable, "-I", str(ON_PC), "tail", args.id, "-n", str(args.lines), "-f"])
     path = find(args.id)
