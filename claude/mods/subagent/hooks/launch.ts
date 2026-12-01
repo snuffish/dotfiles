@@ -140,8 +140,10 @@ export async function launch($: EngineInterface, line: string) {
     const brief = await readText($, `${home}/${BRIEF}`)
     if (brief === null) return await refuse($, `cannot read ${BRIEF}`)
     if (isWorktree) {
-      // The lock reason carries the session so wt-sweep and the statusline know the owner.
-      const sessionId = (await $.env.get('CLAUDE_CODE_SESSION_ID')) ?? ''
+      // The lock reason carries the session so wt-sweep and the statusline know the owner. The engine's own
+      // env has no session id (claude 2.1.333); the env it gives hooks and tools does.
+      const hookEnv = await $.process.hookEnv()
+      const sessionId = hookEnv.CLAUDE_CODE_SESSION_ID ?? hookEnv.CLAUDE_SESSION_ID ?? ''
       if (!/^[0-9a-f-]{8,40}$/.test(sessionId)) return await refuse($, 'cannot read the session id for the worktree lock')
       const made = await makeTree($, slugOf(task), sessionId)
       if (typeof made === 'string') return await refuse($, made)
