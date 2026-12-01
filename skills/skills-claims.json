@@ -4702,7 +4702,7 @@
       },
       "kind": "skill_ref",
       "value": "standup-recap",
-      "quote": "fication`, `squash-code-review`, `squash-ef-core-migrations`, `standup-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `",
+      "quote": "fication`, `squash-code-review`, `squash-ef-core-migrations`, `standup-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `",
       "verify": {
         "method": "skill_exists",
         "name": "standup-recap",
@@ -4717,7 +4717,7 @@
       },
       "kind": "skill_ref",
       "value": "suggestion",
-      "quote": "uash-ef-core-migrations`, `standup-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walk",
+      "quote": "uash-ef-core-migrations`, `standup-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walk",
       "verify": {
         "method": "skill_exists",
         "name": "suggestion",
@@ -4735,7 +4735,7 @@
       },
       "kind": "skill_ref",
       "value": "sync-skills",
-      "quote": "grations`, `standup-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what",
+      "quote": "grations`, `standup-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what",
       "verify": {
         "method": "skill_exists",
         "name": "sync-skills",
@@ -4750,7 +4750,7 @@
       },
       "kind": "skill_ref",
       "value": "verify-assumptions",
-      "quote": "p-recap`, `state`, `subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `w",
+      "quote": "p-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `w",
       "verify": {
         "method": "skill_exists",
         "name": "verify-assumptions",
@@ -4765,7 +4765,7 @@
       },
       "kind": "skill_ref",
       "value": "visual-companion",
-      "quote": "subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": "`suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
       "verify": {
         "method": "skill_exists",
         "name": "visual-companion",
@@ -4780,7 +4780,7 @@
       },
       "kind": "skill_ref",
       "value": "what-am-I-missing",
-      "quote": "subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": "`suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
       "verify": {
         "method": "skill_exists",
         "name": "what-am-I-missing",
@@ -4795,7 +4795,7 @@
       },
       "kind": "skill_ref",
       "value": "wt",
-      "quote": "subagent`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": "`suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
       "verify": {
         "method": "skill_exists",
         "name": "wt",
@@ -23661,117 +23661,6 @@
       }
     },
     {
-      "id": "skills/subagent/SKILL.md:19:path:../_modules/core.md",
-      "source": {
-        "file": "skills/subagent/SKILL.md",
-        "line": 19
-      },
-      "kind": "path",
-      "value": "../_modules/core.md",
-      "quote": "- `../_modules/core.md`",
-      "verify": {
-        "method": "path_exists",
-        "path": "../_modules/core.md",
-        "base": "file_dir",
-        "type": "file"
-      }
-    },
-    {
-      "id": "skills/subagent/SKILL.md:20:path:../_modules/git-worktrees.md",
-      "source": {
-        "file": "skills/subagent/SKILL.md",
-        "line": 20
-      },
-      "kind": "path",
-      "value": "../_modules/git-worktrees.md",
-      "quote": "- `../_modules/git-worktrees.md`",
-      "verify": {
-        "method": "path_exists",
-        "path": "../_modules/git-worktrees.md",
-        "base": "file_dir",
-        "type": "file"
-      }
-    },
-    {
-      "id": "skills/subagent/SKILL.md:21:path:../_modules/fan-out.md",
-      "source": {
-        "file": "skills/subagent/SKILL.md",
-        "line": 21
-      },
-      "kind": "path",
-      "value": "../_modules/fan-out.md",
-      "quote": "- `../_modules/fan-out.md`",
-      "verify": {
-        "method": "path_exists",
-        "path": "../_modules/fan-out.md",
-        "base": "file_dir",
-        "type": "file"
-      }
-    },
-    {
-      "id": "skills/subagent/SKILL.md:24:path:references/brief.md",
-      "source": {
-        "file": "skills/subagent/SKILL.md",
-        "line": 24
-      },
-      "kind": "path",
-      "value": "references/brief.md",
-      "quote": "(references/brief.md)",
-      "verify": {
-        "method": "path_exists",
-        "path": "references/brief.md",
-        "base": "file_dir",
-        "type": "file"
-      }
-    },
-    {
-      "id": "skills/subagent/SKILL.md:54:doc_link:git-worktrees \u203a Workspace Lifecycle",
-      "source": {
-        "file": "skills/subagent/SKILL.md",
-        "line": 54
-      },
-      "kind": "doc_link",
-      "value": "git-worktrees \u203a Workspace Lifecycle",
-      "quote": "`git-worktrees` \u203a *Workspace Lifecycle*",
-      "verify": {
-        "method": "heading_pointer",
-        "target": "git-worktrees",
-        "heading": "Workspace Lifecycle",
-        "base": "repo"
-      }
-    },
-    {
-      "id": "skills/subagent/SKILL.md:76:doc_link:fan-out \u203a Aggregation",
-      "source": {
-        "file": "skills/subagent/SKILL.md",
-        "line": 76
-      },
-      "kind": "doc_link",
-      "value": "fan-out \u203a Aggregation",
-      "quote": "`fan-out` \u203a *Aggregation*",
-      "verify": {
-        "method": "heading_pointer",
-        "target": "fan-out",
-        "heading": "Aggregation",
-        "base": "repo"
-      }
-    },
-    {
-      "id": "skills/subagent/SKILL.md:31:skill_ref:pr-fix-pipeline",
-      "source": {
-        "file": "skills/subagent/SKILL.md",
-        "line": 31
-      },
-      "kind": "skill_ref",
-      "value": "pr-fix-pipeline",
-      "quote": "`/pr-fix-pipeline`",
-      "verify": {
-        "method": "skill_exists",
-        "name": "pr-fix-pipeline",
-        "base": "repo"
-      }
-    },
-    {
       "id": "skills/bypass/SKILL.md:5:other:disable-model-invocation",
       "source": {
         "file": "skills/bypass/SKILL.md",
@@ -23993,7 +23882,7 @@
       },
       "kind": "skill_ref",
       "value": "artifacts",
-      "quote": "neral (top level) | Command | 64 | `analyze-personal-feedback`, `artifacts`, `brainstorming`, `branch-cleanup`, `bypass`, `clean`, `code-doc",
+      "quote": "neral (top level) | Command | 63 | `analyze-personal-feedback`, `artifacts`, `brainstorming`, `branch-cleanup`, `bypass`, `clean`, `code-doc",
       "verify": {
         "method": "skill_exists",
         "name": "artifacts",
@@ -24097,19 +23986,19 @@
       }
     },
     {
-      "id": "skills/README.md:42:count:65",
+      "id": "skills/README.md:42:count:64",
       "source": {
         "file": "skills/README.md",
         "line": 42
       },
       "kind": "count",
-      "value": "65",
-      "quote": "71 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
+      "value": "64",
+      "quote": "70 skills total \u2014 64 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/*/SKILL.md",
         "base": "repo",
-        "expected": 65,
+        "expected": 64,
         "op": "eq"
       }
     },
@@ -24121,7 +24010,7 @@
       },
       "kind": "count",
       "value": "6 GR.PRIIS project skills",
-      "quote": "71 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
+      "quote": "70 skills total \u2014 64 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/Projects/GR.PRIIS/*/SKILL.md",
@@ -24138,7 +24027,7 @@
       },
       "kind": "count",
       "value": "8 Modules",
-      "quote": "71 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
+      "quote": "70 skills total \u2014 64 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/_modules/*.md",
@@ -25982,20 +25871,6 @@
       }
     },
     {
-      "id": "skills/subagent/SKILL.md:61:other:Agent tool effort input",
-      "source": {
-        "file": "skills/subagent/SKILL.md",
-        "line": 61
-      },
-      "kind": "other",
-      "value": "Agent tool effort input",
-      "quote": "`--effort` goes to the Agent tool's `effort` input",
-      "verify": {
-        "method": "manual",
-        "reason": "Claude Code Agent tool schema has an `effort` enum low|medium|high|xhigh|max (2026-11-18)"
-      }
-    },
-    {
       "id": "skills/pr-desc/SKILL.md:136:other:MCP PR update without isDraft publishes a draft",
       "source": {
         "file": "skills/pr-desc/SKILL.md",
@@ -26485,40 +26360,6 @@
         "pattern": "claude -p --dangerously-skip-permissions",
         "paths": [
           "skills/on-snuffish-pc/scripts/on_pc.py"
-        ],
-        "base": "repo",
-        "expect": "present"
-      }
-    },
-    {
-      "id": "skills/on-snuffish-pc/SKILL.md:36:skill_ref:subagent",
-      "source": {
-        "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 36
-      },
-      "kind": "skill_ref",
-      "value": "subagent",
-      "quote": "[`/subagent`](../subagent/SKILL.md) when the user types it (it is user-only)",
-      "verify": {
-        "method": "skill_exists",
-        "name": "subagent",
-        "base": "repo"
-      }
-    },
-    {
-      "id": "skills/on-snuffish-pc/SKILL.md:36:other:subagent is user-only",
-      "source": {
-        "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 36
-      },
-      "kind": "other",
-      "value": "subagent is user-only",
-      "quote": "when the user types it (it is user-only)",
-      "verify": {
-        "method": "grep",
-        "pattern": "^disable-model-invocation: true",
-        "paths": [
-          "skills/subagent/SKILL.md"
         ],
         "base": "repo",
         "expect": "present"
@@ -28943,6 +28784,54 @@
       "verify": {
         "method": "manual",
         "reason": "repo_pull_request_thread_write create, reply and update on two PRs all failed with 'A potentially dangerous Request.Path value was detected from the client (:)' (2026-11-30); the same calls had worked on 2026-11-20"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-pc/SKILL.md:22:path:../../claude/mods/subagent/brief.md",
+      "source": {
+        "file": "skills/on-snuffish-pc/SKILL.md",
+        "line": 22
+      },
+      "kind": "path",
+      "value": "../../claude/mods/subagent/brief.md",
+      "quote": "[`../../claude/mods/subagent/brief.md`](../../claude/mods/subagent/brief.md)",
+      "verify": {
+        "method": "path_exists",
+        "path": "../../claude/mods/subagent/brief.md",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-pc/SKILL.md:36:path:../../claude/mods/subagent/README.md",
+      "source": {
+        "file": "skills/on-snuffish-pc/SKILL.md",
+        "line": 36
+      },
+      "kind": "path",
+      "value": "../../claude/mods/subagent/README.md",
+      "quote": "[`/subagent`](../../claude/mods/subagent/README.md)",
+      "verify": {
+        "method": "path_exists",
+        "path": "../../claude/mods/subagent/README.md",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-pc/SKILL.md:53:path:../../claude/mods/subagent/README.md",
+      "source": {
+        "file": "skills/on-snuffish-pc/SKILL.md",
+        "line": 53
+      },
+      "kind": "path",
+      "value": "../../claude/mods/subagent/README.md",
+      "quote": "[`/subagent`](../../claude/mods/subagent/README.md) \u203a *Use*",
+      "verify": {
+        "method": "path_exists",
+        "path": "../../claude/mods/subagent/README.md",
+        "base": "file_dir",
+        "type": "file"
       }
     }
   ]

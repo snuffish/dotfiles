@@ -1,6 +1,6 @@
 # PC rules for `/on-snuffish-pc` Claude tasks
 
-`scripts/on_pc.py` puts this text, then the `/subagent` standing brief (`../subagent/references/brief.md`), in front of every Claude task. The task runs headless with `--dangerously-skip-permissions`, so these rules are the only fence.
+`scripts/on_pc.py` puts this text, then the `/subagent` standing brief (`../../../claude/mods/subagent/brief.md`), in front of every Claude task. The task runs headless with `--dangerously-skip-permissions`, so these rules are the only fence.
 
 ---
 

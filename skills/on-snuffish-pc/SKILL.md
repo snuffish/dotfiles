@@ -19,7 +19,7 @@ Read these before step 1:
 - `../_modules/artifact-protocol.md`: writes no Markdown artifact; `on_pc.py` puts the fetched files in `<artifact-dir>/on-snuffish-pc/<run-id>/` itself, so create no folder
 
 On-demand references (`references/`):
-- [`references/pc-rules.md`](references/pc-rules.md): the rules put in front of every Claude task, before the `/subagent` standing brief ([`../subagent/references/brief.md`](../subagent/references/brief.md)); `on_pc.py` adds both, so read them only to explain or change them
+- [`references/pc-rules.md`](references/pc-rules.md): the rules put in front of every Claude task, before the `/subagent` standing brief ([`../../claude/mods/subagent/brief.md`](../../claude/mods/subagent/brief.md)); `on_pc.py` adds both, so read them only to explain or change them
 
 Rules:
 - The host is `snuffish-pc`; `ON_PC_HOST` overrides it.
@@ -33,7 +33,7 @@ Rules:
 | Situation | Use instead |
 |---|---|
 | A quick command that is fine on the Mac (a grep, a word count, a short test) | Run it here |
-| A sub-agent on this machine, with this session's tools | The Agent tool; [`/subagent`](../subagent/SKILL.md) when the user types it (it is user-only) |
+| A sub-agent on this machine, with this session's tools | The Agent tool; [`/subagent`](../../claude/mods/subagent/README.md) (a mod) when the user types it |
 | A task that must commit, push or post | Run it here, behind its own gates |
 
 ---
@@ -50,7 +50,7 @@ Rules:
 4. **Kind:**
    - `shell`: the task is a command line (starts with an executable or path, such as `nvidia-smi`, `uv run train.py`, `just …`).
    - `claude`: free text, or `/skill args`. For `/skill args`, read that skill's frontmatter: `disable-model-invocation: true` → refuse with "`/<skill>` is user-only, so a headless PC session cannot run it; start it in an interactive session on the PC." and stop.
-5. **Model** (Claude tasks only): pick it by [`/subagent`](../subagent/SKILL.md) › *Step 2: Pick the model*.
+5. **Model** (Claude tasks only): pick it by the model rule in [`/subagent`](../../claude/mods/subagent/README.md) › *Use*.
 
 ### Step 2: Decide what to copy
 
