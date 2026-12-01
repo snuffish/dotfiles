@@ -4537,7 +4537,7 @@
       },
       "kind": "skill_ref",
       "value": "investigate",
-      "quote": "doff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `no-wt`, `on-snuffis",
+      "quote": "ings`, `grill-me`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `no-wt`, `on-snuffish-mac`, `on-",
       "verify": {
         "method": "skill_exists",
         "name": "investigate",
@@ -23882,7 +23882,7 @@
       },
       "kind": "skill_ref",
       "value": "artifacts",
-      "quote": "neral (top level) | Command | 63 | `analyze-personal-feedback`, `artifacts`, `brainstorming`, `branch-cleanup`, `bypass`, `clean`, `code-doc",
+      "quote": "neral (top level) | Command | 64 | `analyze-personal-feedback`, `artifacts`, `brainstorming`, `branch-cleanup`, `bypass`, `clean`, `code-doc",
       "verify": {
         "method": "skill_exists",
         "name": "artifacts",
@@ -23897,7 +23897,7 @@
       },
       "kind": "skill_ref",
       "value": "manual-testing",
-      "quote": "nt-feature`, `insights`, `investigate`, `manual-testing`, `no-wt`, `on-snuffish-pc`, `organize`,",
+      "quote": "`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `o",
       "verify": {
         "method": "skill_exists",
         "name": "manual-testing",
@@ -23912,7 +23912,7 @@
       },
       "kind": "skill_ref",
       "value": "no-wt",
-      "quote": "ghts`, `investigate`, `manual-testing`, `no-wt`, `on-snuffish-pc`, `organize`, `parity-",
+      "quote": "`implement-feature`, `insights`, `investigate`, `manual-testing`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `par",
       "verify": {
         "method": "skill_exists",
         "name": "no-wt",
@@ -23927,7 +23927,7 @@
       },
       "kind": "skill_ref",
       "value": "organize",
-      "quote": "al-testing`, `no-wt`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr",
+      "quote": "ting`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr-feedback-review`, `pr-fi",
       "verify": {
         "method": "skill_exists",
         "name": "organize",
@@ -23986,19 +23986,19 @@
       }
     },
     {
-      "id": "skills/README.md:42:count:64",
+      "id": "skills/README.md:42:count:65",
       "source": {
         "file": "skills/README.md",
         "line": 42
       },
       "kind": "count",
-      "value": "64",
-      "quote": "70 skills total \u2014 64 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
+      "value": "65",
+      "quote": "71 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/*/SKILL.md",
         "base": "repo",
-        "expected": 64,
+        "expected": 65,
         "op": "eq"
       }
     },
@@ -24010,7 +24010,7 @@
       },
       "kind": "count",
       "value": "6 GR.PRIIS project skills",
-      "quote": "70 skills total \u2014 64 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
+      "quote": "71 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/Projects/GR.PRIIS/*/SKILL.md",
@@ -24027,7 +24027,7 @@
       },
       "kind": "count",
       "value": "8 Modules",
-      "quote": "70 skills total \u2014 64 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
+      "quote": "71 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/_modules/*.md",
@@ -26253,7 +26253,7 @@
       },
       "kind": "skill_ref",
       "value": "on-snuffish-pc",
-      "quote": "`no-wt`, `on-snuffish-pc`, `organize`",
+      "quote": "e`, `manual-testing`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr-feedback-",
       "verify": {
         "method": "skill_exists",
         "name": "on-snuffish-pc",
@@ -26319,7 +26319,7 @@
       "quote": "`on_pc.py` adds both",
       "verify": {
         "method": "grep",
-        "pattern": "after_rule\\(PC_RULES\\.read_text\\(\\)\\)[\\s\\S]*after_rule\\(BRIEF\\.read_text\\(\\)\\)",
+        "pattern": "rules=SKILL_DIR / \"references\" / \"pc-rules\\.md\"[\\s\\S]*after_rule\\(TARGET\\.rules\\.read_text\\(\\)\\)[\\s\\S]*after_rule\\(BRIEF\\.read_text\\(\\)\\)",
         "paths": [
           "skills/on-snuffish-pc/scripts/on_pc.py"
         ],
@@ -26338,7 +26338,7 @@
       "quote": "- The host is `snuffish-pc`; `ON_PC_HOST` overrides it.",
       "verify": {
         "method": "grep",
-        "pattern": "os\\.environ\\.get\\(\"ON_PC_HOST\", \"snuffish-pc\"\\)",
+        "pattern": "PC = Target\\(skill=\"on-snuffish-pc\", host_env=\"ON_PC_HOST\", default_host=\"snuffish-pc\", word=\"PC\",\\s*tag=\"onpc\"[\\s\\S]*os\\.environ\\.get\\(TARGET\\.host_env, TARGET\\.default_host\\)",
         "paths": [
           "skills/on-snuffish-pc/scripts/on_pc.py"
         ],
@@ -26366,10 +26366,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:43:cli_command:python3 -I <skill-dir>/scripts/on_pc.py",
+      "id": "skills/on-snuffish-pc/SKILL.md:45:cli_command:python3 -I <skill-dir>/scripts/on_pc.py",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 43
+        "line": 45
       },
       "kind": "cli_command",
       "value": "python3 -I <skill-dir>/scripts/on_pc.py",
@@ -26382,10 +26382,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:56:other:sync file list: tracked + untracked, ignored excluded",
+      "id": "skills/on-snuffish-pc/SKILL.md:59:other:sync file list: tracked + untracked, ignored excluded",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 56
+        "line": 59
       },
       "kind": "other",
       "value": "sync file list: tracked + untracked, ignored excluded",
@@ -26401,10 +26401,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:68:cli_command:start --kind --sync --model --dest",
+      "id": "skills/on-snuffish-pc/SKILL.md:71:cli_command:start --kind --sync --model --dest",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 68
+        "line": 71
       },
       "kind": "cli_command",
       "value": "start --kind --sync --model --dest",
@@ -26420,10 +26420,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:51:other:user-only skill refusal",
+      "id": "skills/on-snuffish-pc/SKILL.md:54:other:user-only skill refusal",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 51
+        "line": 54
       },
       "kind": "other",
       "value": "user-only skill refusal",
@@ -26439,10 +26439,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:90:other:summary log lines 15 ok / 30 failed",
+      "id": "skills/on-snuffish-pc/SKILL.md:93:other:summary log lines 15 ok / 30 failed",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 90
+        "line": 93
       },
       "kind": "other",
       "value": "summary log lines 15 ok / 30 failed",
@@ -26458,10 +26458,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:90:other:summary lists out/ names",
+      "id": "skills/on-snuffish-pc/SKILL.md:93:other:summary lists out/ names",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 90
+        "line": 93
       },
       "kind": "other",
       "value": "summary lists out/ names",
@@ -26477,10 +26477,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:71:other:hook rejects chained commands",
+      "id": "skills/on-snuffish-pc/SKILL.md:74:other:hook rejects chained commands",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 71
+        "line": 74
       },
       "kind": "other",
       "value": "hook rejects chained commands",
@@ -26491,10 +26491,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:72:other:exit 2 on setup error",
+      "id": "skills/on-snuffish-pc/SKILL.md:75:other:exit 2 on setup error",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 72
+        "line": 75
       },
       "kind": "other",
       "value": "exit 2 on setup error",
@@ -26510,17 +26510,17 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:73:path:~/.cache/on-snuffish-pc/<id>/",
+      "id": "skills/on-snuffish-pc/SKILL.md:76:path:~/.cache/on-snuffish-pc/<id>/",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 73
+        "line": 76
       },
       "kind": "path",
       "value": "~/.cache/on-snuffish-pc/<id>/",
       "quote": "the run dir `~/.cache/on-snuffish-pc/<id>/` on the PC",
       "verify": {
         "method": "grep",
-        "pattern": "REMOTE_ROOT = \"\\.cache/on-snuffish-pc\"",
+        "pattern": "PC = Target\\(skill=\"on-snuffish-pc\", host_env=\"ON_PC_HOST\", default_host=\"snuffish-pc\", word=\"PC\",\\s*tag=\"onpc\"[\\s\\S]*REMOTE_ROOT = f\"\\.cache/\\{PC\\.skill\\}\"",
         "paths": [
           "skills/on-snuffish-pc/scripts/on_pc.py"
         ],
@@ -26529,17 +26529,17 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:73:other:tmux session onpc-<id>",
+      "id": "skills/on-snuffish-pc/SKILL.md:76:other:tmux session onpc-<id>",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 73
+        "line": 76
       },
       "kind": "other",
       "value": "tmux session onpc-<id>",
       "quote": "the tmux session `onpc-<id>`",
       "verify": {
         "method": "grep",
-        "pattern": "tmux new-session -d -s onpc-\\{run_id\\}",
+        "pattern": "PC = Target\\(skill=\"on-snuffish-pc\", host_env=\"ON_PC_HOST\", default_host=\"snuffish-pc\", word=\"PC\",\\s*tag=\"onpc\"[\\s\\S]*session = f\"\\{TARGET\\.tag\\}-\\{run_id\\}\"\\s*tmux = f\"tmux new-session -d -s \\{session\\}",
         "paths": [
           "skills/on-snuffish-pc/scripts/on_pc.py"
         ],
@@ -26548,17 +26548,17 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:73:other:pc_terminal_sha printed",
+      "id": "skills/on-snuffish-pc/SKILL.md:76:other:pc_terminal_sha printed",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 73
+        "line": 76
       },
       "kind": "other",
       "value": "pc_terminal_sha printed",
       "quote": "`pc_terminal_sha`, and the results folder",
       "verify": {
         "method": "grep",
-        "pattern": "pc_terminal_sha=",
+        "pattern": "PC = Target\\(skill=\"on-snuffish-pc\", host_env=\"ON_PC_HOST\", default_host=\"snuffish-pc\", word=\"PC\",\\s*tag=\"onpc\"[\\s\\S]*\\{TARGET\\.word\\.lower\\(\\)\\}_terminal_sha=",
         "paths": [
           "skills/on-snuffish-pc/scripts/on_pc.py"
         ],
@@ -26567,17 +26567,17 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:74:env_var:ONPC_OUT",
+      "id": "skills/on-snuffish-pc/SKILL.md:77:env_var:ONPC_OUT",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 74
+        "line": 77
       },
       "kind": "env_var",
       "value": "ONPC_OUT",
       "quote": "For both kinds, files written under `$ONPC_OUT` come back",
       "verify": {
         "method": "grep",
-        "pattern": "export ONPC_RUN=\"\\$RUN\" ONPC_OUT=\"\\$RUN/out\"",
+        "pattern": "PC = Target\\(skill=\"on-snuffish-pc\", host_env=\"ON_PC_HOST\", default_host=\"snuffish-pc\", word=\"PC\",\\s*tag=\"onpc\"[\\s\\S]*env, who = TARGET\\.tag\\.upper\\(\\)[\\s\\S]*export \\{env\\}_RUN=\"\\$RUN\" \\{env\\}_OUT=\"\\$RUN/out\"",
         "paths": [
           "skills/on-snuffish-pc/scripts/on_pc.py"
         ],
@@ -26586,10 +26586,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:82:other:wait polls every 15 s",
+      "id": "skills/on-snuffish-pc/SKILL.md:85:other:wait polls every 15 s",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 82
+        "line": 85
       },
       "kind": "other",
       "value": "wait polls every 15 s",
@@ -26605,10 +26605,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:82:other:fetch excludes work/",
+      "id": "skills/on-snuffish-pc/SKILL.md:85:other:fetch excludes work/",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 82
+        "line": 85
       },
       "kind": "other",
       "value": "fetch excludes work/",
@@ -26624,10 +26624,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:82:other:wait exit codes 0/1/2",
+      "id": "skills/on-snuffish-pc/SKILL.md:85:other:wait exit codes 0/1/2",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 82
+        "line": 85
       },
       "kind": "other",
       "value": "wait exit codes 0/1/2",
@@ -26643,10 +26643,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:86:cli_command:status fetch list subcommands",
+      "id": "skills/on-snuffish-pc/SKILL.md:89:cli_command:status fetch list subcommands",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 86
+        "line": 89
       },
       "kind": "cli_command",
       "value": "status fetch list subcommands",
@@ -26662,10 +26662,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:90:cli_command:git apply --check",
+      "id": "skills/on-snuffish-pc/SKILL.md:93:cli_command:git apply --check",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 90
+        "line": 93
       },
       "kind": "cli_command",
       "value": "git apply --check",
@@ -26681,17 +26681,17 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:73:path:<artifact-dir>/on-snuffish-pc/<id>/",
+      "id": "skills/on-snuffish-pc/SKILL.md:76:path:<artifact-dir>/on-snuffish-pc/<id>/",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 73
+        "line": 76
       },
       "kind": "path",
       "value": "<artifact-dir>/on-snuffish-pc/<id>/",
       "quote": "the results folder: `<artifact-dir>/on-snuffish-pc/<id>/` unless `--dest` names another",
       "verify": {
         "method": "grep",
-        "pattern": "ARTIFACT_ROOT / repo / \"on-snuffish-pc\" / run_id",
+        "pattern": "PC = Target\\(skill=\"on-snuffish-pc\", host_env=\"ON_PC_HOST\", default_host=\"snuffish-pc\", word=\"PC\",\\s*tag=\"onpc\"[\\s\\S]*ARTIFACT_ROOT / repo / TARGET\\.skill / run_id",
         "paths": [
           "skills/on-snuffish-pc/scripts/on_pc.py"
         ],
@@ -27772,10 +27772,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:87:skill_ref:tail-check",
+      "id": "skills/on-snuffish-pc/SKILL.md:89:skill_ref:tail-check",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 87
+        "line": 89
       },
       "kind": "skill_ref",
       "value": "tail-check",
@@ -27788,10 +27788,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:86:cli_command:on_pc.py tail -f --pane",
+      "id": "skills/on-snuffish-pc/SKILL.md:89:cli_command:on_pc.py tail -f --pane",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 86
+        "line": 89
       },
       "kind": "cli_command",
       "value": "on_pc.py tail -f --pane",
@@ -28105,10 +28105,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:98:cli_command:push-artifacts --repo --dry-run --force",
+      "id": "skills/on-snuffish-pc/SKILL.md:102:cli_command:push-artifacts --repo --dry-run --force",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 98
+        "line": 102
       },
       "kind": "cli_command",
       "value": "push-artifacts --repo --dry-run --force",
@@ -28124,10 +28124,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:101:other:family glob with Claim -N copies and suffix folder",
+      "id": "skills/on-snuffish-pc/SKILL.md:105:other:family glob with Claim -N copies and suffix folder",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 101
+        "line": 105
       },
       "kind": "other",
       "value": "family glob with Claim -N copies and suffix folder",
@@ -28143,10 +28143,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:102:other:home path rewritten in text files",
+      "id": "skills/on-snuffish-pc/SKILL.md:106:other:home path rewritten in text files",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 102
+        "line": 106
       },
       "kind": "other",
       "value": "home path rewritten in text files",
@@ -28162,10 +28162,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:103:other:push-artifacts refuses existing files without --force",
+      "id": "skills/on-snuffish-pc/SKILL.md:107:other:push-artifacts refuses existing files without --force",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 103
+        "line": 107
       },
       "kind": "other",
       "value": "push-artifacts refuses existing files without --force",
@@ -28181,17 +28181,17 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:104:other:push-artifacts prints the PC checkout branch",
+      "id": "skills/on-snuffish-pc/SKILL.md:108:other:push-artifacts prints the PC checkout branch",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 104
+        "line": 108
       },
       "kind": "other",
       "value": "push-artifacts prints the PC checkout branch",
       "quote": "Prints the PC checkout at the same home-relative path and its branch",
       "verify": {
         "method": "grep",
-        "pattern": "print\\(f\"pc checkout \\{where\\}\"\\)",
+        "pattern": "print\\(f\"\\{TARGET\\.word\\.lower\\(\\)\\} checkout \\{where\\}\"\\)",
         "paths": [
           "skills/on-snuffish-pc/scripts/on_pc.py"
         ],
@@ -28803,10 +28803,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:36:path:../../claude/mods/subagent/README.md",
+      "id": "skills/on-snuffish-pc/SKILL.md:38:path:../../claude/mods/subagent/README.md",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 36
+        "line": 38
       },
       "kind": "path",
       "value": "../../claude/mods/subagent/README.md",
@@ -28819,10 +28819,10 @@
       }
     },
     {
-      "id": "skills/on-snuffish-pc/SKILL.md:53:path:../../claude/mods/subagent/README.md",
+      "id": "skills/on-snuffish-pc/SKILL.md:55:path:../../claude/mods/subagent/README.md",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
-        "line": 53
+        "line": 55
       },
       "kind": "path",
       "value": "../../claude/mods/subagent/README.md",
@@ -28832,6 +28832,776 @@
         "path": "../../claude/mods/subagent/README.md",
         "base": "file_dir",
         "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-pc/SKILL.md:28:skill_ref:on-snuffish-mac",
+      "source": {
+        "file": "skills/on-snuffish-pc/SKILL.md",
+        "line": 28
+      },
+      "kind": "skill_ref",
+      "value": "on-snuffish-mac",
+      "quote": "`on_pc.py` also drives [`/on-snuffish-mac`]",
+      "verify": {
+        "method": "skill_exists",
+        "name": "on-snuffish-mac",
+        "base": "repo"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-pc/SKILL.md:28:other:on_pc.py Target serves the Mac skill",
+      "source": {
+        "file": "skills/on-snuffish-pc/SKILL.md",
+        "line": 28
+      },
+      "kind": "other",
+      "value": "on_pc.py Target serves the Mac skill",
+      "quote": "through its `Target`",
+      "verify": {
+        "method": "grep",
+        "pattern": "on_pc\\.configure\\(MAC\\)",
+        "paths": [
+          "skills/on-snuffish-mac/scripts/on_mac.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-pc/SKILL.md:28:cli_command:just test runs both skills' tests",
+      "source": {
+        "file": "skills/on-snuffish-pc/SKILL.md",
+        "line": 28
+      },
+      "kind": "cli_command",
+      "value": "just test runs both skills' tests",
+      "quote": "a change to it runs both skills' tests (`just test`)",
+      "verify": {
+        "method": "grep",
+        "pattern": "^test:[\\s\\S]*test_on_pc\\.py\\n\\s*\\{\\{python\\}\\} skills/on-snuffish-mac/scripts/test_on_mac\\.py",
+        "paths": [
+          "just/agents.just"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:9:path:scripts/on_mac.py",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 9
+      },
+      "kind": "path",
+      "value": "scripts/on_mac.py",
+      "quote": "through [`scripts/on_mac.py`](scripts/on_mac.py)",
+      "verify": {
+        "method": "path_exists",
+        "path": "scripts/on_mac.py",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:11:path:../on-snuffish-pc/scripts/on_pc.py",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 11
+      },
+      "kind": "path",
+      "value": "../on-snuffish-pc/scripts/on_pc.py",
+      "quote": "[`../on-snuffish-pc/scripts/on_pc.py`](../on-snuffish-pc/scripts/on_pc.py)",
+      "verify": {
+        "method": "path_exists",
+        "path": "../on-snuffish-pc/scripts/on_pc.py",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:11:other:on_mac.py wraps on_pc.py through Target",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 11
+      },
+      "kind": "other",
+      "value": "on_mac.py wraps on_pc.py through Target",
+      "quote": "it points [`../on-snuffish-pc/scripts/on_pc.py`]",
+      "verify": {
+        "method": "grep",
+        "pattern": "sys\\.path\\.insert\\(0, str\\(SKILL_DIR\\.parent / \"on-snuffish-pc\" / \"scripts\"\\)\\)[\\s\\S]*on_pc\\.configure\\(MAC\\)\\s*return on_pc\\.main\\(argv\\)",
+        "paths": [
+          "skills/on-snuffish-mac/scripts/on_mac.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:20:path:../_modules/core.md",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 20
+      },
+      "kind": "path",
+      "value": "../_modules/core.md",
+      "quote": "- `../_modules/core.md`",
+      "verify": {
+        "method": "path_exists",
+        "path": "../_modules/core.md",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:21:path:../_modules/artifact-protocol.md",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 21
+      },
+      "kind": "path",
+      "value": "../_modules/artifact-protocol.md",
+      "quote": "- `../_modules/artifact-protocol.md`: writes no Markdown artifact",
+      "verify": {
+        "method": "path_exists",
+        "path": "../_modules/artifact-protocol.md",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:21:path:<artifact-dir>/on-snuffish-mac/<run-id>/",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 21
+      },
+      "kind": "path",
+      "value": "<artifact-dir>/on-snuffish-mac/<run-id>/",
+      "quote": "`<artifact-dir>/on-snuffish-mac/<run-id>/` itself",
+      "verify": {
+        "method": "grep",
+        "pattern": "ARTIFACT_ROOT / repo / TARGET\\.skill / run_id",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:24:path:references/mac-rules.md",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 24
+      },
+      "kind": "path",
+      "value": "references/mac-rules.md",
+      "quote": "- [`references/mac-rules.md`](references/mac-rules.md): the rules put in front",
+      "verify": {
+        "method": "path_exists",
+        "path": "references/mac-rules.md",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:24:path:../../claude/mods/subagent/brief.md",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 24
+      },
+      "kind": "path",
+      "value": "../../claude/mods/subagent/brief.md",
+      "quote": "[`../../claude/mods/subagent/brief.md`](../../claude/mods/subagent/brief.md)",
+      "verify": {
+        "method": "path_exists",
+        "path": "../../claude/mods/subagent/brief.md",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:24:other:on_mac.py adds Mac rules and the subagent brief",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 24
+      },
+      "kind": "other",
+      "value": "on_mac.py adds Mac rules and the subagent brief",
+      "quote": "`on_mac.py` adds both",
+      "verify": {
+        "method": "grep",
+        "pattern": "rules=SKILL_DIR / \"references\" / \"mac-rules\\.md\"",
+        "paths": [
+          "skills/on-snuffish-mac/scripts/on_mac.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:27:env_var:ON_MAC_HOST",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 27
+      },
+      "kind": "env_var",
+      "value": "ON_MAC_HOST",
+      "quote": "- The host is `christoffers-macbook-pro` (its Tailscale name); `ON_MAC_HOST` overrides it.",
+      "verify": {
+        "method": "grep",
+        "pattern": "MAC = on_pc\\.Target\\(skill=\"on-snuffish-mac\", host_env=\"ON_MAC_HOST\",\\s*default_host=\"christoffers-macbook-pro\", word=\"Mac\", tag=\"onmac\"",
+        "paths": [
+          "skills/on-snuffish-mac/scripts/on_mac.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:28:other:remote prelude: Homebrew PATH and COPYFILE_DISABLE",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 28
+      },
+      "kind": "other",
+      "value": "remote prelude: Homebrew PATH and COPYFILE_DISABLE",
+      "quote": "- Every remote command runs with `/opt/homebrew/bin` on PATH and `COPYFILE_DISABLE=1`",
+      "verify": {
+        "method": "grep",
+        "pattern": "remote_prelude=\"export PATH=/opt/homebrew/bin:\\$PATH COPYFILE_DISABLE=1\"",
+        "paths": [
+          "skills/on-snuffish-mac/scripts/on_mac.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:28:other:prelude goes before every ssh command",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 28
+      },
+      "kind": "other",
+      "value": "prelude goes before every ssh command",
+      "quote": "- Every remote command runs with",
+      "verify": {
+        "method": "grep",
+        "pattern": "def ssh_argv\\(remote_cmd: str\\) -> list\\[str\\]:\\s*return \\[\"ssh\", \\*SSH_OPTS, host\\(\\), remote\\(remote_cmd\\)\\]",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:29:cli_command:--dangerously-skip-permissions",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 29
+      },
+      "kind": "cli_command",
+      "value": "--dangerously-skip-permissions",
+      "quote": "- Claude tasks run with `--dangerously-skip-permissions` (the user's choice, also on the Mac)",
+      "verify": {
+        "method": "grep",
+        "pattern": "claude -p --dangerously-skip-permissions",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:40:skill_ref:on-snuffish-pc",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 40
+      },
+      "kind": "skill_ref",
+      "value": "on-snuffish-pc",
+      "quote": "[`/on-snuffish-pc`](../on-snuffish-pc/SKILL.md)",
+      "verify": {
+        "method": "skill_exists",
+        "name": "on-snuffish-pc",
+        "base": "repo"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:41:path:../../claude/mods/subagent/README.md",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 41
+      },
+      "kind": "path",
+      "value": "../../claude/mods/subagent/README.md",
+      "quote": "[`/subagent`](../../claude/mods/subagent/README.md) (a mod)",
+      "verify": {
+        "method": "path_exists",
+        "path": "../../claude/mods/subagent/README.md",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:48:path:python3 -I <skill-dir>/scripts/on_mac.py",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 48
+      },
+      "kind": "path",
+      "value": "python3 -I <skill-dir>/scripts/on_mac.py",
+      "quote": "`<script>` below is `python3 -I <skill-dir>/scripts/on_mac.py`.",
+      "verify": {
+        "method": "path_exists",
+        "path": "skills/on-snuffish-mac/scripts/on_mac.py",
+        "base": "repo",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:57:other:user-only skill refusal",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 57
+      },
+      "kind": "other",
+      "value": "user-only skill refusal",
+      "quote": "For `/skill args`, read that skill's frontmatter: `disable-model-invocation: true`",
+      "verify": {
+        "method": "grep",
+        "pattern": "^disable-model-invocation: true",
+        "paths": [
+          "skills/pr-fix-pipeline/SKILL.md"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:58:path:../../claude/mods/subagent/README.md",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 58
+      },
+      "kind": "path",
+      "value": "../../claude/mods/subagent/README.md",
+      "quote": "[`/subagent`](../../claude/mods/subagent/README.md) \u203a *Use*",
+      "verify": {
+        "method": "path_exists",
+        "path": "../../claude/mods/subagent/README.md",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:62:other:sync file list: tracked + untracked, ignored excluded",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 62
+      },
+      "kind": "other",
+      "value": "sync file list: tracked + untracked, ignored excluded",
+      "quote": "The copy holds tracked and untracked files; git-ignored files and `.git` stay behind.",
+      "verify": {
+        "method": "grep",
+        "pattern": "\"ls-files\", \"-co\", \"--exclude-standard\"",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:74:cli_command:start --kind --sync --model --dest",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 74
+      },
+      "kind": "cli_command",
+      "value": "start --kind --sync --model --dest",
+      "quote": "<script> start --kind <shell|claude> [--sync <repo-root>] [--model <m>] [--dest <dir>] -- '<task>'",
+      "verify": {
+        "method": "grep",
+        "pattern": "add_argument\\(\"--kind\", choices=\\[\"shell\", \"claude\"\\][\\s\\S]*\"--sync\"[\\s\\S]*\"--model\"[\\s\\S]*\"--dest\"",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:77:other:hook rejects chained commands",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 77
+      },
+      "kind": "other",
+      "value": "hook rejects chained commands",
+      "quote": "an unquoted `&&`, `;` or `|` is read by the local hook as a chain and rejected",
+      "verify": {
+        "method": "manual",
+        "reason": "PreToolUse hook behaviour (chained-command guard), seen again 2026-12-01"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:78:other:exit 2 on setup error",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 78
+      },
+      "kind": "other",
+      "value": "exit 2 on setup error",
+      "quote": "- Exit 2 = setup error (Mac unreachable within 5 s",
+      "verify": {
+        "method": "grep",
+        "pattern": "ConnectTimeout=5[\\s\\S]*except SetupError[\\s\\S]*return 2",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:79:other:tmux session onmac-<id>",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 79
+      },
+      "kind": "other",
+      "value": "tmux session onmac-<id>",
+      "quote": "the tmux session `onmac-<id>`",
+      "verify": {
+        "method": "grep",
+        "pattern": "MAC = on_pc\\.Target\\(skill=\"on-snuffish-mac\", host_env=\"ON_MAC_HOST\",\\s*default_host=\"christoffers-macbook-pro\", word=\"Mac\", tag=\"onmac\"",
+        "paths": [
+          "skills/on-snuffish-mac/scripts/on_mac.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:79:path:~/.cache/on-snuffish-mac/<id>/",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 79
+      },
+      "kind": "path",
+      "value": "~/.cache/on-snuffish-mac/<id>/",
+      "quote": "the run dir `~/.cache/on-snuffish-mac/<id>/` on the Mac",
+      "verify": {
+        "method": "grep",
+        "pattern": "REMOTE_ROOT = f\"\\.cache/\\{target\\.skill\\}\"",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:79:other:mac_terminal_sha printed",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 79
+      },
+      "kind": "other",
+      "value": "mac_terminal_sha printed",
+      "quote": "`mac_terminal_sha`, and the results folder",
+      "verify": {
+        "method": "grep",
+        "pattern": "\\{TARGET\\.word\\.lower\\(\\)\\}_terminal_sha=",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:80:env_var:ONMAC_OUT",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 80
+      },
+      "kind": "env_var",
+      "value": "ONMAC_OUT",
+      "quote": "files written under `$ONMAC_OUT` come back",
+      "verify": {
+        "method": "grep",
+        "pattern": "export \\{env\\}_RUN=\"\\$RUN\" \\{env\\}_OUT=\"\\$RUN/out\"",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:88:other:wait polls every 15 s",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 88
+      },
+      "kind": "other",
+      "value": "wait polls every 15 s",
+      "quote": "It checks the run every 15 s (`--poll` changes it)",
+      "verify": {
+        "method": "grep",
+        "pattern": "add_argument\\(\"--poll\", type=float, default=15\\)",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:88:other:fetch excludes work/",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 88
+      },
+      "kind": "other",
+      "value": "fetch excludes work/",
+      "quote": "copies everything back except `work/` when the run ends",
+      "verify": {
+        "method": "grep",
+        "pattern": "--exclude=\\./work",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:88:other:wait exit codes 0/1/2",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 88
+      },
+      "kind": "other",
+      "value": "wait exit codes 0/1/2",
+      "quote": "It exits 0 when the task exited 0, 1 when the task failed, 2 on a setup error.",
+      "verify": {
+        "method": "grep",
+        "pattern": "return 0 if code == 0 else 1",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:92:cli_command:status fetch list tail subcommands",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 92
+      },
+      "kind": "cli_command",
+      "value": "status fetch list tail subcommands",
+      "quote": "By hand: `<script> status <id>` (running, done with its exit code, or died)",
+      "verify": {
+        "method": "grep",
+        "pattern": "\\(\"status\", cmd_status\\), \\(\"fetch\", cmd_fetch\\)[\\s\\S]*add_parser\\(\"list\"\\)[\\s\\S]*\"-f\", \"--follow\"[\\s\\S]*\"--pane\"",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:92:skill_ref:tail-check",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 92
+      },
+      "kind": "skill_ref",
+      "value": "tail-check",
+      "quote": "[`tail-check`](../tail-check/SKILL.md) and the tail mod know only PC runs",
+      "verify": {
+        "method": "skill_exists",
+        "name": "tail-check",
+        "base": "repo"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:92:other:tail-check knows only PC runs",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 92
+      },
+      "kind": "other",
+      "value": "tail-check knows only PC runs",
+      "quote": "and the tail mod know only PC runs",
+      "verify": {
+        "method": "grep",
+        "pattern": "on-snuffish-mac|on_mac",
+        "paths": [
+          "skills/tail-check/scripts/tail_task.py",
+          "claude/mods/tail/**"
+        ],
+        "base": "repo",
+        "expect": "absent"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:96:other:summary log lines 15 ok / 30 failed",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 96
+      },
+      "kind": "other",
+      "value": "summary log lines 15 ok / 30 failed",
+      "quote": "and the last log lines: 15 on success, 30 on failure",
+      "verify": {
+        "method": "grep",
+        "pattern": "^TAIL_LINES = 30\\b[\\s\\S]*^TAIL_LINES_OK = 15\\b",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:96:cli_command:git apply --check",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 96
+      },
+      "kind": "cli_command",
+      "value": "git apply --check",
+      "quote": "the patch path with its check command (`git -C <repo> apply --check <patch>`)",
+      "verify": {
+        "method": "grep",
+        "pattern": "apply --check",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:105:cli_command:push-artifacts --repo --dry-run --force",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 105
+      },
+      "kind": "cli_command",
+      "value": "push-artifacts --repo --dry-run --force",
+      "quote": "<script> push-artifacts <suffix> [--repo <artifact-dir name>] [--dry-run] [--force]",
+      "verify": {
+        "method": "grep",
+        "pattern": "add_parser\\(\"push-artifacts\"\\)[\\s\\S]*\"--repo\"[\\s\\S]*\"--force\"[\\s\\S]*\"--dry-run\"",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:108:other:family glob with Claim -N copies and suffix folder",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 108
+      },
+      "kind": "other",
+      "value": "family glob with Claim -N copies and suffix folder",
+      "quote": "(Claim's `-N` copies too) and the `<suffix>/` folder",
+      "verify": {
+        "method": "grep",
+        "pattern": "folder = repo_dir / suffix",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:109:other:home path rewritten in text files",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 109
+      },
+      "kind": "other",
+      "value": "home path rewritten in text files",
+      "quote": "Rewrites this machine's home path to the Mac's",
+      "verify": {
+        "method": "grep",
+        "pattern": "def rewrite_home\\(data: bytes, local_home: str, remote_home: str\\)",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:110:other:push-artifacts refuses existing files without --force",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 110
+      },
+      "kind": "other",
+      "value": "push-artifacts refuses existing files without --force",
+      "quote": "Refuses with exit 2 when a file is already on the Mac",
+      "verify": {
+        "method": "grep",
+        "pattern": "if existing and not args\\.force and not args\\.dry_run:\\s*raise SetupError",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-mac/SKILL.md:111:other:push-artifacts prints the Mac checkout branch",
+      "source": {
+        "file": "skills/on-snuffish-mac/SKILL.md",
+        "line": 111
+      },
+      "kind": "other",
+      "value": "push-artifacts prints the Mac checkout branch",
+      "quote": "(`mac checkout \u2026`)",
+      "verify": {
+        "method": "grep",
+        "pattern": "print\\(f\"\\{TARGET\\.word\\.lower\\(\\)\\} checkout \\{where\\}\"\\)",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/README.md:46:skill_ref:on-snuffish-mac",
+      "source": {
+        "file": "skills/README.md",
+        "line": 46
+      },
+      "kind": "skill_ref",
+      "value": "on-snuffish-mac",
+      "quote": "`no-wt`, `on-snuffish-mac`, `on-snuffish-pc`",
+      "verify": {
+        "method": "skill_exists",
+        "name": "on-snuffish-mac",
+        "base": "repo"
       }
     }
   ]

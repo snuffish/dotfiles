@@ -1,6 +1,6 @@
 ---
 name: on-snuffish-pc
-description: "Sends one task to Snuffish-PC (Linux, GPU) and runs it there in a detached tmux session while this session keeps working: a shell command as-is, or free text or `/skill args` through headless `claude -p`. Copies this repo's working tree over only when the task needs it, then brings back the log, output files and a patch that is never applied unasked. Also hands work over: copies an artifact family (design, plan, handoff) to the PC's artifact dir so the user continues there with /proceed. Use for /on-snuffish-pc, \"run this on the PC\", \"on snuffish-pc\", \"send this to the PC so I can continue there\", and for training, scoring or other long or GPU runs that must not run on the Mac. Not for quick commands that are fine on the Mac, or for a sub-agent on this Mac (the Agent tool; /subagent when the user types it)."
+description: "Sends one task to Snuffish-PC (Linux, GPU) and runs it there in a detached tmux session while this session keeps working: a shell command as-is, or free text or `/skill args` through headless `claude -p`. Copies this repo's working tree over only when the task needs it, then brings back the log, output files and a patch that is never applied unasked. Also hands work over: copies an artifact family (design, plan, handoff) to the PC's artifact dir so the user continues there with /proceed. Use for /on-snuffish-pc, \"run this on the PC\", \"on snuffish-pc\", \"send this to the PC so I can continue there\", and for training, scoring or other long or GPU runs that must not run on a laptop. Not for quick commands that are fine here, macOS work (/on-snuffish-mac), or a sub-agent on this machine (the Agent tool; /subagent when the user types it)."
 argument-hint: "[--model <opus|sonnet|haiku|fable>] [--sync] <shell command | free text | /skill args> | hand over <suffix>"
 ---
 
@@ -25,6 +25,7 @@ Rules:
 - The host is `snuffish-pc`; `ON_PC_HOST` overrides it.
 - Claude tasks run with `--dangerously-skip-permissions` (the user's choice); `references/pc-rules.md` confines them to the run dir and forbids commits, pushes, PR comments and env dumps.
 - Never apply `changes.patch` to a checkout unless the user asks for it.
+- `on_pc.py` also drives [`/on-snuffish-mac`](../on-snuffish-mac/SKILL.md) through its `Target`; a change to it runs both skills' tests (`just test`).
 
 ---
 
@@ -32,7 +33,8 @@ Rules:
 
 | Situation | Use instead |
 |---|---|
-| A quick command that is fine on the Mac (a grep, a word count, a short test) | Run it here |
+| A quick command that is fine here (a grep, a word count, a short test) | Run it here |
+| Work that needs macOS or the Mac's own files | [`/on-snuffish-mac`](../on-snuffish-mac/SKILL.md) |
 | A sub-agent on this machine, with this session's tools | The Agent tool; [`/subagent`](../../claude/mods/subagent/README.md) (a mod) when the user types it |
 | A task that must commit, push or post | Run it here, behind its own gates |
 

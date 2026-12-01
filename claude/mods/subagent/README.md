@@ -17,7 +17,7 @@ The `/subagent` command as a mod. It starts one background sub-agent at once, ev
 
 ## The brief
 
-[`brief.md`](brief.md) is the standing brief put in front of every task. The mod adds one rule before `Task:`: stop before any PR or tracker write and return the exact command, so the parent runs it after the user's go-ahead. `skills/on-snuffish-pc/scripts/on_pc.py` reads the same file for PC runs, and does not add that rule.
+[`brief.md`](brief.md) is the standing brief put in front of every task. The mod adds one rule before `Task:`: stop before any PR or tracker write and return the exact command, so the parent runs it after the user's go-ahead. `skills/on-snuffish-pc/scripts/on_pc.py` reads the same file for PC and Mac runs (`/on-snuffish-pc`, `/on-snuffish-mac`), and does not add that rule.
 
 ## What it runs
 

@@ -40,6 +40,7 @@ test:
     {{python}} claude/test_plan_lint.py
     {{python}} skills/proceed/scripts/test_run_plan.py
     {{python}} skills/on-snuffish-pc/scripts/test_on_pc.py
+    {{python}} skills/on-snuffish-mac/scripts/test_on_mac.py
 
 # Run the adopr badge tests; two of them call the real az and need an Azure DevOps sign-in and default organization
 test-adopr:

@@ -17,11 +17,15 @@ Subcommands:
 
 The host comes from ON_PC_HOST (default snuffish-pc). Exit 2 = setup error
 (host unreachable, bad arguments, unknown run id).
+
+Another skill reuses this script for another machine through configure(Target(...))
+before main(); /on-snuffish-mac does that in its on_mac.py.
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import random
@@ -36,9 +40,39 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 BRIEF = SKILL_DIR.parent.parent / "claude" / "mods" / "subagent" / "brief.md"
-PC_RULES = SKILL_DIR / "references" / "pc-rules.md"
-REMOTE_ROOT = ".cache/on-snuffish-pc"  # relative to the PC home directory
-LOCAL_ROOT = Path.home() / ".cache" / "on-snuffish-pc" / "runs"
+
+
+@dataclasses.dataclass(frozen=True)
+class Target:
+    """The machine a skill sends runs to; names every path, session and message that differs."""
+    skill: str          # skill name: remote run root ~/.cache/<skill>, local meta and results folder
+    host_env: str       # env var that overrides the ssh host
+    default_host: str
+    word: str           # "PC" / "Mac" in messages ("continue on the PC")
+    tag: str            # tmux session prefix (<tag>-<id>) and env prefix (<TAG>_RUN, <TAG>_OUT)
+    git_name: str       # identity of the baseline commit in work/
+    rules: Path         # reference file put in front of every Claude task
+    script: Path        # entry script, re-run by tail --pane
+    doc: str = ""       # --help text; empty = this module's docstring
+    remote_prelude: str = ""  # shell put before every remote command (a Mac: Homebrew PATH, no ._* files)
+
+
+PC = Target(skill="on-snuffish-pc", host_env="ON_PC_HOST", default_host="snuffish-pc", word="PC",
+            tag="onpc", git_name="on-pc", rules=SKILL_DIR / "references" / "pc-rules.md",
+            script=Path(__file__).resolve())
+TARGET = PC
+REMOTE_ROOT = f".cache/{PC.skill}"  # relative to the host's home directory
+LOCAL_ROOT = Path.home() / ".cache" / PC.skill / "runs"
+
+
+def configure(target: Target) -> None:
+    """Point every command at another host (called by a wrapper script before main())."""
+    global TARGET, REMOTE_ROOT, LOCAL_ROOT
+    TARGET = target
+    REMOTE_ROOT = f".cache/{target.skill}"
+    LOCAL_ROOT = Path.home() / ".cache" / target.skill / "runs"
+
+
 ARTIFACT_ROOT = Path.home() / ".cache" / "agent-artifacts"
 REMOTE_ARTIFACT_ROOT = ".cache/agent-artifacts"  # relative to the PC home directory
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=5"]
@@ -52,11 +86,16 @@ class SetupError(Exception):
 
 
 def host() -> str:
-    return os.environ.get("ON_PC_HOST", "snuffish-pc")
+    return os.environ.get(TARGET.host_env, TARGET.default_host)
+
+
+def remote(cmd: str) -> str:
+    """The command as the host's shell gets it, with the target's prelude first."""
+    return f"{TARGET.remote_prelude}; {cmd}" if TARGET.remote_prelude else cmd
 
 
 def ssh_argv(remote_cmd: str) -> list[str]:
-    return ["ssh", *SSH_OPTS, host(), remote_cmd]
+    return ["ssh", *SSH_OPTS, host(), remote(remote_cmd)]
 
 
 def run(argv: list[str], **kw) -> subprocess.CompletedProcess:
@@ -98,7 +137,7 @@ def main_checkout() -> Path | None:
 def default_dest(run_id: str) -> Path:
     checkout = main_checkout()
     repo = checkout.name if checkout else "misc"
-    return ARTIFACT_ROOT / repo / "on-snuffish-pc" / run_id
+    return ARTIFACT_ROOT / repo / TARGET.skill / run_id
 
 
 def after_rule(text: str) -> str:
@@ -109,12 +148,13 @@ def after_rule(text: str) -> str:
 
 
 def build_prompt(task: str) -> str:
-    """PC rules, then the /subagent standing brief (which ends in 'Task:'), then the task."""
-    return f"{after_rule(PC_RULES.read_text())}\n\n{after_rule(BRIEF.read_text())}\n{task}\n"
+    """Host rules, then the /subagent standing brief (which ends in 'Task:'), then the task."""
+    return f"{after_rule(TARGET.rules.read_text())}\n\n{after_rule(BRIEF.read_text())}\n{task}\n"
 
 
 def run_script(kind: str, model: str | None) -> str:
-    """The script tmux runs on the PC. Paths come from its own location."""
+    """The script tmux runs on the host. Paths come from its own location."""
+    env, who = TARGET.tag.upper(), TARGET.git_name
     if kind == "shell":
         invoke = 'zsh "$RUN/task.sh"'
     else:
@@ -123,11 +163,11 @@ def run_script(kind: str, model: str | None) -> str:
     return f"""#!/bin/zsh
 RUN=${{0:A:h}}
 mkdir -p "$RUN/out"
-export ONPC_RUN="$RUN" ONPC_OUT="$RUN/out"
+export {env}_RUN="$RUN" {env}_OUT="$RUN/out"
 if [[ -d "$RUN/work" ]]; then
   git -C "$RUN/work" init -q
   git -C "$RUN/work" add -A
-  git -C "$RUN/work" -c user.name=on-pc -c user.email=on-pc@local commit -qm baseline --allow-empty
+  git -C "$RUN/work" -c user.name={who} -c user.email={who}@local commit -qm baseline --allow-empty
   cd "$RUN/work"
 else
   cd "$RUN/out"
@@ -207,7 +247,8 @@ def cmd_start(args: argparse.Namespace) -> int:
             (stage / "prompt.txt").write_text(build_prompt(task))
         upload(stage, run_id, repo, files)
     rdir = remote_dir(run_id)
-    tmux = f"tmux new-session -d -s onpc-{run_id} {shlex.quote(f'zsh -l $HOME/{rdir}/run.sh')}"
+    session = f"{TARGET.tag}-{run_id}"
+    tmux = f"tmux new-session -d -s {session} {shlex.quote(f'zsh -l $HOME/{rdir}/run.sh')}"
     res = run(ssh_argv(tmux))
     if res.returncode != 0:
         raise SetupError(f"tmux start failed: {res.stderr.strip()}")
@@ -217,8 +258,9 @@ def cmd_start(args: argparse.Namespace) -> int:
             "model": args.model, "repo": str(repo) if repo else None,
             "files": len(files), "dest": str(dest), "started": time.time()}
     meta_path(run_id).write_text(json.dumps(meta, indent=2) + "\n")
-    print(f"run {run_id} started on {host()} (tmux onpc-{run_id}, dir ~/{rdir})")
-    print(f"kind={args.kind} model={args.model or '-'} synced_files={len(files)} pc_terminal_sha={sha}")
+    print(f"run {run_id} started on {host()} (tmux {session}, dir ~/{rdir})")
+    print(f"kind={args.kind} model={args.model or '-'} synced_files={len(files)} "
+          f"{TARGET.word.lower()}_terminal_sha={sha}")
     print(f"results go to {dest}")
     return 0
 
@@ -226,7 +268,7 @@ def cmd_start(args: argparse.Namespace) -> int:
 def state(run_id: str) -> tuple[str, int | None]:
     rdir = remote_dir(run_id)
     cmd = (f"if [ -f {rdir}/exit ]; then cat {rdir}/exit; "
-           f"elif tmux has-session -t onpc-{run_id} 2>/dev/null; then echo running; "
+           f"elif tmux has-session -t {TARGET.tag}-{run_id} 2>/dev/null; then echo running; "
            f"elif [ -d {rdir} ]; then echo died; else echo missing; fi")
     res = run(ssh_argv(cmd))
     if res.returncode != 0:
@@ -310,10 +352,10 @@ def cmd_wait(args: argparse.Namespace) -> int:
 
 
 def remote_runs() -> list[str]:
-    """One "<id> <state...>" line per run dir on the PC, oldest first (ids start with a timestamp)."""
+    """One "<id> <state...>" line per run dir on the host, oldest first (ids start with a timestamp)."""
     cmd = (f"cd {REMOTE_ROOT} 2>/dev/null || exit 0; for d in */; do d=${{d%/}}; "
            f"if [ -f $d/exit ]; then echo \"$d done exit $(cat $d/exit)\"; "
-           f"elif tmux has-session -t onpc-$d 2>/dev/null; then echo \"$d running\"; "
+           f"elif tmux has-session -t {TARGET.tag}-$d 2>/dev/null; then echo \"$d running\"; "
            f"else echo \"$d died\"; fi; done")
     res = run(ssh_argv(cmd))
     if res.returncode != 0:
@@ -341,7 +383,7 @@ def follow_cmd(run_id: str, lines: int) -> str:
     """Remote shell: follow log.txt while the run's tmux session lives, then print how it ended."""
     rdir = remote_dir(run_id)
     return (f"tail -n {lines} -F {rdir}/log.txt & t=$!; "
-            f"while tmux has-session -t onpc-{run_id} 2>/dev/null; do sleep 5; done; "
+            f"while tmux has-session -t {TARGET.tag}-{run_id} 2>/dev/null; do sleep 5; done; "
             f"sleep 1; kill $t 2>/dev/null; "
             f"echo \"=== run {run_id} ended: exit $(cat {rdir}/exit 2>/dev/null || echo '? (died)')\"")
 
@@ -351,8 +393,8 @@ def cmd_tail(args: argparse.Namespace) -> int:
     rdir = remote_dir(run_id)
     if args.pane:
         if not os.environ.get("TMUX"):
-            raise SetupError("--pane needs tmux; run: python3 -I " + shlex.join([__file__, "tail", run_id, "-f"]))
-        inner = shlex.join([sys.executable, "-I", str(Path(__file__).resolve()), "tail", run_id,
+            raise SetupError("--pane needs tmux; run: python3 -I " + shlex.join([str(TARGET.script), "tail", run_id, "-f"]))
+        inner = shlex.join([sys.executable, "-I", str(TARGET.script), "tail", run_id,
                             "-n", str(args.lines), "-f"])
         res = run(["tmux", "split-window", "-d", "-v", "-l", "30%", "-P", "-F", "#{pane_id}", inner])
         if res.returncode != 0:
@@ -364,7 +406,7 @@ def cmd_tail(args: argparse.Namespace) -> int:
     if args.follow:
         tty = ["-t"] if sys.stdout.isatty() else []
         print(f"following run {run_id} on {host()} (Ctrl-C stops the tail, not the run)", flush=True)
-        os.execvp("ssh", ["ssh", *tty, *SSH_OPTS, host(), follow_cmd(run_id, args.lines)])
+        os.execvp("ssh", ["ssh", *tty, *SSH_OPTS, host(), remote(follow_cmd(run_id, args.lines))])
     res = run(ssh_argv(f"test -f {rdir}/log.txt && tail -n {args.lines} {rdir}/log.txt"))
     if res.returncode != 0:
         raise SetupError(f"no log for run {run_id} on {host()}" + (f": {res.stderr.strip()}" if res.stderr.strip() else ""))
@@ -463,19 +505,19 @@ def cmd_push_artifacts(args: argparse.Namespace) -> int:
     verb = "would push" if args.dry_run else "pushed"
     print(f"{verb} {len(files)} files to {host()}:{home}/{rel_dir}/ "
           f"({Path.home()} -> {home} in {rewritten})")
-    mark = "  (exists on PC)" if args.dry_run else "  (overwritten)"
+    mark = f"  (exists on {TARGET.word})" if args.dry_run else "  (overwritten)"
     for name in names:
         print(f"  {name}" + (mark if name in existing else ""))
     where = pc_checkout_branch(checkout)
     if where:
-        print(f"pc checkout {where}")
+        print(f"{TARGET.word.lower()} checkout {where}")
     for handoff in (n for n in names if "-handoff-" in n and "/" not in n):
-        print(f"continue on the PC: /proceed {home}/{rel_dir}/{handoff}")
+        print(f"continue on the {TARGET.word}: /proceed {home}/{rel_dir}/{handoff}")
     return 0
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(description=TARGET.doc or __doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("start")
     s.add_argument("--kind", choices=["shell", "claude"], required=True)
@@ -503,7 +545,7 @@ def parser() -> argparse.ArgumentParser:
     a = sub.add_parser("push-artifacts")
     a.add_argument("suffix")
     a.add_argument("--repo", help="artifact-dir name (default: this repo's main checkout name)")
-    a.add_argument("--force", action="store_true", help="overwrite files already on the PC")
+    a.add_argument("--force", action="store_true", help="overwrite files already on the host")
     a.add_argument("--dry-run", action="store_true", help="list what would be copied, copy nothing")
     a.set_defaults(fn=cmd_push_artifacts)
     return p
@@ -516,7 +558,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.fn(args)
     except SetupError as exc:
-        print(f"on_pc: {exc}", file=sys.stderr)
+        print(f"{TARGET.script.stem}: {exc}", file=sys.stderr)
         return 2
 
 
