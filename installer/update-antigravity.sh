@@ -50,6 +50,52 @@ done
 command -v curl >/dev/null || die "curl is required"
 command -v tar  >/dev/null || die "tar is required"
 
+# ------------------------------------------------------------------ macOS (Homebrew)
+# The tarball path below is Linux-only. On macOS Google ships both apps as Homebrew
+# casks, which are marked "auto updates", so plain `brew upgrade` skips them: --greedy.
+update_mac() {
+  local p cask app latest installed newest
+  command -v brew >/dev/null || die "Homebrew is required on macOS"
+  command -v jq   >/dev/null || die "jq is required on macOS"
+  for p in "${PRODUCTS[@]}"; do
+    case "$p" in
+      ide) cask="antigravity-ide"; app="/Applications/Antigravity IDE.app" ;;
+      hub) cask="antigravity";     app="/Applications/Antigravity.app" ;;
+    esac
+    latest="$(brew info --cask --json=v2 "$cask" | jq -r '.casks[0].version | split(",")[0]')"
+    [ -n "$latest" ] && [ "$latest" != "null" ] || die "could not read the $cask cask version"
+    installed="$(defaults read "$app/Contents/Info" CFBundleShortVersionString 2>/dev/null || echo "(none)")"
+    info "$cask   Installed: $installed   Latest: $latest"
+
+    # The app may have updated itself past the cask; never downgrade it.
+    newest="$(printf '%s\n%s\n' "$installed" "$latest" | sort -V | tail -1)"
+    if [ "$installed" = "$latest" ] || { [ "$installed" != "(none)" ] && [ "$newest" = "$installed" ]; }; then
+      [ "$CHECK_ONLY" -eq 1 ] && { echo "up to date"; continue; }
+      [ "$FORCE" -eq 0 ] && { info "Already up to date (use --force to reinstall)."; continue; }
+    elif [ "$CHECK_ONLY" -eq 1 ]; then
+      echo "update available: $latest"; continue
+    fi
+
+    # Swapping the bundle under a running app breaks it, as on Linux.
+    if pgrep -f "^$app/Contents/MacOS/" >/dev/null; then
+      die "$(basename "$app" .app) is running — quit it first, then re-run"
+    fi
+
+    if brew list --cask "$cask" >/dev/null 2>&1; then
+      if [ "$FORCE" -eq 1 ]; then brew reinstall --cask "$cask"; else brew upgrade --cask --greedy "$cask"; fi
+    else
+      # A hand-installed app: let brew replace and manage it. Settings in ~/Library stay.
+      brew install --cask --force "$cask"
+    fi
+    info "Done. $cask $(defaults read "$app/Contents/Info" CFBundleShortVersionString) installed."
+  done
+}
+
+if [ "$(uname -s)" = "Darwin" ]; then
+  update_mac
+  exit 0
+fi
+
 # --------------------------------------------------------------- architecture
 case "$(uname -m)" in
   x86_64)         ARCH_DIR="linux-x64" ;;
