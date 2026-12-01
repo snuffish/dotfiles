@@ -134,6 +134,12 @@ async function reread($: EngineInterface) {
 
 async function press($: EngineInterface, element: string) {
   const view = await viewOf($)
+  if (element === 'tail:close') {
+    stopTick()
+    await $.ui.close({ id: paneId })
+
+    return
+  }
   if (element === 'tail:refresh') {
     void reread($).catch(() => undefined)
 
@@ -172,7 +178,8 @@ export function register(on: On) {
   on('command.run', { command: 'tail' }, async ($, e) => {
     const id = e.args.trim()
     if (id !== '' && !isTaskId(id)) return { text: `tail: ${id.replace(/[^\w.-]/g, '?').slice(0, 40)} is not a task id` }
-    const opened = await $.ui.open({ id: PANE, title: 'Tail' })
+    // Focused, so `q` (the close button's hotkey) works without first moving into the pane.
+    const opened = await $.ui.open({ id: PANE, title: 'Tail', focus: true })
     paneId = 'id' in opened && typeof opened.id === 'string' ? opened.id : PANE
     await patch($, held => ({
       ...EMPTY,

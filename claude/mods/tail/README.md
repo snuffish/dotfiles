@@ -3,7 +3,7 @@
 A Claude Code mod: `/tail` opens a side pane with the background work of every session on this machine, and follows one task live. Nothing reaches the model: the command answers `{}`, so using it costs no context.
 
 ```
-▸ Background tasks                                            read 4s ago ↻
+▸ Background tasks                                            read 4s ago ↻ q: close
  Running  [All]  [PC off]
 
 running      bfakerun1           0m  proj/11111111  Run the fake server
@@ -12,6 +12,7 @@ running      afakeagent00000001  1m  proj/11111111  Fake agent
 
 - **List**: Bash calls run in the background, background sub-agents and (with `PC on`) [`/on-snuffish-pc`](../../../skills/on-snuffish-pc/SKILL.md) runs, newest first, from the last 6 hours. `Running` keeps running and `stale` ones; `All` adds the finished.
 - **Detail** (press a row, or `/tail <task-id>`): the last lines that fit the pane, re-read every 2 s while the task runs, stopped when it ends. An agent silent for 15 minutes shows `stale` and stops polling; `↻` reads it again.
+- **Keys**: `/tail` opens the pane focused; `q` (the `q: close` button) closes it and stops its reads, Esc goes back to the prompt and leaves it open.
 - **Read-only**: no stop, restart or fetch button. Stopping a task is `TaskStop` in its own session.
 - **Not here**: this session's own tasks are also in Claude Code's built-in `/tasks`, which can stop them.
 

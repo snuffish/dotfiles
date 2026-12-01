@@ -58,6 +58,9 @@ export function rowsShown(view: TailView): TaskRow[] {
 
 const agoOf = (at: number, nowMs: number) => (at === 0 ? '' : `read ${ageOf(Math.max(0, (nowMs - at) / 1000))} ago`)
 
+/** `q` presses it while the pane holds the keyboard; drawn as `q: close`. */
+const closeButton = ({ Button }: PaneUi) => <Button key="tail:close" plain hotkey="q" label="close" onPress={noop} />
+
 export function drawPane(ui: PaneUi, view: TailView, at: PaneView) {
   const { Box } = ui
   const width = Math.max(28, at.bodyColumns)
@@ -92,6 +95,7 @@ function drawList(ui: PaneUi, view: TailView, at: PaneView, width: number): Rend
       <Box flexShrink={0} flexDirection="row" gap={1}>
         <Text dimColor>{agoOf(view.listAt, at.nowMs)}</Text>
         <Button key="tail:refresh" plain label="↻" onPress={noop} />
+        {closeButton(ui)}
       </Box>
     </Box>,
     <Box key="controls" flexDirection="row" columnGap={1} marginTop={1}>
@@ -152,6 +156,7 @@ function drawDetail(ui: PaneUi, view: TailView, at: PaneView, width: number): Re
       <Box flexShrink={0} flexDirection="row" gap={1}>
         <Text dimColor>{agoOf(view.detailAt, at.nowMs)}</Text>
         <Button key="tail:refresh" plain label="↻" onPress={noop} />
+        {closeButton(ui)}
       </Box>
     </Box>,
     detail === null || detail.session === '' ? null : (

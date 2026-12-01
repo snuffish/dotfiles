@@ -18,7 +18,15 @@ function arrange(on: On, answers: Answers) {
   const shown = { id: 'tail', title: 'Tail', isFocused: true, isShown: true, isPlaced: true }
   /** The panes the host reports; a test empties it to close the pane. */
   const host = { panes: [shown] }
+  const closed: string[] = []
   on('ui.panes', () => ({ value: host.panes }) as never)
+  on('ui.close', ($, e) => {
+    const { id } = e as { id: string }
+    closed.push(id)
+    host.panes = host.panes.filter(one => one.id !== id)
+
+    return { value: undefined } as never
+  })
   on('env.get', () => ({ value: HOME }) as never)
   on('command.register', ($, e) => ({ value: { command: e.name } }))
   on('ui.open', ($, e) => {
@@ -34,7 +42,7 @@ function arrange(on: On, answers: Answers) {
     return { value: answer === undefined ? fail(`no fixture: ${key}`) : typeof answer === 'function' ? await answer() : answer }
   })
 
-  return { ran, opened, clock, host }
+  return { ran, opened, closed, clock, host }
 }
 
 const reads = (ran: string[], key: string) => ran.filter(one => one === key).length
@@ -311,6 +319,34 @@ test('once the pane is gone the tick reads no more', async ($, on) => {
   await clock.settle()
   expect(reads(ran, listArgv())).toBe(2)
 })
+
+for (const [name, openRow] of [
+  ['q closes the pane from the list and reads no more', false],
+  ['q closes the pane from a detail', true],
+] as const) {
+  test(name, async ($, on) => {
+    const { ran, closed, clock } = arrange(on, {
+      ...SEVERAL,
+      [showArgv('bfakerun1', SESSION)]: ok(JSON.stringify(showOf('bfakerun1', 'running', ['start']))),
+    })
+    await open($, clock)
+    const drawn = await pane($)
+    if (openRow) {
+      await drawn.press({ key: `tail:open:bfakerun1:${SESSION.slice(0, 8)}` })
+      await clock.settle()
+    }
+    const close = await drawn.find({ key: 'tail:close' })
+    expect(close?.props).toMatchObject({ hotkey: 'q' })
+
+    await drawn.press({ key: 'tail:close' })
+    await clock.settle()
+    expect(closed).toEqual(['tail'])
+    const before = ran.length
+    await clock.advance(60_000)
+    await clock.settle()
+    expect(ran.length).toBe(before)
+  })
+}
 
 const MANY = Array.from({ length: 60 }, (_, at) => `row ${String(at).padStart(2, '0')}`)
 
