@@ -147,6 +147,9 @@ agry() {
 
 alias agr="antigravity-resume"
 
+# Update Antigravity IDE and Hub; flags: --ide, --hub, --check, --force
+alias update-antigravity="$HOME/.terminal/installer/update-antigravity.sh"
+
 # Pick from both Claude Code and Antigravity sessions in a unified picker
 agent-resume() {
   local picker="$HOME/.terminal/utils/agent-session-picker.sh"
