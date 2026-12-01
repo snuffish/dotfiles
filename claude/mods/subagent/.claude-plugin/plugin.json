@@ -1,0 +1,10 @@
+{
+  "name": "subagent",
+  "version": "0.1.0",
+  "description": "The /subagent command: starts one background sub-agent at once, even while a turn is running, with a standing brief, a model pick and an optional worktree.",
+  "author": {
+    "name": "Snuffish"
+  },
+  "keywords": ["subagent", "agent", "background", "mod", "command"],
+  "types": "./types/index.d.ts"
+}

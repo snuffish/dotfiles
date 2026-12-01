@@ -35,7 +35,7 @@ import time
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
-BRIEF = SKILL_DIR.parent / "subagent" / "references" / "brief.md"
+BRIEF = SKILL_DIR.parent.parent / "claude" / "mods" / "subagent" / "brief.md"
 PC_RULES = SKILL_DIR / "references" / "pc-rules.md"
 REMOTE_ROOT = ".cache/on-snuffish-pc"  # relative to the PC home directory
 LOCAL_ROOT = Path.home() / ".cache" / "on-snuffish-pc" / "runs"

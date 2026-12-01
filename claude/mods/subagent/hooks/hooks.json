@@ -1,0 +1,4 @@
+{
+  "description": "The /subagent command: spawns one background agent at once and adds a handling note to its report",
+  "modules": ["./register.ts"]
+}
