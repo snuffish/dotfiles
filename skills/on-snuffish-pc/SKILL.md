@@ -47,11 +47,12 @@ Rules:
 ### Step 1: Parse and classify
 
 1. **Hand-over** (the user wants to continue planned work on the PC, not run a task there): go to *Hand work over* below and stop here.
+   **In a new tmux window** (the user typed the task with "in a new tmux window", typically `/proceed <PC handoff>`): go to *Open an interactive window* below and stop here.
 2. Take `--model <m>` and a bare `--sync` from the arguments; the rest is the **task**. No task → show the `argument-hint` usage line and stop.
 3. **Agent-started and Mac-safe** (you chose to send it, and it fits a *When not to use* row): run it here instead and stop. A task the user asked to run on the PC always goes to the PC.
 4. **Kind:**
    - `shell`: the task is a command line (starts with an executable or path, such as `nvidia-smi`, `uv run train.py`, `just …`).
-   - `claude`: free text, or `/skill args`. For `/skill args`, read that skill's frontmatter: `disable-model-invocation: true` → refuse with "`/<skill>` is user-only, so a headless PC session cannot run it; start it in an interactive session on the PC." and stop.
+   - `claude`: free text, or `/skill args`. For `/skill args`, read that skill's frontmatter: `disable-model-invocation: true` → refuse with "`/<skill>` is user-only, so a headless PC session cannot run it; ask for it in a new tmux window to start an interactive session on the PC." and stop.
 5. **Model** (Claude tasks only): pick it by the model rule in [`/subagent`](../../claude/mods/subagent/README.md) › *Use*.
 
 ### Step 2: Decide what to copy
@@ -107,6 +108,19 @@ First check that the handoff's branch is pushed (`git -C <repo> status -sb` show
 - Refuses with exit 2 when a file is already on the PC; `--force` overwrites only after the user says so. `--dry-run` lists the files and which exist.
 - Prints the PC checkout at the same home-relative path and its branch, when one exists; when that is not the handoff's branch, tell the user to fetch and `/wt` from the handoff's branch there.
 - Relay the printed `/proceed <PC path>` line (one per handoff copied) as the last line of the reply.
+
+### Open an interactive window
+
+For a task the user typed "in a new tmux window": an interactive Claude session in the PC's own tmux, with the task as its first message. It is the user's session, so its permission prompts and user-only skills (`/proceed`) work there. Never open a window in this machine's tmux and ssh from it, or type into a window with `send-keys`.
+
+```bash
+<script> open-window [--session <s>] [--name <n>] [--cwd <PC dir>] [--model <m>] -- '<task>'
+```
+
+- `--session` defaults to the PC's attached session, else its first; with no tmux server it starts a detached `onpc` session.
+- `--cwd` defaults to the PC checkout at this repo's home-relative path, else the PC home. `--name` defaults to `claude`; name it after the work (`reclassify`).
+- The window runs `claude` under a login zsh, as `run.sh` does, so the PATH holds it.
+- Relay the printed window (`GR:3`) and its `check:` line; run that check once to confirm the session started.
 
 ---
 

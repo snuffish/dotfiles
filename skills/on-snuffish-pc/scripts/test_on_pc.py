@@ -6,6 +6,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -325,6 +326,58 @@ class TestPushArtifacts(Base):
         self.assertEqual(rc, 0)
         self.assertIn("would push 5 files", out)
         tar.assert_not_called()
+
+
+class TestOpenWindow(Base):
+    def fake_ssh(self, sessions: str, checkout_exists: bool = True):
+        calls: list[str] = []
+
+        def fake_run(argv, **kw):
+            cmd = argv[-1]
+            calls.append(cmd)
+            if argv[:2] == ["git", "rev-parse"]:
+                return done(f"{Path.home()}/Projects/Repo/.git\n")
+            if cmd.startswith("printf"):
+                return done("/home/pc")
+            if cmd.startswith("tmux list-sessions"):
+                return done(sessions)
+            if cmd.startswith("test -d"):
+                return done(rc=0 if checkout_exists else 1)
+            if cmd.startswith("tmux new-window"):
+                return done("GR:3\n")
+            return done()
+        return calls, fake_run
+
+    def test_opens_claude_in_attached_session_and_checkout(self) -> None:
+        calls, fake_run = self.fake_ssh("0 p6-mcp\n1 GR\n")
+        with mock.patch.object(on_pc, "run", side_effect=fake_run):
+            rc, out, err = self.call("open-window", "--name", "reclassify", "--", "/proceed", "/home/pc/x-handoff-sfx.md")
+        self.assertEqual(rc, 0, err)
+        new_window = next(c for c in calls if c.startswith("tmux new-window"))
+        self.assertIn("-t GR: -n reclassify -c /home/pc/Projects/Repo", new_window)
+        # Both quoting layers round-trip: the remote shell, then the window's login zsh.
+        window_cmd = shlex.split(new_window)[-1]
+        self.assertEqual(shlex.split(window_cmd)[:2], ["zsh", "-lc"])
+        self.assertEqual(shlex.split(shlex.split(window_cmd)[2]), ["exec", "claude", "/proceed /home/pc/x-handoff-sfx.md"])
+        self.assertIn("opened window GR:3 (reclassify) on pc-test in /home/pc/Projects/Repo", out)
+        self.assertIn("ssh pc-test tmux capture-pane -p -t GR:3", out)
+
+    def test_no_session_creates_one_and_no_checkout_uses_home(self) -> None:
+        calls, fake_run = self.fake_ssh("", checkout_exists=False)
+        with mock.patch.object(on_pc, "run", side_effect=fake_run):
+            rc, _, err = self.call("open-window", "--model", "opus", "--", "hello")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("tmux new-session -d -s onpc", calls)
+        new_window = next(c for c in calls if c.startswith("tmux new-window"))
+        self.assertIn("-t onpc: -n claude -c /home/pc", new_window)
+        self.assertIn("exec claude --model opus hello", new_window)
+
+    def test_empty_prompt_exits_2(self) -> None:
+        with mock.patch.object(on_pc, "run") as run:
+            rc, _, err = self.call("open-window", "--")
+        self.assertEqual(rc, 2)
+        self.assertIn("no prompt", err)
+        run.assert_not_called()
 
 
 if __name__ == "__main__":

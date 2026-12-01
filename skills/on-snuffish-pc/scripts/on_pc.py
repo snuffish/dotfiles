@@ -14,6 +14,11 @@ Subcommands:
                    copy one artifact family (*-<suffix>.md and the <suffix>/ folder) to the
                    PC's artifact dir, local home paths rewritten to the PC home, so the
                    work continues there (e.g. /proceed <handoff>). Never overwrites unless --force.
+  open-window [--session s] [--name n] [--cwd dir] [--model m] -- <prompt...>
+                   open a window in the host's own tmux (the attached session, else the first,
+                   else a new one) running an interactive claude with <prompt> as its first
+                   message, e.g. a user-only /proceed <handoff>. The cwd defaults to the host
+                   checkout at this repo's home-relative path, else the host home.
 
 The host comes from ON_PC_HOST (default snuffish-pc). Exit 2 = setup error
 (host unreachable, bad arguments, unknown run id).
@@ -516,6 +521,56 @@ def cmd_push_artifacts(args: argparse.Namespace) -> int:
     return 0
 
 
+def pick_session() -> str:
+    """The host's attached tmux session, else its first one, else a new detached one named after the tag."""
+    res = run(ssh_argv("tmux list-sessions -F '#{session_attached} #{session_name}' 2>/dev/null; exit 0"))
+    if res.returncode != 0:
+        raise SetupError(f"{host()} unreachable: {res.stderr.strip()}")
+    sessions = [line.split(" ", 1) for line in res.stdout.splitlines() if " " in line]
+    attached = [name for flag, name in sessions if flag != "0"]
+    if attached or sessions:
+        return (attached or [name for _, name in sessions])[0]
+    res = run(ssh_argv(f"tmux new-session -d -s {shlex.quote(TARGET.tag)}"))
+    if res.returncode != 0:
+        raise SetupError(f"tmux new-session failed: {res.stderr.strip()}")
+    return TARGET.tag
+
+
+def default_window_cwd(home: str) -> str:
+    """The host checkout at this repo's home-relative path when it exists there, else the host home."""
+    checkout = main_checkout()
+    try:
+        rel = checkout.relative_to(Path.home()) if checkout else None
+    except ValueError:
+        rel = None
+    if rel is not None and run(ssh_argv(f"test -d {shlex.quote(str(rel))}")).returncode == 0:
+        return f"{home}/{rel}"
+    return home
+
+
+def cmd_open_window(args: argparse.Namespace) -> int:
+    prompt = " ".join(args.task).strip()
+    if not prompt:
+        raise SetupError("no prompt given after --")
+    probe()
+    home = remote_home()
+    cwd = args.cwd or default_window_cwd(home)
+    session = args.session or pick_session()
+    # A login zsh, like run.sh: a tmux shell-command alone has no login PATH, so `claude` is not found.
+    claude = ["claude", *(["--model", args.model] if args.model else []), prompt]
+    window_cmd = shlex.join(["zsh", "-lc", f"exec {shlex.join(claude)}"])
+    tmux = shlex.join(["tmux", "new-window", "-t", f"{session}:", "-n", args.name, "-c", cwd,
+                       "-P", "-F", "#{session_name}:#{window_index}", window_cmd])
+    res = run(ssh_argv(tmux))
+    if res.returncode != 0:
+        raise SetupError(f"tmux new-window failed: {res.stderr.strip()}")
+    window = res.stdout.strip() or f"{session}:{args.name}"
+    print(f"opened window {window} ({args.name}) on {host()} in {cwd}: claude {prompt}")
+    print(f"check: ssh {host()} tmux capture-pane -p -t {window}")
+    print(f"attach: ssh -t {host()} tmux attach -t {session}")
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=TARGET.doc or __doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -548,6 +603,13 @@ def parser() -> argparse.ArgumentParser:
     a.add_argument("--force", action="store_true", help="overwrite files already on the host")
     a.add_argument("--dry-run", action="store_true", help="list what would be copied, copy nothing")
     a.set_defaults(fn=cmd_push_artifacts)
+    o = sub.add_parser("open-window")
+    o.add_argument("--session", help="tmux session on the host (default: the attached one, else the first)")
+    o.add_argument("--name", default="claude", help="window name (default: claude)")
+    o.add_argument("--cwd", help="directory on the host (default: this repo's checkout there, else home)")
+    o.add_argument("--model")
+    o.add_argument("task", nargs=argparse.REMAINDER)
+    o.set_defaults(fn=cmd_open_window)
     return p
 
 

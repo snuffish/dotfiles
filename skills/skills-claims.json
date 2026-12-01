@@ -28124,6 +28124,63 @@
       }
     },
     {
+      "id": "skills/on-snuffish-pc/SKILL.md:117:cli_command:open-window --session --name --cwd --model",
+      "source": {
+        "file": "skills/on-snuffish-pc/SKILL.md",
+        "line": 117
+      },
+      "kind": "cli_command",
+      "value": "open-window --session --name --cwd --model",
+      "quote": "<script> open-window [--session <s>] [--name <n>] [--cwd <PC dir>] [--model <m>] -- '<task>'",
+      "verify": {
+        "method": "grep",
+        "pattern": "add_parser\\(\"open-window\"\\)[\\s\\S]*\"--session\"[\\s\\S]*\"--name\", default=\"claude\"[\\s\\S]*\"--cwd\"[\\s\\S]*\"--model\"",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-pc/SKILL.md:120:other:open-window picks the attached session, else the first, else a new onpc one",
+      "source": {
+        "file": "skills/on-snuffish-pc/SKILL.md",
+        "line": 120
+      },
+      "kind": "other",
+      "value": "open-window picks the attached session, else the first, else a new onpc one",
+      "quote": "`--session` defaults to the PC's attached session, else its first; with no tmux server it starts a detached `onpc` session.",
+      "verify": {
+        "method": "grep",
+        "pattern": "attached = \\[name for flag, name in sessions if flag != \"0\"\\][\\s\\S]*return \\(attached or \\[name for _, name in sessions\\]\\)\\[0\\][\\s\\S]*tmux new-session -d -s \\{shlex\\.quote\\(TARGET\\.tag\\)\\}",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/on-snuffish-pc/SKILL.md:122:other:open-window runs claude under a login zsh",
+      "source": {
+        "file": "skills/on-snuffish-pc/SKILL.md",
+        "line": 122
+      },
+      "kind": "other",
+      "value": "open-window runs claude under a login zsh",
+      "quote": "The window runs `claude` under a login zsh, as `run.sh` does, so the PATH holds it.",
+      "verify": {
+        "method": "grep",
+        "pattern": "window_cmd = shlex\\.join\\(\\[\"zsh\", \"-lc\", f\"exec \\{shlex\\.join\\(claude\\)\\}\"\\]\\)",
+        "paths": [
+          "skills/on-snuffish-pc/scripts/on_pc.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
       "id": "skills/on-snuffish-pc/SKILL.md:105:other:family glob with Claim -N copies and suffix folder",
       "source": {
         "file": "skills/on-snuffish-pc/SKILL.md",
