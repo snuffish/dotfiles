@@ -108,12 +108,12 @@ test('the PC is off until the toggle: no --pc, then --pc, read once per ten seco
   await open($, clock)
   const drawn = await pane($)
   expect(ran.filter(one => one.includes('--pc'))).toEqual([])
-  expect(await textOf(drawn)).toContain('[PC off]')
+  expect(await textOf(drawn)).toContain('○ PC off')
 
   await drawn.press({ key: 'tail:pc' })
   await clock.settle()
   let text = await textOf(drawn)
-  expect(text).toContain(' PC on ')
+  expect(text).toContain('● PC on')
   expect(text).toContain(PC_RUN)
   expect(reads(ran, listArgv(true))).toBe(1)
 
@@ -139,7 +139,7 @@ test('a second press turns the PC off: the list drops --pc and the PC run', asyn
   await drawn.press({ key: 'tail:pc' })
   await clock.settle()
   const text = await textOf(drawn)
-  expect(text).toContain('[PC off]')
+  expect(text).toContain('○ PC off')
   expect(text).not.toContain(PC_RUN)
   expect(reads(ran, listArgv())).toBe(plainReads + 1)
   expect(reads(ran, listArgv(true))).toBe(1)
@@ -347,6 +347,29 @@ for (const [name, openRow] of [
     expect(ran.length).toBe(before)
   })
 }
+
+test('r is the refresh hotkey in the list and in a detail', async ($, on) => {
+  const { clock } = arrange(on, {
+    ...SEVERAL,
+    [showArgv('bfakerun1', SESSION)]: ok(JSON.stringify(showOf('bfakerun1', 'running', ['start']))),
+  })
+  await open($, clock)
+  const drawn = await pane($)
+  expect((await drawn.find({ key: 'tail:refresh' }))?.props).toMatchObject({ hotkey: 'r' })
+  await drawn.press({ key: `tail:open:bfakerun1:${SESSION.slice(0, 8)}` })
+  await clock.settle()
+  expect((await drawn.find({ key: 'tail:refresh' }))?.props).toMatchObject({ hotkey: 'r' })
+})
+
+test('a lit filter stays a button, so pressing it again keeps it lit', async ($, on) => {
+  const { clock } = arrange(on, SEVERAL)
+  await open($, clock)
+  const drawn = await pane($)
+  await drawn.press({ key: 'tail:filter:running' })
+  const text = await textOf(drawn)
+  expect(text).toContain('● Running')
+  expect(text).toContain('○ All')
+})
 
 const MANY = Array.from({ length: 60 }, (_, at) => `row ${String(at).padStart(2, '0')}`)
 

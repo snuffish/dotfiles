@@ -132,6 +132,18 @@ async function reread($: EngineInterface) {
   else await refreshDetail($)
 }
 
+/**
+ * Puts the arrow keys' focus on a button of the new view. The pressed button leaves the drawing when
+ * the view changes, and focus would fall back to the prompt, where ← and → leave the session.
+ */
+async function focusOn($: EngineInterface, key: string) {
+  try {
+    await $.ui.focus({ requestId: PANE, key })
+  } catch {
+    // A key the drawing lacks leaves the focus where it is.
+  }
+}
+
 async function press($: EngineInterface, element: string) {
   const view = await viewOf($)
   if (element === 'tail:close') {
@@ -153,12 +165,15 @@ async function press($: EngineInterface, element: string) {
     await patch($, held => ({ hasPc: !held.hasPc, rows: null, error: null }))
     void refreshList($)
   } else if (element === 'tail:back') {
+    const from = (view.rows ?? []).find(one => one.id === view.selected?.id)
     await patch($, () => ({ selected: null, detail: null, detailError: null, detailAt: 0 }))
+    if (from !== undefined) await focusOn($, `tail:open:${rowKeyOf(from)}`)
     void refreshList($)
   } else if (element.startsWith('tail:open:')) {
     const row = (view.rows ?? []).find(one => `tail:open:${rowKeyOf(one)}` === element)
     if (row === undefined || !isTaskId(row.id)) return
     await patch($, () => ({ selected: { id: row.id, session: row.session }, detail: null, detailError: null, detailAt: 0 }))
+    await focusOn($, 'tail:back')
     void refreshDetail($)
   }
 }

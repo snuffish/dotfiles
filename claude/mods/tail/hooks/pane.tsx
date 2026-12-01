@@ -58,6 +58,9 @@ export function rowsShown(view: TailView): TaskRow[] {
 
 const agoOf = (at: number, nowMs: number) => (at === 0 ? '' : `read ${ageOf(Math.max(0, (nowMs - at) / 1000))} ago`)
 
+/** `r` presses it while the pane holds the keyboard; drawn as `r: ↻`. */
+const refreshButton = ({ Button }: PaneUi) => <Button key="tail:refresh" plain hotkey="r" label="↻" onPress={noop} />
+
 /** `q` presses it while the pane holds the keyboard; drawn as `q: close`. */
 const closeButton = ({ Button }: PaneUi) => <Button key="tail:close" plain hotkey="q" label="close" onPress={noop} />
 
@@ -75,11 +78,15 @@ export function drawPane(ui: PaneUi, view: TailView, at: PaneView) {
 function drawList(ui: PaneUi, view: TailView, at: PaneView, width: number): RenderChildren {
   const { Box, Button, Text } = ui
   const rows = rowsShown(view)
+  // Lit or not, a toggle stays a Button, so the arrow keys' focus stays on it after a press; the lit
+  // one is a bold `●`, never inverse, because inverse is how the host draws the focused button.
   const toggle = (key: string, label: string, isOn: boolean) =>
     isOn ? (
-      <Text key={key} inverse bold>{` ${label} `}</Text>
+      <Button key={key} plain onPress={noop}>
+        <Text bold>{`● ${label}`}</Text>
+      </Button>
     ) : (
-      <Button key={key} plain dimColor label={`[${label}]`} onPress={noop} />
+      <Button key={key} plain dimColor label={`○ ${label}`} onPress={noop} />
     )
 
   let note: RenderChildren = null
@@ -94,23 +101,14 @@ function drawList(ui: PaneUi, view: TailView, at: PaneView, width: number): Rend
       <Text bold>▸ Background tasks</Text>
       <Box flexShrink={0} flexDirection="row" gap={1}>
         <Text dimColor>{agoOf(view.listAt, at.nowMs)}</Text>
-        <Button key="tail:refresh" plain label="↻" onPress={noop} />
+        {refreshButton(ui)}
         {closeButton(ui)}
       </Box>
     </Box>,
     <Box key="controls" flexDirection="row" columnGap={1} marginTop={1}>
       {toggle('tail:filter:running', 'Running', view.filter === 'running')}
       {toggle('tail:filter:all', 'All', view.filter === 'all')}
-      {view.hasPc ? (
-        // A switch, not a choice: the lit state stays pressable so a second press turns the PC off.
-        <Button key="tail:pc" plain onPress={noop}>
-          <Text inverse bold>
-            {' PC on '}
-          </Text>
-        </Button>
-      ) : (
-        toggle('tail:pc', 'PC off', false)
-      )}
+      {toggle('tail:pc', view.hasPc ? 'PC on' : 'PC off', view.hasPc)}
     </Box>,
     note === null ? null : (
       <Box key="note" marginTop={1}>
@@ -155,7 +153,7 @@ function drawDetail(ui: PaneUi, view: TailView, at: PaneView, width: number): Re
       </Box>
       <Box flexShrink={0} flexDirection="row" gap={1}>
         <Text dimColor>{agoOf(view.detailAt, at.nowMs)}</Text>
-        <Button key="tail:refresh" plain label="↻" onPress={noop} />
+        {refreshButton(ui)}
         {closeButton(ui)}
       </Box>
     </Box>,
