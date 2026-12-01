@@ -361,6 +361,17 @@ test('r is the refresh hotkey in the list and in a detail', async ($, on) => {
   expect((await drawn.find({ key: 'tail:refresh' }))?.props).toMatchObject({ hotkey: 'r' })
 })
 
+test('a row wider than the pane is cut with … instead of wrapping', async ($, on) => {
+  const [first] = listOf(false)
+  const label = `${'x'.repeat(100)}TAIL`
+  const { clock } = arrange(on, { [listArgv()]: ok(JSON.stringify([{ ...first, label }])) })
+  await open($, clock)
+  const drawn = await pane($)
+  const text = await textOf(drawn)
+  expect(text).toContain('x…')
+  expect(text).not.toContain('TAIL')
+})
+
 test('a lit filter stays a button, so pressing it again keeps it lit', async ($, on) => {
   const { clock } = arrange(on, SEVERAL)
   await open($, clock)

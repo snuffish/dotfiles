@@ -45,6 +45,16 @@ export function ageOf(seconds: number): string {
 /** The row's own key: an id can repeat across sessions, so the session joins it. */
 export const rowKeyOf = (row: Pick<TaskRow, 'id' | 'session'>) => `${row.id}:${row.session.slice(0, 8)}`
 
+/**
+ * Cuts a row to the pane's width with `…`. The host ignores `wrap="truncate-end"` on a Text inside a
+ * Button, so a long row would wrap onto a second line. Counts code points, not display cells.
+ */
+export function fitTo(text: string, width: number): string {
+  const points = Array.from(text)
+
+  return points.length <= width ? text : `${points.slice(0, Math.max(0, width - 1)).join('')}…`
+}
+
 const whereOf = (row: TaskRow) => (row.kind === 'pc' ? 'PC' : `${row.project}/${row.session.slice(0, 8)}`)
 
 /** Whether the Running filter keeps the row: a quiet agent stays until ↻ says otherwise. */
@@ -118,7 +128,7 @@ function drawList(ui: PaneUi, view: TailView, at: PaneView, width: number): Rend
     <Box key="rows" flexDirection="column" width={width} marginTop={1}>
       {rows.map(row => (
         <Button key={`tail:open:${rowKeyOf(row)}`} plain onPress={noop}>
-          <Text wrap="truncate-end">{`${row.state.padEnd(12)} ${row.id}  ${ageOf(row.age_s)}  ${whereOf(row)}  ${row.label}`}</Text>
+          <Text wrap="truncate-end">{fitTo(`${row.state.padEnd(12)} ${row.id}  ${ageOf(row.age_s)}  ${whereOf(row)}  ${row.label}`, width)}</Text>
         </Button>
       ))}
     </Box>,
