@@ -28,7 +28,8 @@ function arrange(on: On, { files = {}, git = {}, spawns = [{ agentId: 'agent-1' 
   const queue = [...spawns]
   const known = { [BRIEF_PATH]: BRIEF, ...files }
   on('command.register', ($, e) => ({ value: { command: e.name } }))
-  on('env.get', (_$, e) => ({ value: (e as { name: string }).name === 'HOME' ? HOME : SESSION }) as never)
+  on('env.get', (_$, e) => ({ value: (e as { name: string }).name === 'HOME' ? HOME : undefined }) as never)
+  on('process.hookEnv', () => ({ value: { CLAUDE_CODE_SESSION_ID: SESSION } }) as never)
   on('fs.exists', (_$, e) => ({ value: (e as { path: string }).path in known }) as never)
   on('fs.read', (_$, e) => ({ value: known[(e as { path: string }).path as keyof typeof known] ?? '' }) as never)
   mock.clock(on)
