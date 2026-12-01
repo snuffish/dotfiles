@@ -372,6 +372,16 @@ test('a row wider than the pane is cut with … instead of wrapping', async ($, 
   expect(text).not.toContain('TAIL')
 })
 
+test('the list starts its focus on Running, lit or not', async ($, on) => {
+  const { clock } = arrange(on, SEVERAL)
+  await open($, clock)
+  const drawn = await pane($)
+  expect((await drawn.find({ key: 'tail:filter:running' }))?.props).toMatchObject({ autoFocus: true })
+  await drawn.press({ key: 'tail:filter:all' })
+  expect((await drawn.find({ key: 'tail:filter:running' }))?.props).toMatchObject({ autoFocus: true })
+  expect((await drawn.find({ key: 'tail:filter:all' }))?.props).not.toMatchObject({ autoFocus: true })
+})
+
 test('a lit filter stays a button, so pressing it again keeps it lit', async ($, on) => {
   const { clock } = arrange(on, SEVERAL)
   await open($, clock)

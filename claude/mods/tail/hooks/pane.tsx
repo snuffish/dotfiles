@@ -81,6 +81,24 @@ export function drawPane(ui: PaneUi, view: TailView, at: PaneView) {
   return (
     <Box key="tail" flexDirection="column" width={width}>
       {view.selected === null ? drawList(ui, view, at, width) : drawDetail(ui, view, at, width)}
+      {drawCorner(ui, view, at)}
+    </Box>
+  )
+}
+
+/**
+ * The read age, ↻ and close, drawn top right but last in the tree: the host's focus order follows the
+ * tree, so Tab and the arrow keys start at the view's own controls and reach these two last. `r` and
+ * `q` press them from anywhere in the pane.
+ */
+function drawCorner(ui: PaneUi, view: TailView, at: PaneView) {
+  const { Box, Text } = ui
+
+  return (
+    <Box key="corner" position="absolute" top={0} right={0} flexDirection="row" gap={1}>
+      <Text dimColor>{agoOf(view.selected === null ? view.listAt : view.detailAt, at.nowMs)}</Text>
+      {refreshButton(ui)}
+      {closeButton(ui)}
     </Box>
   )
 }
@@ -90,13 +108,14 @@ function drawList(ui: PaneUi, view: TailView, at: PaneView, width: number): Rend
   const rows = rowsShown(view)
   // Lit or not, a toggle stays a Button, so the arrow keys' focus stays on it after a press; the lit
   // one is a bold `●`, never inverse, because inverse is how the host draws the focused button.
-  const toggle = (key: string, label: string, isOn: boolean) =>
+  // `isFirst` starts the focus here when the pane opens, the first control of the list.
+  const toggle = (key: string, label: string, isOn: boolean, isFirst = false) =>
     isOn ? (
-      <Button key={key} plain onPress={noop}>
+      <Button key={key} plain onPress={noop} {...(isFirst ? { autoFocus: true as const } : {})}>
         <Text bold>{`● ${label}`}</Text>
       </Button>
     ) : (
-      <Button key={key} plain dimColor label={`○ ${label}`} onPress={noop} />
+      <Button key={key} plain dimColor label={`○ ${label}`} onPress={noop} {...(isFirst ? { autoFocus: true as const } : {})} />
     )
 
   let note: RenderChildren = null
@@ -107,16 +126,11 @@ function drawList(ui: PaneUi, view: TailView, at: PaneView, width: number): Rend
   }
 
   return [
-    <Box key="head" flexDirection="row" justifyContent="space-between" width={width}>
+    <Box key="head" flexDirection="row" width={width}>
       <Text bold>▸ Background tasks</Text>
-      <Box flexShrink={0} flexDirection="row" gap={1}>
-        <Text dimColor>{agoOf(view.listAt, at.nowMs)}</Text>
-        {refreshButton(ui)}
-        {closeButton(ui)}
-      </Box>
     </Box>,
     <Box key="controls" flexDirection="row" columnGap={1} marginTop={1}>
-      {toggle('tail:filter:running', 'Running', view.filter === 'running')}
+      {toggle('tail:filter:running', 'Running', view.filter === 'running', true)}
       {toggle('tail:filter:all', 'All', view.filter === 'all')}
       {toggle('tail:pc', view.hasPc ? 'PC on' : 'PC off', view.hasPc)}
     </Box>,
@@ -160,11 +174,6 @@ function drawDetail(ui: PaneUi, view: TailView, at: PaneView, width: number): Re
         {state === '' ? null : (
           <Text inverse bold {...toneProps(toneOf(state))}>{` ${state} `}</Text>
         )}
-      </Box>
-      <Box flexShrink={0} flexDirection="row" gap={1}>
-        <Text dimColor>{agoOf(view.detailAt, at.nowMs)}</Text>
-        {refreshButton(ui)}
-        {closeButton(ui)}
       </Box>
     </Box>,
     detail === null || detail.session === '' ? null : (
