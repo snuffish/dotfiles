@@ -39,7 +39,7 @@ skills/
 
 ## Inventory
 
-71 skills total — 65 general + 6 under `Projects/GR.PRIIS/` — plus 8 Modules.
+72 skills total — 65 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` — plus 8 Modules.
 
 | Group | Kind | Count | Entries |
 | --- | --- | :---: | --- |
@@ -48,6 +48,7 @@ skills/
 | `GR.PRIIS/priis-prod-*` | Command | 1 | `diagnose` (production diagnosis over remote desktop: read-only T-SQL rounds) |
 | `GR.PRIIS/priis-backend-*` | Reference | 1 | `dry` (the other PRIIS team skills ship in the repo's `.claude/skills/`, not here) |
 | `GR.PRIIS/*-profile` | Profile | 4 | `priis-profile` (base), `implement-feature-priis-profile` (read by `implement-feature`), `code-review-priis-profile` (read by `code-review`), `parity-audit-priis-profile` (read by `parity-audit`) |
+| `GR.PRIIS.AI/*-profile` | Profile | 1 | `priis-ai-profile` (base; no Command profiles, its repo skills ship in `.claude/skills/`) |
 | `_modules/` | Module | 8 | `core`, `artifact-protocol`, `git-worktrees`, `pr-counterpart`, `pr-host`, `project-profile`, `fan-out`, `outward-writes` |
 
 (Project skill names are the group prefix + the listed suffix — e.g. `priis-backend-dry`. The PRIIS team skills (`priis-backend-*`, `priis-frontend-*`, `priis-review`, `priis-ship`, …) live only in the GR.PRIIS repo's `.claude/skills/`; the registry keeps no copies.)
