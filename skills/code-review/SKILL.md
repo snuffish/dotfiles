@@ -129,6 +129,7 @@ Load documented repo standards in `core` › *Precedence* order:
 3. For every deleted or moved symbol/file, search the snapshot to confirm zero dangling references.
 4. **Never** run package installs, builds, linters, or test suites during a review unless explicitly asked.
 5. Skip generated files (`*.gen.ts`, `*.g.cs`, migration designers, lockfiles), but verify that checked-in generated artifacts/snapshots that *should* have updated alongside source changes did.
+6. **Earlier reviews** of this PR or commit (`artifact-protocol` › *Independence rule*): note their file names only; Step 6c item 3 reads them.
 
 ---
 
@@ -193,6 +194,7 @@ On every review, after Step 6 (and 6b):
 1. Run [`/what-am-I-missing`](../what-am-I-missing/SKILL.md) in chat mode against the spec + diff, passing the snapshot `[worktree-context]` and the already-verified findings.
    - **Parallel with Step 6** (when Step 5b ran as axis lanes): start it as one background `general-purpose` sub-agent on Sonnet as soon as the lanes return, passing the merged candidate findings instead of verified ones, and run Step 6 (and 6b) in the lead meanwhile. The sub-agent runs `/what-am-I-missing` inline (`fan-out` › *Speed fan-out* › *Nested calls stay inline*) and returns its blind spots only; the lead keeps the snapshot until it returns.
 2. Verify its top blind spots via Step 6; add any surviving finding on its owning axis tagged `· blind-spot pass`, and record the outcome in *Review Context* › **Mode & Blind-spot pass**.
+3. Read the earlier reviews from Step 4 now. Tag findings they also made, and record `earlier review: <file>, compared blind|not blind` in *Review Context* › **Mode & Blind-spot pass**.
 
 ---
 

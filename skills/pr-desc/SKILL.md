@@ -90,7 +90,7 @@ Resolve the open PR (if any) and diff base `<base>` per `pr-host` › *Resolve t
 
 ## Step 4 — Compose the body and title
 
-Write the body to `<scratchpad>/pr-<id>/body.md` (scratchpad from the system prompt; `/tmp` if none) in the profile's *Report language*. Every claim comes from the diff or commits; no padding.
+Write the body to `<scratchpad>/pr-<id>/body.md` (scratchpad from the system prompt; `/tmp` if none) in the profile's *Report language*. Every claim comes from the diff or commits; no padding. The body describes this diff only; leftovers go to work state. The only lines about other PRs are a one-line "Replaces !<id>" after a branch rename and "Stacked on !<id>". Every verification claim (tests, budget counts, drift passes) comes from a run in this session, or says "from the earlier run at `<sha>`".
 
 1. **Repo template**: when Step 3 found one, follow it:
    - Keep its headings verbatim and in order. Replace each `<!-- … -->` guidance comment with content that does what it asks, and drop the comment.

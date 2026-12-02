@@ -20,7 +20,7 @@ Read these before step 1:
 
 Read these only when their step runs:
 - `../_modules/git-worktrees.md`: only with an incoming `[worktree-context]` block, which names the `repo-root` to commit in; otherwise runs in place
-- `../_modules/pr-host.md`: for the Step 7 PR lookup
+- `../_modules/pr-host.md`: for the Step 6 PR status lookup and Step 7
 - `../_modules/outward-writes.md`: before Step 7 writes a PR description
 
 A Module or `references/` file already in this session's context is not read again.
@@ -50,11 +50,11 @@ Each message re-reads the whole session, so a run is a few full messages, never 
 | 1 | `realpath`, the Step 1 lookups |
 | 2 | the Step 2 checker, the Step 3 `add` and secret check |
 | 3 | the Step 4 gates (only when the repo documents any) |
-| 4 | the Step 5 message file, `commit`, read-back |
-| 5 | the Step 6 `push` and read-back, the Step 7 PR lookup |
+| 4 | the Step 5 message file, `commit`, read-back, the Step 6 PR status lookup (not under `no-push`, nor for a branch with no upstream) |
+| 5 | the Step 6 `push` and read-back |
 | 6 | the report |
 
-A drift fix (Step 2) re-runs the Step 3 secret check on the final staged diff before Step 5. A Module not yet in context is read in a message of its own after message 1, from the folder `realpath` printed (`pr-host`: with message 4). A stop, the `state-checks.md` commands on localised output, a fix from a `references/` file, a PR description update and a worktree removal add messages; nothing else does.
+A drift fix (Step 2) re-runs the Step 3 secret check on the final staged diff before Step 5. A Module not yet in context is read in a message of its own after message 1, from the folder `realpath` printed (`pr-host`: before message 4). A stop, the `state-checks.md` commands on localised output, a fix from a `references/` file, a PR description update and a worktree removal add messages; nothing else does.
 
 ---
 
@@ -145,15 +145,16 @@ Skip under `no-push`. Otherwise ensure upstream matches the branch itself (never
 
 - Upstream is `origin/<BR>`, the branch's own name → `git -C <repo-root> push`.
 - Any other upstream, or none → `git -C <repo-root> push -u origin HEAD`.
+- **Branch with an upstream:** in message 4, look up its PR per `pr-host` › *Resolve the PR from a branch* with `--status all` and `status:status,draft:isDraft` added to the query (GitHub: `gh pr view --json number,state,isDraft`). Newest PR `completed` (GitHub `MERGED`) → stop before the push: report it and offer to move the commit to a new branch from `origin/<default>` for a follow-up PR. A `* [new branch]` line from a push to a branch that had an upstream means the same: stop and report it.
 - Read the push back in the same message: `git -C <repo-root> status -sb`.
 - **Behind upstream (non-fast-forward, `fetch first`):** integrate and push; do not stop to ask. `/commit` was the request to get the commit onto the remote. Follow [references/behind-upstream.md](references/behind-upstream.md).
 - **Rejected by branch policy, hook or permissions:** stop and show the server message verbatim. Never force-push.
 
 ### Step 7: Check the PR and its stack, then regenerate the description
 
-Skip under `no-push` or when the push failed. No PR can exist, so send no lookup and report `no open PR for this branch`, when the push created the remote branch (it printed `* [new branch]`), or the commit went onto the default branch of a trunk-only repo (Step 1).
+Skip under `no-push` or when the push failed. Report `no open PR for this branch` with no lookup when the branch had no upstream before the push, or the commit went onto the default branch of a trunk-only repo (Step 1).
 
-Otherwise resolve the branch's open PR per `pr-host` › *Resolve the PR from a branch*. A branch that had an upstream sends the lookup with the push; one that had none waits for the push output.
+Otherwise use the active PR from the Step 6 lookup.
 
 - No open PR → report `no open PR for this branch`, do not create one, and skip the rest of this step.
 - Several open PRs → list them and ask which one to update.
