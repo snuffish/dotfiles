@@ -24332,14 +24332,14 @@
       }
     },
     {
-      "id": "skills/Projects/GR.PRIIS/parity-audit-priis-profile/SKILL.md:17:count:15 cron jobs",
+      "id": "skills/Projects/GR.PRIIS/parity-audit-priis-profile/SKILL.md:17:count:16 cron jobs",
       "source": {
         "file": "skills/Projects/GR.PRIIS/parity-audit-priis-profile/SKILL.md",
         "line": 17
       },
       "kind": "count",
-      "value": "15 cron jobs",
-      "quote": "(15 when verified)",
+      "value": "16 cron jobs",
+      "quote": "(at least 16; 16 on `main` on 2026-12-02)",
       "verify": {
         "method": "count",
         "pattern": "\\[CronTrigger\\(",
@@ -24347,7 +24347,8 @@
           "backend/source/GR.PRIIS.Library/**/*.cs"
         ],
         "base": "project:GR.PRIIS",
-        "expected": 15
+        "expected": 16,
+        "op": "gte"
       }
     },
     {
@@ -24396,7 +24397,7 @@
       },
       "kind": "symbol",
       "value": "BusinessEventJob",
-      "quote": "` (15 when verified). Event jobs: `git -C <repo> grep -n \") : BusinessEventJob<\" <new> -- backend/source/GR.PRIIS.Library` (32 when verified",
+      "quote": "Event jobs: `git -C <repo> grep -n \") : BusinessEventJob<\" <new> -- backend/source/GR.PRIIS.Library`",
       "verify": {
         "method": "path_exists",
         "path": "backend/source/GR.PRIIS.Library/Common/Events/BusinessEventJob.cs",
@@ -24532,14 +24533,14 @@
       }
     },
     {
-      "id": "skills/Projects/GR.PRIIS/parity-audit-priis-profile/SKILL.md:17:count:32 event jobs",
+      "id": "skills/Projects/GR.PRIIS/parity-audit-priis-profile/SKILL.md:17:count:35 event jobs",
       "source": {
         "file": "skills/Projects/GR.PRIIS/parity-audit-priis-profile/SKILL.md",
         "line": 17
       },
       "kind": "count",
-      "value": "32 event jobs",
-      "quote": "(32 when verified;",
+      "value": "35 event jobs",
+      "quote": "(at least 35; 35 on `main` on 2026-12-02;",
       "verify": {
         "method": "count",
         "pattern": "\\) : BusinessEventJob<",
@@ -24547,7 +24548,8 @@
           "backend/source/GR.PRIIS.Library/**/*.cs"
         ],
         "base": "project:GR.PRIIS",
-        "expected": 32
+        "expected": 35,
+        "op": "gte"
       }
     },
     {
@@ -28050,7 +28052,7 @@
       "quote": "Each file's `paths:` frontmatter lists the paths it covers",
       "verify": {
         "method": "grep",
-        "pattern": "^\\s*- \"\\.claude/hooks/\\*\\*\"",
+        "pattern": "^\\s*- \"tools/\\*\\*\"",
         "paths": [
           ".claude/rules/review-tooling.md"
         ],

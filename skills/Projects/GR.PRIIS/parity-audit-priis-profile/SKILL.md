@@ -14,9 +14,9 @@ Reference data for the general `parity-audit` skill (`/parity-audit`). Steps, ga
 
 | Field | Value |
 | --- | --- |
-| **Units (Quartz jobs)** | Cron jobs: `git -C <repo> grep -n "CronTrigger(" <new> -- backend/source/GR.PRIIS.Library` (15 when verified). Event jobs: `git -C <repo> grep -n ") : BusinessEventJob<" <new> -- backend/source/GR.PRIIS.Library` (32 when verified; the bare `: BusinessEventJob<` also hits the generic constraints in `IEventJobScheduler.cs`), subclasses of `BusinessEventJob<>` (`<lib>/Common/Events/BusinessEventJob.cs`); each sits in its event's file under `<lib>/Feature/<area>/Events` (Register also `Register/Contracts/Events`), except `ProcessMatchingInquiryHalfTimeReminderJob` in `Matching/Jobs`. |
+| **Units (Quartz jobs)** | Cron jobs: `git -C <repo> grep -n "CronTrigger(" <new> -- backend/source/GR.PRIIS.Library` (at least 16; 16 on `main` on 2026-12-02). Event jobs: `git -C <repo> grep -n ") : BusinessEventJob<" <new> -- backend/source/GR.PRIIS.Library` (at least 35; 35 on `main` on 2026-12-02; the bare `: BusinessEventJob<` also hits the generic constraints in `IEventJobScheduler.cs`), subclasses of `BusinessEventJob<>` (`<lib>/Common/Events/BusinessEventJob.cs`); each sits in its event's file under `<lib>/Feature/<area>/Events` (Register also `Register/Contracts/Events`), except `ProcessMatchingInquiryHalfTimeReminderJob` in `Matching/Jobs`. |
 | **Units at the old ref (TickerQ)** | Cron: `git -C <repo> grep -n "cronExpression:" <old> -- backend/source/GR.PRIIS.Library` (13 when verified). All functions (45 when verified: 13 cron + 32 event): `git -C <repo> grep -n "TickerFunction(functionName" <old> -- backend/source/GR.PRIIS.Library`. |
-| **Scope → paths** | A feature name covers `<lib>/Feature/<area>/**`: its `Jobs` and `Events` (Register also `Contracts/Events`). Register = 5 cron + 6 event jobs when verified. `<lib>/Common/Jobs` is infrastructure plus one counted cron unit, `TickerQLeftoverImportJob` (new-only; writes the TickerQ and QRTZ tables). `<lib>/Feature/Caching` holds the cron unit `DistributedCacheCleanupJob`. |
+| **Scope → paths** | A feature name covers `<lib>/Feature/<area>/**`: its `Jobs` and `Events` (Register also `Contracts/Events`). Register = 6 cron + 8 event jobs on `main` on 2026-12-02. `<lib>/Common/Jobs` is infrastructure plus one counted cron unit, `TickerQLeftoverImportJob` (new-only; writes the TickerQ and QRTZ tables). `<lib>/Feature/Caching` holds the cron unit `DistributedCacheCleanupJob`. |
 | **Shared wiring** | `<lib>/Setup.cs` `AddPriisQuartz` (`:391`): InstanceId `{MachineName}-{role}-{ProcessId}` from `PriisScheduler.InstanceId` (`<lib>/Common/Jobs/PriisScheduler.cs:18`) `:401`, time zone `:412`, thread pool `:413`, clustered ADO store `:414-431`, execution history `:437-448`, cron registration `q.AddDeclaredJobs()` `:432` (source-generated from `[CronTrigger]`; the schedule anchor), DI scan of `IJob` types `:450-454`. Callers: `backend/source/GR.PRIIS.Worker/Program.cs:79` (role `worker`; hosted service `:105`), `backend/source/GR.PRIIS.API/Program.cs:100` (`api`), `backend/source/GR.PRIIS.CLI/Program.cs:52` (`cli`). Also `<lib>/Common/Events/IEventJobScheduler.cs` (enlistment), `<lib>/Common/Jobs/PriisScheduler*.cs`. |
 | **Shared wiring at the old ref** | `<lib>/Setup.cs:388` `AddPriisTickerQ`, called from `Worker/Program.cs:78` (NodeIdentifier `:85`), `API/Program.cs:100`, `CLI/Program.cs:52`. Exception handler `<lib>/Common/TickerQ/PriisTickerExceptionHandler.cs:11`; event retries `Retries = 3` in `<lib>/Common/Events/IEventJobScheduler.cs:88,119`. |
 | **Lane split** (whole subsystem) | Matching (`<lib>/Feature/Matching/**`) · Register + Operations + Control + Feedback + Communication (`<lib>/Feature/{Register,Operations,Control,Feedback,Communication}/**`) · Ivo + Caching + infra (`<lib>/Feature/Ivo/Jobs`, `<lib>/Feature/Caching`, `<lib>/Common/Events`, `<lib>/Common/Jobs`). |
@@ -38,7 +38,7 @@ Run each as its own Bash call from the repo root; long-running ones with `run_in
 4. **Same-id case** (only when it matters; not yet run, so treat the expected output as unproven). The id ends in the process id (`PriisScheduler.InstanceId`), so a native run on the same machine no longer collides. Two containers with the same `--hostname` do, since both run as process 1: repeat the step 3 command with `--name priis-worker3 --hostname priis-worker2`, so both report `instanceId 'priis-worker2-worker-1'`. Expect a single `QRTZ_SCHEDULER_STATE` row for that id.
 5. **Wait** with `wait-port.sh` (curl `/healthz`) or a background `sleep`; a standalone foreground `sleep` is blocked.
 
-## Step 5–6 — Queries (`priis-local-stack` `db.py`, read-only)
+## Step 5–6 — Queries (`priis-local` `db_query`, read-only)
 
 Quartz stores .NET ticks. To get UTC: `DATEADD(SECOND, <col>/10000000 - 62135596800, '1970-01-01')`.
 
@@ -57,7 +57,7 @@ The local DB has no `TickerQ` schema; check with `SELECT SCHEMA_ID(N'TickerQ')`.
 - **Statuses.** Idle 0, Queued 1, InProgress 2, Done 3, Cancelled 6 (`:19-23`).
 - **Payload.** UTF-8 JSON `{"SelectionId":"<guid>","TraceParent":null,"TraceState":null}` (`:167`), built with `CONVERT(varbinary(max), CONVERT(varchar(max), …))`.
 - **Function and due time.** Use `ProcessMatchingInquiryHalfTimeReminderJob` rows due in 30 days, so nothing sends.
-- **Run.** Pass the seed on stdin: `db.py --yes --snapshot "<count of QRTZ_JOB_DETAILS in that JOB_GROUP>" --restore "<restore>" < seed.sql`.
+- **Run.** Pass the seed on stdin: `scripts/priis-tool.ps1 local db --yes --snapshot "<count of QRTZ_JOB_DETAILS in that JOB_GROUP>" --restore "<restore>" < seed.sql`.
 - **Restore** (assumes a baseline count of 0):
   ```sql
   DELETE s FROM dbo.QRTZ_SIMPLE_TRIGGERS s JOIN dbo.QRTZ_TRIGGERS t ON t.SCHED_NAME = s.SCHED_NAME AND t.TRIGGER_NAME = s.TRIGGER_NAME AND t.TRIGGER_GROUP = s.TRIGGER_GROUP WHERE t.JOB_GROUP = '<job class>'
