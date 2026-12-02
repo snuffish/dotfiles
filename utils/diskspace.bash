@@ -13,6 +13,9 @@ unalias diskspace 2>/dev/null || true
 : "${DS_MIN_KB:=10240}"
 # Smallest file `diskspace top` lists next to the folders (find -size syntax)
 : "${DS_TOP_FILE_MIN:=100M}"
+# Smallest model or build-output folder `diskspace clean` offers from the agent
+# artifacts (KB, default 500 MB)
+: "${DS_ARTIFACT_MIN_KB:=512000}"
 # Space-separated device paths to never report as idle (e.g. "/dev/sdb1")
 : "${DS_IGNORE_DEVICES:=}"
 
@@ -625,6 +628,7 @@ snaprev|regen|sudo|linux|Disabled snap revisions
 snapdata|regen|user|linux|Obsolete user snap data (~/snap)
 journal|regen|sudo|linux|systemd journal (vacuum to 500M)
 airgap|state|user|linux|PRIIS airgap builds (~/.cache/priis-airgap*, pick which)
+artifacts|state|user|any|Agent artifact model files & build output (pick which, notes kept)
 ollama|state|user|any|Ollama models (pick which)
 huggingface|state|user|any|Hugging Face hub models (pick which)
 jetbrains|state|user|any|Old JetBrains IDE versions (settings, plugins, caches)
@@ -698,6 +702,17 @@ _ds_uv_cache_dir() {
 
 _ds_hf_hub_dir() { echo "${HF_HUB_CACHE:-${HF_HOME:-$HOME/.cache/huggingface}/hub}"; }
 
+# Where the agent skills write their artifacts (artifact-protocol › Artifact directory)
+_ds_artifacts_dir() { echo "${AGENT_ARTIFACTS_DIR:-$HOME/.cache/agent-artifacts}"; }
+
+# KB held by model weight files under $1 (ONNX, safetensors, PyTorch, GGUF, NumPy, pickles)
+_ds_weights_kb() {
+  find "$1" -type f \( -iname '*.onnx' -o -iname '*.onnx_data' -o -iname '*.onnx.data' \
+    -o -iname '*.safetensors' -o -iname '*.bin' -o -iname '*.pt' -o -iname '*.pth' \
+    -o -iname '*.ckpt' -o -iname '*.gguf' -o -iname '*.h5' -o -iname '*.npy' -o -iname '*.npz' \
+    -o -iname '*.pkl' \) -exec du -k {} + 2>/dev/null | awk '{ s += $1 } END { print s + 0 }'
+}
+
 # --- Pick lists ("<kb>\t<label>\t<value>" rows, largest first) -----------------
 
 # PRIIS airgap build output: every entry in ~/.cache/priis-airgap (the
@@ -717,6 +732,44 @@ _ds_airgap_rows() {
     [[ "$name" == "priis-airgap-wheels" ]] && label+="  (wheel download cache)"
     printf "%s\t%s\t%s\n" "$(_ds_dir_kb "$p")" "$label" "$p"
   done | sort -t$'\t' -k1,1rn
+}
+
+# Folders inside an agent artifact folder (<artifact dir>/<repo>/...) that
+# hold model files or build output, at least DS_ARTIFACT_MIN_KB each. The
+# plans, handoffs and scripts beside them are never offered: a folder counts
+# as model files only when weights fill 90% of it, an artifact folder itself
+# (<repo>/<folder>, where the notes live) also needs no .md file directly in
+# it, and only the topmost match of a subtree is listed. Deeper model folders
+# may hold a README.md model card (Hugging Face / SetFit save one).
+_ds_artifacts_rows() {
+  local root kb p rel q hit w kind picked=""
+  root=$(_ds_artifacts_dir)
+  [[ -d "$root" ]] || return 0
+  # Sorted by path, so a folder comes before everything inside it
+  du -k -d 5 "$root" 2>/dev/null | LC_ALL=C sort -t$'\t' -k2,2 |
+    while IFS=$'\t' read -r kb p; do
+      rel="${p#"$root"/}"
+      [[ "$rel" != "$p" && "$rel" == */* ]] || continue   # below <repo>/, not the repo itself
+      [[ "${kb:-0}" -ge "$DS_ARTIFACT_MIN_KB" ]] || continue
+      hit=0
+      while IFS= read -r q; do
+        [[ -n "$q" && "$p" == "$q"/* ]] && { hit=1; break; }
+      done <<< "$picked"
+      [[ $hit -eq 0 ]] || continue
+      case "${p##*/}" in
+        bin|obj|node_modules|.venv)
+          kind="build output" ;;
+        *)
+          if [[ "$rel" != */*/* ]]; then
+            [[ -z "$(find "$p" -maxdepth 1 -type f -name '*.md' -print -quit 2>/dev/null)" ]] || continue
+          fi
+          w=$(_ds_weights_kb "$p")
+          [[ $((w * 10)) -ge $((kb * 9)) ]] || continue
+          kind="model files" ;;
+      esac
+      picked+="$p"$'\n'
+      printf "%s\t%s\t%s\n" "$kb" "$rel  ($kind)" "$p"
+    done | sort -t$'\t' -k1,1rn
 }
 
 _ds_ollama_rows() {
@@ -844,6 +897,7 @@ _ds_probe_gobuild()    { _ds_dir_kb "$(_ds_go_cache_dir)"; }
 _ds_probe_pip()        { _ds_dir_kb "$HOME/.cache/pip" "$HOME/Library/Caches/pip"; }
 _ds_probe_uv()         { _ds_dir_kb "$(_ds_uv_cache_dir)"; }
 _ds_probe_airgap()     { _ds_airgap_rows | _ds_rows_kb; }
+_ds_probe_artifacts()  { _ds_artifacts_rows | _ds_rows_kb; }
 _ds_probe_ollama()     { _ds_ollama_rows | _ds_rows_kb; }
 _ds_probe_huggingface() { _ds_hf_rows | _ds_rows_kb; }
 _ds_probe_gradle()     { _ds_dir_kb "$HOME/.gradle/caches"; }
@@ -1031,23 +1085,48 @@ _ds_uv_users() {
   { pgrep -a -x uv; pgrep -a -f "^$dir/"; } 2>/dev/null | sort -u
 }
 
+_ds_claude_mem_start() {
+  if claude-mem start >/dev/null 2>&1; then
+    printf "   claude-mem started again.\n"
+  else
+    printf "   %s⚠ claude-mem did not start: run %sclaude-mem start%s\n" "$DS_YELLOW" "$DS_BOLD" "$DS_RESET"
+  fi
+}
+
 _ds_clean_uv() {
   _ds_step "Cleaning uv cache"
   # uv cache clean waits for every user to exit, and --force would delete the
   # environment a running uvx tool executes from, so skip while it is in use
-  local users line
+  local users line i restart_cm=0
   users=$(_ds_uv_users)
+  # stop_claude_mem is _diskspace_clean's local (--stop-claude-mem); bash and
+  # zsh both scope locals dynamically, so it is visible here
+  if [[ "$users" == *chroma-mcp* && "${stop_claude_mem:-0}" -eq 1 ]] && command -v claude-mem >/dev/null 2>&1; then
+    printf "   Stopping claude-mem (memory search pauses in every session until it starts again)\n"
+    claude-mem stop >/dev/null 2>&1
+    restart_cm=1
+    # chroma-mcp runs under the claude-mem worker and exits shortly after it
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      users=$(_ds_uv_users)
+      [[ "$users" == *chroma-mcp* ]] || break
+      sleep 1
+    done
+  fi
   if [[ -n "$users" ]]; then
     printf "   %s⚠ Skipped: the uv cache is in use by:%s\n" "$DS_YELLOW" "$DS_RESET"
     while IFS= read -r line; do
       printf "     %s%s%s\n" "$DS_DIM" "$(printf "%s" "$line" | cut -c1-110)" "$DS_RESET"
     done <<< "$users"
-    if [[ "$users" == *chroma-mcp* ]] && command -v claude-mem >/dev/null 2>&1; then
-      printf "   chroma-mcp is claude-mem's search server: run %sclaude-mem stop%s, re-run this,\n" "$DS_BOLD" "$DS_RESET"
-      printf "   then %sclaude-mem start%s. Any other process listed must exit too.\n\n" "$DS_BOLD" "$DS_RESET"
+    if [[ $restart_cm -eq 1 && "$users" == *chroma-mcp* ]]; then
+      printf "   chroma-mcp kept running after claude-mem stopped. Stop it and re-run.\n"
+    elif [[ "$users" == *chroma-mcp* ]] && command -v claude-mem >/dev/null 2>&1; then
+      printf "   chroma-mcp is claude-mem's search server: re-run with %s--stop-claude-mem%s to stop\n" "$DS_BOLD" "$DS_RESET"
+      printf "   claude-mem for the clean and start it again after. Any other process listed must exit too.\n"
     else
-      printf "   Stop them and re-run.\n\n"
+      printf "   Stop them and re-run.\n"
     fi
+    [[ $restart_cm -eq 1 ]] && _ds_claude_mem_start
+    echo ""
     return 0
   fi
   if command -v uv >/dev/null 2>&1; then
@@ -1055,6 +1134,7 @@ _ds_clean_uv() {
   else
     _ds_empty_dir "$(_ds_uv_cache_dir)"
   fi
+  [[ $restart_cm -eq 1 ]] && _ds_claude_mem_start
   _ds_done "uv cache cleaned."
 }
 
@@ -1068,6 +1148,19 @@ _ds_clean_airgap() {
     rm -rf "$p" "$p.sha256"
   done <<< "$picked"
   _ds_done "Airgap build output removed."
+}
+
+_ds_clean_artifacts() {
+  _ds_step "Removing chosen model files and build output from agent artifacts"
+  local root picked p
+  root=$(_ds_artifacts_dir)
+  picked=$(_ds_artifacts_rows | _ds_pick "Agent artifacts")
+  while IFS= read -r p; do
+    [[ -n "$p" && "$p" == "$root"/*/* ]] || continue
+    printf "   %s- %s%s\n" "$DS_DIM" "${p#"$root"/}" "$DS_RESET"
+    rm -rf "$p"
+  done <<< "$picked"
+  _ds_done "Agent artifact files removed (notes beside them kept)."
 }
 
 _ds_clean_ollama() {
@@ -1226,7 +1319,7 @@ _diskspace_clean() {
   _ds_setup_colors
 
   local mode="interactive"
-  local dry_run=0 use_sudo=0 assume_yes=0
+  local dry_run=0 use_sudo=0 assume_yes=0 stop_claude_mem=0
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -1236,6 +1329,7 @@ _diskspace_clean() {
       --pkg)     mode="pkg" ;;
       --sudo)    use_sudo=1 ;;
       --yes|-y)  assume_yes=1 ;;
+      --stop-claude-mem) stop_claude_mem=1 ;;
       --help|-h)
         printf "%sUsage: diskspace clean [options]%s\n\n" "$DS_BOLD" "$DS_RESET"
         echo "Options:"
@@ -1246,6 +1340,9 @@ _diskspace_clean() {
         echo "  --pkg       Clean npm, pnpm, yarn, NuGet, uv, and AUR (yay/paru) package caches"
         echo "  --sudo      Also run 🔒 items (asks for your password once, up front)"
         echo "  --yes, -y   Skip the --all confirmation prompt"
+        echo "  --stop-claude-mem"
+        echo "              When claude-mem's chroma-mcp holds the uv cache, stop claude-mem"
+        echo "              for the clean and start it again after"
         echo ""
         echo "Markers:"
         echo "  🔒  needs sudo — without --sudo its command is printed instead of run"
