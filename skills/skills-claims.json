@@ -29992,6 +29992,25 @@
         "base": "repo",
         "expect": "present"
       }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS/CLAUDE.local.md:11:symbol:review-target-lock",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS/CLAUDE.local.md",
+        "line": 11
+      },
+      "kind": "symbol",
+      "value": "worktree lock --reason \"review <slug>",
+      "quote": "lock with `--reason \"review <slug>: in progress session:<session-id>\"`",
+      "verify": {
+        "method": "grep",
+        "pattern": "worktree lock --reason \"review <slug>",
+        "paths": [
+          ".claude/skills/_shared/review-target.md"
+        ],
+        "base": "project:GR.PRIIS",
+        "expect": "present"
+      }
     }
   ]
 }
