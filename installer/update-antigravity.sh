@@ -106,7 +106,7 @@ esac
 # ----------------------------------------------------- per-product update
 update_product() {
   local PRODUCT="$1"
-  local AUR_PKG SLUG PRETTY TARGET STAMP PKGBUILD VER BUILD LATEST URL INSTALLED TMP SRC CLI GUI ICON
+  local AUR_PKG SLUG PRETTY TARGET STAMP PKGBUILD VER BUILD SHA256 LATEST URL INSTALLED TMP SRC CLI GUI ICON
 
   case "$PRODUCT" in
     ide)
@@ -124,13 +124,29 @@ update_product() {
   TARGET="$DATA_HOME/$SLUG"          # where the app tree lives
   STAMP="$TARGET/.version"           # records the installed "<ver>-<build>"
 
-  # ------------------------------------- resolve latest version+build (AUR oracle)
+  # ------------------------------------- resolve latest version+build
+  # IDE: ask Google's own update server (the one the IDE's "Update is available"
+  # dialog uses). The AUR PKGBUILD lags it by days. A dummy commit makes the server
+  # always answer with the newest build; "no_hostname" avoids sending a host hash.
   info "Resolving latest $PRETTY version…"
-  PKGBUILD="$(curl -fsSL "https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=$AUR_PKG")" \
-    || die "could not fetch PKGBUILD for $AUR_PKG from the AUR"
-  VER="$(grep -oP '^pkgver=\K[0-9.]+' <<<"$PKGBUILD" | head -1)"
-  BUILD="$(grep -oP '^_build=\K[0-9]+' <<<"$PKGBUILD" | head -1)"
-  [ -n "$VER" ] && [ -n "$BUILD" ] || die "could not parse version/build from PKGBUILD"
+  VER=""; BUILD=""; SHA256=""
+  if [ "$PRODUCT" = "ide" ]; then
+    local UPD
+    UPD="$(curl -fsSL "https://antigravity-ide-auto-updater-974169037036.us-central1.run.app/api/update/${ARCH_DIR}/stable/0000000000000000000000000000000000000000/no_hostname" 2>/dev/null || true)"
+    if [[ "$(grep -oP '"url":"\K[^"]+' <<<"$UPD")" =~ /stable/([0-9.]+)-([0-9]+)/ ]]; then
+      VER="${BASH_REMATCH[1]}"; BUILD="${BASH_REMATCH[2]}"
+      SHA256="$(grep -oP '"sha256hash":"\K[0-9a-f]{64}' <<<"$UPD" || true)"
+    else
+      info "Google update server gave no build; falling back to the AUR PKGBUILD."
+    fi
+  fi
+  if [ -z "$VER" ]; then
+    PKGBUILD="$(curl -fsSL "https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=$AUR_PKG")" \
+      || die "could not fetch PKGBUILD for $AUR_PKG from the AUR"
+    VER="$(grep -oP '^pkgver=\K[0-9.]+' <<<"$PKGBUILD" | head -1)"
+    BUILD="$(grep -oP '^_build=\K[0-9]+' <<<"$PKGBUILD" | head -1)"
+  fi
+  [ -n "$VER" ] && [ -n "$BUILD" ] || die "could not resolve the latest $PRETTY version/build"
   LATEST="$VER-$BUILD"
 
   # --------------------------------------------------------------- build the URL
@@ -163,6 +179,9 @@ update_product() {
     curl -fL --progress-bar -o "$TMP/pkg.tar.gz" "$URL" \
       || die "download failed: $URL"
     gzip -t "$TMP/pkg.tar.gz" || die "downloaded file is not a valid gzip archive"
+    if [ -n "$SHA256" ]; then
+      echo "$SHA256  $TMP/pkg.tar.gz" | sha256sum -c --quiet - || die "sha256 mismatch for $URL"
+    fi
 
     info "Extracting…"
     tar -xzf "$TMP/pkg.tar.gz" -C "$TMP"
