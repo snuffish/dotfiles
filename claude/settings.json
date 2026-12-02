@@ -520,7 +520,8 @@
       "Bash(npm run organize-imports:*)",
       "PRIIS repo tooling: ./scripts/priis-tool.ps1 commands run from the GR.PRIIS repo or one of its worktrees that only read, check or format: format, skills drift, local check-skill, local db reads and --dry-run, local api GET, and local records previews without --yes. This does not cover --yes runs, local api PUT/POST/PATCH/DELETE, evals run, trim-designers, or any command that changes Azure DevOps, a pipeline or a remote branch.",
       "Local Docker reads: docker ps, logs, inspect, images, stats and version against the local Docker daemon, and docker exec into the local AppHost containers (sqlserver-*, the PRIIS services) for read-only commands. This does not cover docker rm, rmi, stop, kill, run, volume or network removal, system or image prune, compose down, pushing to a registry, or a docker exec that writes to a database or to files in a container.",
-      "Local SQL reads: read-only SELECT queries against the local PRIIS dev database, run with `docker exec` on the local `sqlserver-*` container's sqlcmd or with `./scripts/priis-tool.ps1 local db`, including SQL piped in from a file in the session scratchpad. This does not cover INSERT, UPDATE, DELETE, MERGE, DDL, `--yes` runs, sqlcmd `!!` shell commands, or any host other than localhost."
+      "Local SQL reads: read-only SELECT queries against the local PRIIS dev database, run with `docker exec` on the local `sqlserver-*` container's sqlcmd or with `./scripts/priis-tool.ps1 local db`, including SQL piped in from a file in the session scratchpad. This does not cover INSERT, UPDATE, DELETE, MERGE, DDL, `--yes` runs, sqlcmd `!!` shell commands, or any host other than localhost.",
+      "mcp__priis-local__*"
     ],
     "soft_deny": [
       "$defaults",
