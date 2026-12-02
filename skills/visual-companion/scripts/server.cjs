@@ -510,10 +510,35 @@ function handleMessage(text) {
   }
   touchActivity();
   console.log(JSON.stringify({ source: 'user-event', ...event }));
+  if (event && event.type === 'submit') {
+    recordSubmit(event);
+    return;
+  }
   if (event && event.choice) {
     const eventsFile = path.join(STATE_DIR, 'events');
     fs.appendFileSync(eventsFile, JSON.stringify(event) + '\n');
   }
+}
+
+// The footer's "Send to Claude". Appended (one JSON line per send) to
+// state_dir/submitted, which wait-for-submit.sh renames away when it wakes the
+// agent, so a send made while the agent works is picked up by its next wait.
+const MAX_SUBMIT_MESSAGE = 20000;
+function recordSubmit(event) {
+  const choices = Array.isArray(event.choices)
+    ? event.choices.filter(c => typeof c === 'string').slice(0, 50).map(c => c.slice(0, 200))
+    : [];
+  const message = typeof event.message === 'string' ? event.message.slice(0, MAX_SUBMIT_MESSAGE) : '';
+  const screen = getNewestScreen();
+  const record = {
+    type: 'submit',
+    choices,
+    message,
+    screen: screen ? path.basename(screen) : null,
+    timestamp: Date.now()
+  };
+  fs.appendFileSync(path.join(STATE_DIR, 'submitted'), JSON.stringify(record) + '\n', { mode: 0o600 });
+  broadcast({ type: 'submit-ack' });
 }
 
 function broadcast(msg) {

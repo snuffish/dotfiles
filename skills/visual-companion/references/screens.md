@@ -136,6 +136,16 @@ The full event stream shows the user's exploration path — they may click multi
 
 If `state_dir/events` doesn't exist, the user didn't interact with the browser — use only their terminal text.
 
+## Submit Format
+
+The footer bar's **Send to Claude** (`scripts/helper.js`) sends the picks on the page (every `.selected[data-choice]`) and the trimmed message field. The server (`recordSubmit` in `scripts/server.cjs`) appends one line per send to `state_dir/submitted`, with the newest screen's file name:
+
+```jsonl
+{"type":"submit","choices":["a"],"message":"A, but keep the header on one line","screen":"layout-v2.html","timestamp":1706000120}
+```
+
+`wait-for-submit.sh` renames the file to `state_dir/submitted-<epoch>-<pid>.jsonl` before printing it, so each send wakes one wait and the renamed files keep the history. A screen that takes no answers (the waiting screen of *The Loop*, step 5) carries `data-bs-footer="off"` on any element, and the helper then shows no bar. `choices` is empty when nothing is selected, and `message` is empty when the field was left blank. The bar shows "✓ Sent – Claude is working" once the server has the send, and offers "Send again" as soon as the user edits the message or the picks.
+
 ## Design Tips
 
 - **Scale fidelity to the question** — wireframes for layout, polish for polish questions
@@ -150,6 +160,7 @@ If `state_dir/events` doesn't exist, the user didn't interact with the browser �
 The frame follows the OS theme (dark under `prefers-color-scheme: dark`) and styles some bare class names and elements itself. A light wireframe that relies on inheriting those styles comes out as dark text on a dark card.
 
 - **Prefix every class you define yourself** (`wf-`, or the screen's name). The frame classes in *CSS Classes Available* bring the frame's own colours with them. A wireframe class with the same name as one of these gets the frame's style: `.card`, `.cards`, `.card-image`, `.card-body`, `.option`, `.options`, `.selected`, `.mockup`, `.mockup-header`, `.mockup-body`, `.split`, `.section`, `.label`, `.placeholder`, `.pros`, `.cons`, `.mock-*`, `.header`, `.subtitle`, `.main`, `.status`, `.brand`.
+- **Leave the bottom edge to the footer bar.** It is fixed to the bottom of every screen, and the helper pads `body` by its height. Don't add a fixed bottom bar of your own, and don't use the ids `bs-footer*`.
 - **Set the colours explicitly** on the wireframe's wrapper: a background and a text colour (for example `#fff` and `#1d1d1f`). Headings, tables and plain text inside it inherit that colour. Frame-styled elements that you reuse (`.subtitle`, `.label`, `.option p`) set their own colour, so set theirs too.
 - **One sketch per row** when a sketch shows a whole page or tab. Put sketches side by side only when each is narrower than about 450 px. Three full-page sketches side by side shrink to unreadable text and run off the right edge.
 - **Check the screen before pointing the user at it.** Take a dark-theme screenshot of the URL and look at it:

@@ -30013,6 +30013,284 @@
         "base": "project:GR.PRIIS",
         "expect": "present"
       }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:74:path:skills/visual-companion/scripts/wait-for-submit.sh",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 74
+      },
+      "kind": "path",
+      "value": "skills/visual-companion/scripts/wait-for-submit.sh",
+      "quote": "and `scripts/wait-for-submit.sh`, which you leave running in the background",
+      "context": "wait script exists",
+      "verify": {
+        "method": "path_exists",
+        "path": "skills/visual-companion/scripts/wait-for-submit.sh",
+        "base": "repo",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:74:other:footer bar in helper",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 74
+      },
+      "kind": "other",
+      "value": "footer bar in helper",
+      "quote": "gets a fixed footer bar from `scripts/helper.js`: the current picks, an optional message field and a **Send to Claude** button",
+      "context": "helper mounts the footer with message field and Send button",
+      "verify": {
+        "method": "grep",
+        "pattern": "id=\\\"bs-footer-message\\\"[\\s\\S]*Send to Claude",
+        "paths": [
+          "skills/visual-companion/scripts/helper.js"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:74:other:ctrl enter sends",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 74
+      },
+      "kind": "other",
+      "value": "ctrl enter sends",
+      "quote": "(Ctrl+Enter in the field also sends)",
+      "context": "Ctrl/Cmd+Enter submits",
+      "verify": {
+        "method": "grep",
+        "pattern": "e\\.key === 'Enter' && \\(e\\.ctrlKey \\|\\| e\\.metaKey\\)\\) \\{ e\\.preventDefault\\(\\); submit\\(\\)",
+        "paths": [
+          "skills/visual-companion/scripts/helper.js"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:74:other:server appends to submitted",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 74
+      },
+      "kind": "other",
+      "value": "server appends to submitted",
+      "quote": "The server appends the send to `state_dir/submitted`",
+      "context": "recordSubmit appends to state_dir/submitted",
+      "verify": {
+        "method": "grep",
+        "pattern": "appendFileSync\\(path\\.join\\(STATE_DIR, 'submitted'\\)",
+        "paths": [
+          "skills/visual-companion/scripts/server.cjs"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:149:other:exit 2 server-stopped",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 149
+      },
+      "kind": "other",
+      "value": "exit 2 server-stopped",
+      "quote": "Exit 2 (`server-stopped`)",
+      "context": "wait script exit code on server stop",
+      "verify": {
+        "method": "grep",
+        "pattern": "echo '\\{\\\"type\\\":\\\"server-stopped\\\"\\}'\\n\\s*exit 2",
+        "paths": [
+          "skills/visual-companion/scripts/wait-for-submit.sh"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:150:other:exit 3 timeout 240 minutes",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 150
+      },
+      "kind": "other",
+      "value": "exit 3 timeout 240 minutes",
+      "quote": "Exit 3 (`timeout`, 4 hours by default, `--timeout-minutes N`)",
+      "context": "wait script timeout default and flag",
+      "verify": {
+        "method": "grep",
+        "pattern": "TIMEOUT_MINUTES=240[\\s\\S]*--timeout-minutes\\)[\\s\\S]*echo '\\{\\\"type\\\":\\\"timeout\\\"\\}'\\n\\s*exit 3",
+        "paths": [
+          "skills/visual-companion/scripts/wait-for-submit.sh"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:186:other:consumed submitted files",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 186
+      },
+      "kind": "other",
+      "value": "consumed submitted files",
+      "quote": "`state_dir/submitted-*.jsonl`",
+      "context": "wait script renames the submitted file",
+      "verify": {
+        "method": "grep",
+        "pattern": "submitted-\\$\\(date \\+%s\\)-\\$\\$\\.jsonl",
+        "paths": [
+          "skills/visual-companion/scripts/wait-for-submit.sh"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:141:symbol:recordSubmit",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 141
+      },
+      "kind": "symbol",
+      "value": "recordSubmit",
+      "quote": "The server (`recordSubmit` in `scripts/server.cjs`) appends one line per send to `state_dir/submitted`",
+      "context": "server function writing submits",
+      "verify": {
+        "method": "grep",
+        "pattern": "^function recordSubmit\\(event\\)",
+        "paths": [
+          "skills/visual-companion/scripts/server.cjs"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:141:other:picks are selected data-choice",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 141
+      },
+      "kind": "other",
+      "value": "picks are selected data-choice",
+      "quote": "sends the picks on the page (every `.selected[data-choice]`) and the trimmed message field",
+      "context": "selectedChoices query and trimmed message",
+      "verify": {
+        "method": "grep",
+        "pattern": "querySelectorAll\\('\\.selected\\[data-choice\\]'\\)[\\s\\S]*message: area\\.value\\.trim\\(\\)",
+        "paths": [
+          "skills/visual-companion/scripts/helper.js"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:147:other:sent and send again labels",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 147
+      },
+      "kind": "other",
+      "value": "sent and send again labels",
+      "quote": "The bar shows \"\u2713 Sent \u2013 Claude is working\" once the server has the send, and offers \"Send again\"",
+      "context": "button labels after a send",
+      "verify": {
+        "method": "grep",
+        "pattern": "'\u2713 Sent \u2013 Claude is working'[\\s\\S]*'Send again'",
+        "paths": [
+          "skills/visual-companion/scripts/helper.js"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:147:other:sent on server ack",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 147
+      },
+      "kind": "other",
+      "value": "sent on server ack",
+      "quote": "once the server has the send",
+      "context": "sent state only on the server's submit-ack",
+      "verify": {
+        "method": "grep",
+        "pattern": "data\\.type === 'submit-ack'\\) setFooterState\\('sent'\\)",
+        "paths": [
+          "skills/visual-companion/scripts/helper.js"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:163:other:helper pads body by footer height",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 163
+      },
+      "kind": "other",
+      "value": "helper pads body by footer height",
+      "quote": "the helper pads `body` by its height",
+      "context": "body padding follows the footer height",
+      "verify": {
+        "method": "grep",
+        "pattern": "document\\.body\\.style\\.paddingBottom = footer\\.offsetHeight \\+ 'px'",
+        "paths": [
+          "skills/visual-companion/scripts/helper.js"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:143:other:submit record fields",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 143
+      },
+      "kind": "other",
+      "value": "submit record fields",
+      "quote": "{\"type\":\"submit\",\"choices\":[\"a\"],\"message\":\"A, but keep the header on one line\",\"screen\":\"layout-v2.html\",\"timestamp\":1706000120}",
+      "context": "fields of the submit record",
+      "verify": {
+        "method": "grep",
+        "pattern": "type: 'submit',\\s*choices,\\s*message,\\s*screen: [^\\n]*\\n\\s*timestamp: Date\\.now\\(\\)",
+        "paths": [
+          "skills/visual-companion/scripts/server.cjs"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:145:other:footer off attribute",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 145,
+        "also_lines": []
+      },
+      "kind": "other",
+      "value": "footer off attribute",
+      "quote": "carries `data-bs-footer=\"off\"` on any element, and the helper then shows no bar",
+      "context": "helper skips the footer on opted-out screens",
+      "verify": {
+        "method": "grep",
+        "pattern": "querySelector\\('\\[data-bs-footer=\\\"off\\\"\\]'\\)\\) return;",
+        "paths": [
+          "skills/visual-companion/scripts/helper.js"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
     }
   ]
 }
