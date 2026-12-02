@@ -8697,7 +8697,7 @@
       },
       "kind": "path",
       "value": "../_modules/pr-host.md",
-      "quote": "- `../_modules/pr-host.md`: for the Step 7 PR lookup",
+      "quote": "- `../_modules/pr-host.md`: for the Step 6 PR status lookup and Step 7",
       "verify": {
         "method": "path_exists",
         "path": "../_modules/pr-host.md",
@@ -29876,6 +29876,120 @@
           "models/sensitive-comments/docs/decisions.md"
         ],
         "base": "project:GR.PRIIS.AI",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS/priis-profile/SKILL.md:35:port:1433",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS/priis-profile/SKILL.md",
+        "line": 35
+      },
+      "kind": "port",
+      "value": "1433",
+      "quote": "The local AppHost stack (ports 1433, 5033, 5034, 5681, 15000) is shared by every session on the machine",
+      "verify": {
+        "method": "grep",
+        "pattern": "AddSqlServer\\(\"sqlserver\",\\s*sqlPassword,\\s*port:\\s*1433\\)",
+        "paths": [
+          "backend/source/GR.PRIIS.AppHost/Program.cs"
+        ],
+        "base": "project:GR.PRIIS",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS/priis-profile/SKILL.md:35:port:5034",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS/priis-profile/SKILL.md",
+        "line": 35
+      },
+      "kind": "port",
+      "value": "5034",
+      "quote": "The local AppHost stack (ports 1433, 5033, 5034, 5681, 15000) is shared by every session on the machine",
+      "verify": {
+        "method": "grep",
+        "pattern": "http://localhost:5034",
+        "paths": [
+          "backend/source/GR.PRIIS.Worker/Properties/launchSettings.json"
+        ],
+        "base": "project:GR.PRIIS",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS/priis-profile/SKILL.md:35:port:5681",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS/priis-profile/SKILL.md",
+        "line": 35
+      },
+      "kind": "port",
+      "value": "5681",
+      "quote": "The local AppHost stack (ports 1433, 5033, 5034, 5681, 15000) is shared by every session on the machine",
+      "verify": {
+        "method": "grep",
+        "pattern": "\"FrontendPort\":\\s*5681",
+        "paths": [
+          "backend/source/GR.PRIIS.AppHost/appsettings.json"
+        ],
+        "base": "project:GR.PRIIS",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS/priis-profile/SKILL.md:35:port:15000",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS/priis-profile/SKILL.md",
+        "line": 35
+      },
+      "kind": "port",
+      "value": "15000",
+      "quote": "The local AppHost stack (ports 1433, 5033, 5034, 5681, 15000) is shared by every session on the machine",
+      "verify": {
+        "method": "grep",
+        "pattern": "http://localhost:15000",
+        "paths": [
+          "backend/source/GR.PRIIS.AppHost/Properties/launchSettings.json"
+        ],
+        "base": "project:GR.PRIIS",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/simplify-branch/SKILL.md:171:cli_command:--axes",
+      "source": {
+        "file": "skills/simplify-branch/SKILL.md",
+        "line": 171
+      },
+      "kind": "cli_command",
+      "value": "--axes",
+      "quote": "then `/code-review --axes correctness,standards,spec <range>` on Opus",
+      "verify": {
+        "method": "grep",
+        "pattern": "--axes <list>",
+        "paths": [
+          "skills/code-review/SKILL.md"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/proceed/SKILL.md:79:cli_command:/proceed all",
+      "source": {
+        "file": "skills/proceed/SKILL.md",
+        "line": 79
+      },
+      "kind": "cli_command",
+      "value": "/proceed all",
+      "quote": "**`/proceed all`** bypasses that halt",
+      "verify": {
+        "method": "grep",
+        "pattern": "\\[artifact \\| all \\|",
+        "paths": [
+          "skills/proceed/SKILL.md"
+        ],
+        "base": "repo",
         "expect": "present"
       }
     }
