@@ -163,5 +163,5 @@ In chat, report: (1) **Operation & sides by branch name**, (2) **Per-file resolu
 | Swapping ours/theirs during a rebase | Name sides by branch (Step 0 table) and read `REBASE_HEAD` for the replayed commit |
 | `checkout --conflict=zdiff3` after editing | Run only before editing; it overwrites working-tree edits on that file |
 | `git commit --no-edit` leaving `# Conflicts:` in commit message | Always pass `--cleanup=strip` |
-| A commit subject starting with `#` (e.g. `#31471: …`) is stripped as a comment on `rebase --continue`, so the commit is dropped | Pass `-c core.commentChar=';'` on `--continue` (simulated 2026-11-06: default loses the commit, `;` keeps the subject) |
+| A commit subject starting with `#` (e.g. `#31471: …`) is stripped as a comment on `--continue`: the next line (often the trailer) becomes the subject, or the commit is dropped when nothing is left | Pass `-c core.commentChar=';'` on `--continue` (simulated 2026-11-06: default loses the commit, `;` keeps the subject). Fix a subject already lost while HEAD is that commit: `git -c commit.cleanup=verbatim commit --amend --only -F <msg>` |
 | `.git` treated as a directory inside a linked worktree | Always use `git rev-parse --git-path <name>` |

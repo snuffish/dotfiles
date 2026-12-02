@@ -124,6 +124,7 @@ Picks the model that drafts (Case B) or reviews (Case D). Cases A and C ignore i
 2. **Plan, without changing code:**
    - **Check for an existing investigation first.** If `<prefix>-investigation-<suffix>.md` exists in the artifact dir (`artifact-protocol`) and covers this topic, build on it: its _Plan Seed_, _Options & Trade-offs_ and _Confidence Ledger_. Do not re-run research it already documents; do resolve any ❓ Unknown the plan depends on.
    - Otherwise research the relevant code read-only. If the topic is large or the unknowns are substantial, run [`/investigate`](../investigate/SKILL.md) first (or suggest `/investigate --to-plan`). When the change touches more than one file, run the research as two parallel lanes per `fan-out` › _Speed fan-out_, using [`../investigate/references/lane-briefs.md`](../investigate/references/lane-briefs.md) _Shared block_ with _Lane 2 — Prior art_ and _Lane 3 — Trace_, with the instructions in place of the Step 0 goal and questions.
+   - **Handoff input:** grep it for "Not verified" and "unverified"; settle each item a file read can answer and write the result into the plan with its `file:line`. Leave open only what needs a runtime check.
    - Design to the project's own conventions: its workspace rulebooks, project-scoped References and Profile (`core` › _Precedence_).
    - **Agreed mockup in the inputs** (a `visual-companion` pick, or a design that names mockup files): copy its build contract into _Proposed Changes_ word for word, with the mockup paths. If the inputs have the mockup paths but no contract, write the contract from the mockup files first and show it to the user (`visual-companion` › _Mockups that will be built_). Every UI phase ends with `visual-companion` › _Compare_, approved by the user. Where the plan departs from the mockup, add an _Open Question_ with a Rec; never leave it to the builder.
 3. **Write the plan** in the _§1 Skeleton_, in the artifact dir (`artifact-protocol`):
@@ -142,7 +143,7 @@ Picks the model that drafts (Case B) or reviews (Case D). Cases A and C ignore i
      | Rejected finding                          | **Risks**, one row with the reason                                                                     |
 
    - Re-read the plan once for anything a fix contradicts (an earlier step, a test, a decision row), and fix it.
-   - Run the review **once**. Fill the **Review:** header line with the verdict the folded plan would get.
+   - Run the review **once**. Fill the **Review:** header line with the verdict the folded plan would get; a revision no review ran on gets "`/plan --review` of this revision pending".
    - Run it on every new plan, and on every update that changes _Proposed Changes_ or _Verification Plan_. Skip it for an update that only ticks the checklist or changes `Status`.
    - Under Antigravity, sync the folded plan to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` with `ArtifactMetadata` (`UserFacing = true`, `RequestFeedback = true`).
 5. **Present the plan:**

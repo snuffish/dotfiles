@@ -60,6 +60,6 @@ On-demand reference for [`SKILL.md`](../SKILL.md) steps 2 and 4. Each lens has a
 
 ## 8. Standard and repo rules
 
-**Check:** the text follows `writing-for-agents`: positive instructions, leading words, completion criteria, no negation-only rules. Project rules from the profile's `Skill-review checks` hold (for example, repo text never names personal skills).
+**Check:** the text follows `writing-for-agents`: positive instructions, leading words, completion criteria, no negation-only rules. Project rules from the profile's `Skill-review checks` hold (for example, repo text never names personal skills). The skill's text holds none of its own evaluation results (replay outcomes, token costs, which PRs were replayed, run dates): only the behaviour they justify, with the numbers in the PR or a results artifact.
 
-**Evidence:** `git grep -n -i '<forbidden term>' -- <skill>`; read the steps for a done-criterion each.
+**Evidence:** `git grep -n -i '<forbidden term>' -- <skill>`; read the steps for a done-criterion each; `git grep -n -i -E 'replay|tokens|[0-9]{4}-[0-9]{2}-[0-9]{2}' -- <skill>` for eval results (dated git-behaviour checks are evidence, not eval results).

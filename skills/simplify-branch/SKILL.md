@@ -146,6 +146,7 @@ Stop there. Agent output never opens the gate (`core` › _The `/proceed` gate_)
    # Simplify review brief: <branch> → <base>
    Merge base: <sha>. Review target: the commits made from this run (one per row).
    Spec: the picked rows below, with behaviour unchanged. Treat behaviour preservation as unproven.
+   Review rules: every Known risk is a full finding; each behaviour-unverified row gets its missing test as a finding (write no tests); after /proceed this session fixes 🔴 and re-verifies only that finding; 🟢 are listed, not fixed; findings stay in the review artifact, never posted. Overlapping briefs merge in the review prompt, newer wins per row.
 
    ## Rows
    | Row | Namespace | Files | Proposed change | Outcome (applied / changed / dropped: reason) |
@@ -167,4 +168,4 @@ Stop there. Agent output never opens the gate (`core` › _The `/proceed` gate_)
 - per row: each proposed change marked applied, changed or dropped (with the reason), then any other applied fixes and skipped findings, as `/simplify` returned them, and whether it ran 4-agent or single-pass
 - build, lint and test results for the verification gate, every `reverted` row with its failing check, every `behaviour unverified` row, plus any out-of-scope paths
 - the review brief's path
-- a closing line saying nothing was committed, with a suggestion to run `/commit` when ready, then `/code-review` on the commit range (Sonnet or Opus, not the run's model) with the brief as its spec
+- a closing line saying nothing was committed, with a suggestion to run `/commit` when ready, then `/code-review --axes correctness,standards,spec <range>` on Opus (never Fable or Sonnet) with the brief as its spec, never skipped

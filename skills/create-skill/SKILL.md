@@ -49,6 +49,7 @@ Never place a skill under `skills/_modules/`.
 - **Project-Scoped Skills**: always gated. Open with `[Project: <Project>]` and close with the canonical gate sentence (for GR.PRIIS: `Load ONLY when working in the GR.PRIIS repository or the GR folder that holds it.`).
 - **What, then when, then neighbour**: state the use case first, then trigger phrases (`Use for /x, "phrase"`), then `"Not for X (use /y)."` Keep `description` ≤ 1024 chars.
 - **Frontmatter flags**: `disable-model-invocation: true` (+ `argument-hint`) for user-only Commands; `user-invocable: false` (never `disable-model-invocation`) for Profiles.
+- **Routes to other skills**: before a description routes a trigger to another skill ("use /X"), check X's frontmatter for `disable-model-invocation: true`; if set, word the route "suggest the user runs /X".
 - **Lean body**: keep `SKILL.md` to the workflow (<200 lines); move catalogs, templates, and long examples into `references/` and link them as `[`references/<file>.md`](references/<file>.md)`.
 
 ---
