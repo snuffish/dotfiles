@@ -23993,7 +23993,7 @@
       },
       "kind": "count",
       "value": "65",
-      "quote": "71 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
+      "quote": "72 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/*/SKILL.md",
@@ -24010,7 +24010,7 @@
       },
       "kind": "count",
       "value": "6 GR.PRIIS project skills",
-      "quote": "71 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
+      "quote": "72 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/Projects/GR.PRIIS/*/SKILL.md",
@@ -24027,7 +24027,7 @@
       },
       "kind": "count",
       "value": "8 Modules",
-      "quote": "71 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` \u2014 plus 8 Modules.",
+      "quote": "72 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/_modules/*.md",
@@ -29659,6 +29659,148 @@
         "method": "skill_exists",
         "name": "on-snuffish-mac",
         "base": "repo"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md:24:path:devops/ci-sensitive-comments.yml",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md",
+        "line": 24
+      },
+      "kind": "path",
+      "value": "devops/ci-sensitive-comments.yml",
+      "quote": "`devops/ci-sensitive-comments.yml` has `trigger: none`",
+      "context": "",
+      "verify": {
+        "method": "path_exists",
+        "path": "devops/ci-sensitive-comments.yml",
+        "base": "project:GR.PRIIS.AI",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md:24:other:devops/ci-sensitive-comments.yml trigger none",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md",
+        "line": 24
+      },
+      "kind": "other",
+      "value": "devops/ci-sensitive-comments.yml trigger none",
+      "quote": "`devops/ci-sensitive-comments.yml` has `trigger: none`",
+      "context": "",
+      "verify": {
+        "method": "grep",
+        "pattern": "^trigger: none",
+        "paths": [
+          "devops/ci-sensitive-comments.yml"
+        ],
+        "base": "project:GR.PRIIS.AI",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md:23:path:docs/pull_request_template.md",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md",
+        "line": 23
+      },
+      "kind": "path",
+      "value": "docs/pull_request_template.md",
+      "quote": "`docs/pull_request_template.md`",
+      "context": "",
+      "verify": {
+        "method": "path_exists",
+        "path": "docs/pull_request_template.md",
+        "base": "project:GR.PRIIS.AI",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md:11:path:models/sensitive-comments/docs/workflow.md",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md",
+        "line": 11
+      },
+      "kind": "path",
+      "value": "models/sensitive-comments/docs/workflow.md",
+      "quote": "its runbook is `models/sensitive-comments/docs/workflow.md`",
+      "context": "",
+      "verify": {
+        "method": "path_exists",
+        "path": "models/sensitive-comments/docs/workflow.md",
+        "base": "project:GR.PRIIS.AI",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md:27:path:models/sensitive-comments/assets/contract/selftest.json",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md",
+        "line": 27
+      },
+      "kind": "path",
+      "value": "models/sensitive-comments/assets/contract/selftest.json",
+      "quote": "`assets/contract/selftest.json`",
+      "context": "",
+      "verify": {
+        "method": "path_exists",
+        "path": "models/sensitive-comments/assets/contract/selftest.json",
+        "base": "project:GR.PRIIS.AI",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md:27:path:backend/devops/detector.lock.json",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md",
+        "line": 27
+      },
+      "kind": "path",
+      "value": "backend/devops/detector.lock.json",
+      "quote": "`backend/devops/detector.lock.json`",
+      "context": "",
+      "verify": {
+        "method": "path_exists",
+        "path": "backend/devops/detector.lock.json",
+        "base": "project:GR.PRIIS",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md:27:path:backend/Directory.Packages.props",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md",
+        "line": 27
+      },
+      "kind": "path",
+      "value": "backend/Directory.Packages.props",
+      "quote": "`backend/Directory.Packages.props`",
+      "context": "",
+      "verify": {
+        "method": "path_exists",
+        "path": "backend/Directory.Packages.props",
+        "base": "project:GR.PRIIS",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md:30:other:decisions.md cutover 2026-11-28",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md",
+        "line": 30
+      },
+      "kind": "other",
+      "value": "decisions.md cutover 2026-11-28",
+      "quote": "The Python ML core is gone (cutover 2026-11-28)",
+      "context": "",
+      "verify": {
+        "method": "grep",
+        "pattern": "Cutover \\(2026-11-28\\)",
+        "paths": [
+          "models/sensitive-comments/docs/decisions.md"
+        ],
+        "base": "project:GR.PRIIS.AI",
+        "expect": "present"
       }
     }
   ]
