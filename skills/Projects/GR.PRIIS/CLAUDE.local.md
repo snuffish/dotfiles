@@ -17,7 +17,7 @@ Applies to every PR I create or draft from a session in this repo, however it wa
 
 1. Check: `az repos pr work-item list --org <ado-org-url> --id <pr>`. A linked item → nothing to do.
 2. None linked → ask me for the parent work item ID. Never guess it; that is the only question. If I answer that there is no work item (e.g. "no ado item, just /commit and /pr-desc"), skip steps 3–6 and do not ask again this session. `/pr-summary` is not a skill; it means `/pr-desc`.
-   - **Skill-gap PRs** (a `skill-gaps.md` *Fix it* PR, `priis-skill-gap`, any `Agent:` (before the team rename, `Chore:`) PR fixing a skill): don't ask. The parent is the active sprint's skill-gaps User Story:
+   - **Skill-gap PRs** (a `skill-gaps.md` *Fix it* PR, `priis-skill-gap`, any `Chore:` fixing a skill): don't ask. The parent is the active sprint's skill-gaps User Story:
      ```bash
      az boards query --org <ado-org-url> --project PRIIS --wiql "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] = 'User Story' AND [System.Title] CONTAINS 'skill-gaps' AND [System.IterationPath] = @CurrentIteration('[PRIIS]\\PRIIS Team')" -o json
      ```
