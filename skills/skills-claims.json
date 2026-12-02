@@ -25933,6 +25933,82 @@
       }
     },
     {
+      "id": "skills/visual-companion/SKILL.md:169:other:server forbids framing",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 169
+      },
+      "kind": "other",
+      "value": "the server sends X-Frame-Options DENY, so an iframe of a screen stays blank",
+      "quote": "the server sends `X-Frame-Options: DENY` and `frame-ancestors 'none'`, so the frame stays blank",
+      "verify": {
+        "method": "grep",
+        "pattern": "'X-Frame-Options': 'DENY'",
+        "paths": [
+          "skills/visual-companion/scripts/server.cjs"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:169:other:png served",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 169
+      },
+      "kind": "other",
+      "value": "the server serves .png as image/png",
+      "quote": "save the PNG into `screen_dir` and show it with `<img src=\"/files/<name>.png\">`",
+      "verify": {
+        "method": "grep",
+        "pattern": "'\\.png': 'image/png'",
+        "paths": [
+          "skills/visual-companion/scripts/server.cjs"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:150:other:frame dark theme",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 150
+      },
+      "kind": "other",
+      "value": "the frame switches to dark colours under prefers-color-scheme: dark",
+      "quote": "The frame follows the OS theme (dark under `prefers-color-scheme: dark`)",
+      "verify": {
+        "method": "grep",
+        "pattern": "@media \\(prefers-color-scheme: dark\\)",
+        "paths": [
+          "skills/visual-companion/scripts/frame-template.html"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:152:other:frame styles .card",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 152
+      },
+      "kind": "other",
+      "value": "the frame styles .card with its own background",
+      "quote": "A wireframe class with the same name as one of these gets the frame's style: `.card`, `.cards`",
+      "verify": {
+        "method": "grep",
+        "pattern": "^\\s*\\.card \\{|^\\s*\\.card\\s*\\{",
+        "paths": [
+          "skills/visual-companion/scripts/frame-template.html"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
       "id": "skills/pr-overview/SKILL.md:20:path:skills/_modules/core.md",
       "source": {
         "file": "skills/pr-overview/SKILL.md",

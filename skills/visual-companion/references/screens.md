@@ -143,7 +143,22 @@ If `state_dir/events` doesn't exist, the user didn't interact with the browser �
 - **Iterate before advancing** — if feedback changes current screen, write a new version
 - **2-4 options max** per screen
 - **Use real content when it matters** — for a photography portfolio, use actual images (Unsplash). Placeholder content obscures design issues.
-- **Keep mockups simple** — focus on layout and structure, not pixel-perfect design
+- **Keep mockups simple, but mean every detail.** Focus on layout and structure. In a mockup that will be built, the labels, colours, icons and line counts it shows become the build contract (SKILL.md › *Mockups that will be built*), so draw a detail only when you mean it, and label placeholders as placeholders.
+
+## Readable Screens
+
+The frame follows the OS theme (dark under `prefers-color-scheme: dark`) and styles some bare class names and elements itself. A light wireframe that relies on inheriting those styles comes out as dark text on a dark card.
+
+- **Prefix every class you define yourself** (`wf-`, or the screen's name). The frame classes in *CSS Classes Available* bring the frame's own colours with them. A wireframe class with the same name as one of these gets the frame's style: `.card`, `.cards`, `.card-image`, `.card-body`, `.option`, `.options`, `.selected`, `.mockup`, `.mockup-header`, `.mockup-body`, `.split`, `.section`, `.label`, `.placeholder`, `.pros`, `.cons`, `.mock-*`, `.header`, `.subtitle`, `.main`, `.status`, `.brand`.
+- **Set the colours explicitly** on the wireframe's wrapper: a background and a text colour (for example `#fff` and `#1d1d1f`). Headings, tables and plain text inside it inherit that colour. Frame-styled elements that you reuse (`.subtitle`, `.label`, `.option p`) set their own colour, so set theirs too.
+- **One sketch per row** when a sketch shows a whole page or tab. Put sketches side by side only when each is narrower than about 450 px. Three full-page sketches side by side shrink to unreadable text and run off the right edge.
+- **Check the screen before pointing the user at it.** Take a dark-theme screenshot of the URL and look at it:
+
+  ```bash
+  npx playwright screenshot --color-scheme=dark --viewport-size=1400,900 "<url with ?key=…>" <scratchpad>/screen.png
+  ```
+
+  Run it from a project that has Playwright installed (`npm --prefix <dir> exec -- playwright …`). Then read the PNG.
 
 ## File Naming
 

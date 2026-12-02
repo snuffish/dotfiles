@@ -1,6 +1,6 @@
 ---
 name: visual-companion
-description: 'Shows mockups, diagrams and side-by-side options in a local browser tab or as ASCII previews in the terminal, and records the pick. Offer it, never start it unasked, during design or plan work when seeing an option beats reading it. Use for /visual-companion, "show me", "mock it up", "side by side". Not for the design conversation itself (use /brainstorming) or writing a plan (use /plan).'
+description: 'Shows mockups, diagrams and side-by-side options in a local browser tab or as ASCII previews in the terminal, records the pick, and checks a built UI against the agreed mockup. Offer it, never start it unasked, during design or plan work when seeing an option beats reading it. Use for /visual-companion, "show me", "mock it up", "side by side". Not for the design conversation itself (use /brainstorming) or writing a plan (use /plan).'
 argument-hint: "[browser|terminal] <what to show>"
 ---
 
@@ -128,6 +128,7 @@ Use `--url-host` to control what hostname is printed in the returned URL JSON.
    - Use semantic filenames and never reuse one ([references/screens.md](references/screens.md) › *File Naming*)
    - Use your file-creation tool — **never use cat/heredoc** (dumps noise into terminal)
    - Server automatically serves the newest file
+   - Prefix the classes you define yourself, and take a dark-theme screenshot of the page before step 2 ([references/screens.md](references/screens.md) › *Readable Screens*)
 
 2. **Tell user what to expect and end your turn:**
    - Remind them of the URL (every step, not just first)
@@ -152,9 +153,26 @@ Use `--url-host` to control what hostname is printed in the returned URL JSON.
 
 6. Repeat until done.
 
+## Mockups that will be built
+
+When a pick will become code, the build must look like the mockup, not like a paraphrase of it. Builds have drifted from agreed mockups again and again: light soft buttons in place of a dark toolbar, badges with names where the mockup had icons only, a two-line header in place of a one-line bar. Prose descriptions lose these details, and a builder's "design-system default" quietly replaces them.
+
+1. **Draw it buildable.** Before the first option screen, read the sibling component the build will extend and draw with its look: the same controls, colours and density. When an option departs from that look on purpose, label the departure on the screen ("dark bar, not a Radix button row"), so the pick decides it.
+2. **Build contract.** When a screen is agreed, write its element inventory in chat and hand it to the calling skill, which copies it word for word into the design it writes. That design file is the contract's only lasting record, because this skill writes no artifact. Write one row per element, region by region and in screen order, with these columns: the exact label text; dark or light and filled or outline; icon, text or both; the number of lines; and what it replaces or removes. Add the mockup's absolute path. Nothing the mockup shows is "left to the builder". A change found during the build is a question for the user, asked before you build the change.
+3. **Compare before done.** After building, the UI phase ends with *Compare* below, never with a self-ticked "screenshots match".
+
+## Compare (after building)
+
+Run this at the end of any UI phase whose plan or design names an agreed mockup, even when the building session never started a companion session itself. If no server is running, start one in the medium the plan names. The plan's Compare step counts as the user's request, so skip the offer question.
+
+1. Bring the running page to the state the mockup shows, using the same data, tab and open popover. Then screenshot it in the light theme, and also in the dark theme when the app has one.
+2. Push a `compare-<screen>.html` screen. Put the mockup on the left: paste the agreed screen's markup and `<style>` into the page. Do not use an `<iframe>`: the server sends `X-Frame-Options: DENY` and `frame-ancestors 'none'`, so the frame stays blank. Put the screenshot on the right: save the PNG into `screen_dir` and show it with `<img src="/files/<name>.png">`. Below them, show the build contract with a ✓ or ✗ on every row, judged element by element: label text, dark or light, icon or text, number of lines.
+3. Fix every ✗, or list it as an open question if fixing it needs a decision. Then push the compare screen again.
+4. The phase is done when the user approves the compare screen. Report done only then, and name any row they accepted as a ✗.
+
 ## Ending
 
-1. State the pick in chat. In browser mode, add the paths of the screen and `state_dir/events` it came from.
+1. State the pick in chat. In browser mode, add the paths of the screen and `state_dir/events` it came from. If the pick will be built, write the build contract too (*Mockups that will be built*, step 2).
 2. Browser mode only: stop the server.
 
    ```bash
