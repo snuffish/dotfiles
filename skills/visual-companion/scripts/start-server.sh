@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Start the brainstorm server and output connection info
+# Start the Visual Companion server and output connection info
 # Usage: start-server.sh [--project-dir <path>] [--host <bind-host>] [--url-host <display-host>] [--foreground] [--background]
 #
 # Starts server on a random high port, outputs JSON with URL.
 # Each session gets its own directory to avoid conflicts.
 #
 # Options:
-#   --project-dir <path>  Store session files under <path>/.superpowers/brainstorm/
+#   --project-dir <path>  Store session files under <path>/.visual-companion/
 #                         instead of /tmp. Files persist after server stops.
 #                         visual-companion passes the artifact dir, e.g.
 #                         ~/.cache/agent-artifacts/<repo>.
@@ -123,11 +123,11 @@ if [[ -n "$PROJECT_DIR" ]]; then
     echo "{\"error\": \"Cannot create or enter --project-dir\"}"
     exit 1
   fi
-  SESSION_DIR="${PROJECT_DIR}/.superpowers/brainstorm/${SESSION_ID}"
+  SESSION_DIR="${PROJECT_DIR}/.visual-companion/${SESSION_ID}"
   # Persist the bound port and key per project so a restart reuses them and an
   # already-open browser tab reconnects to the same URL with a valid cookie.
-  export BRAINSTORM_PORT_FILE="${PROJECT_DIR}/.superpowers/brainstorm/.last-port"
-  export BRAINSTORM_TOKEN_FILE="${PROJECT_DIR}/.superpowers/brainstorm/.last-token"
+  export BRAINSTORM_PORT_FILE="${PROJECT_DIR}/.visual-companion/.last-port"
+  export BRAINSTORM_TOKEN_FILE="${PROJECT_DIR}/.visual-companion/.last-token"
 else
   SESSION_DIR="/tmp/brainstorm-${SESSION_ID}"
 fi

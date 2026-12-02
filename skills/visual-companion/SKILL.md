@@ -88,8 +88,8 @@ bash <skill-dir>/scripts/start-server.sh --project-dir <artifact-dir> --open
 
 # Returns: {"type":"server-started","port":52341,
 #           "url":"http://localhost:52341/?key=ab12…",
-#           "screen_dir":"<artifact-dir>/.superpowers/brainstorm/12345-1706000000/content",
-#           "state_dir":"<artifact-dir>/.superpowers/brainstorm/12345-1706000000/state"}
+#           "screen_dir":"<artifact-dir>/.visual-companion/12345-1706000000/content",
+#           "state_dir":"<artifact-dir>/.visual-companion/12345-1706000000/state"}
 ```
 
 Save `screen_dir` and `state_dir` from the response, and `<session-dir>`, the folder that holds both (the JSON has no field for it). With `--open`, the browser opens itself when you push the first screen — you don't need to ask the user to open it, but still share the URL as a fallback (headless/remote setups won't auto-open).
@@ -102,7 +102,7 @@ the network can't read the screens or inject events. After the first load the
 browser remembers the key via a cookie, so reloads and `/files/*` assets work
 without repeating it.
 
-**Finding connection info:** The server writes its startup JSON to `state_dir/server-info`. If you launched the server in the background and didn't capture stdout, read that file to get the URL and port. Session directories live under `<artifact-dir>/.superpowers/brainstorm/`.
+**Finding connection info:** The server writes its startup JSON to `state_dir/server-info`. If you launched the server in the background and didn't capture stdout, read that file to get the URL and port. Session directories live under `<artifact-dir>/.visual-companion/`.
 
 **Launching the server by platform:**
 
@@ -190,7 +190,7 @@ Run this at the end of any UI phase whose plan or design names an agreed mockup,
    bash <skill-dir>/scripts/stop-server.sh <session-dir>
    ```
 
-In browser mode, mockups stay in `<artifact-dir>/.superpowers/brainstorm/` for later reference. This skill writes no artifact; a calling skill records the decision.
+In browser mode, mockups stay in `<artifact-dir>/.visual-companion/` for later reference. This skill writes no artifact; a calling skill records the decision.
 
 ## Reference
 
