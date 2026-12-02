@@ -1477,6 +1477,8 @@ _diskspace_clean() {
 # Main Dispatcher
 # ------------------------------------------------------------------------------
 diskspace() {
+  # Claude Code's `!` shell snapshot drops single-underscore functions; reload the helpers if missing
+  type _diskspace_status >/dev/null 2>&1 || source "$HOME/.terminal/utils/diskspace.bash"
   local cmd="${1:-status}"
   case "$cmd" in
     status)
