@@ -46,6 +46,7 @@ font-family = MesloLGS Nerd Font Mono
 font-size = 14
  
 keybind = ctrl+space>x=close_surface
+keybind = ctrl+space>shift+r=prompt_tab_title
  
 #keybind = å=text:[
 #keybind = shift+å=text:{
