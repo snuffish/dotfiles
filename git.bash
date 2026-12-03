@@ -456,6 +456,31 @@ function _gw_session() {
   printf '\033[90mlast write %s\033[0m\n\n' "$(date -r "$f" '+%F %H:%M')"
 }
 
+# Copy stdin to the clipboard: wl-copy / xclip only when their display is set (wl-copy with none hangs), pbcopy on
+# macOS, else OSC 52 to the terminal, which tmux (set-clipboard on) forwards to Ghostty, over ssh too
+function _clip() {
+  local s
+  s=$(cat)
+  if [[ -n "$WAYLAND_DISPLAY" ]] && command -v wl-copy >/dev/null; then
+    # The tools fork a holder that keeps stdout open; fzf waits for EOF on a transform, so send theirs to /dev/null
+    printf %s "$s" | wl-copy >/dev/null 2>&1
+  elif [[ -n "$DISPLAY" ]] && command -v xclip >/dev/null; then
+    printf %s "$s" | xclip -selection clipboard >/dev/null 2>&1
+  elif command -v pbcopy >/dev/null; then
+    printf %s "$s" | pbcopy
+  else
+    printf '\033]52;c;%s\a' "$(printf %s "$s" | base64 | tr -d '\n')" >/dev/tty
+  fi
+}
+
+# gw Ctrl-T (an fzf transform): copy the session ID from lock reason $1 and print "abort" so the picker closes;
+# prints nothing when the lock names no session, so the picker stays open and the clipboard is left alone
+function _gw_copy_session() {
+  local re='session:([0-9a-f-]+)'
+  [[ $1 =~ $re ]] || return 0
+  printf %s "${BASH_REMATCH[1]}" | _clip && echo abort
+}
+
 # gw Ctrl-X: remove a worktree after confirmation through wt-rm (wt.bash), which refuses dirty, unpushed and live ones
 # and deletes a branch it made that has no commits; then offers to delete a remaining branch (merged only)
 function _gw_delete() {
@@ -549,7 +574,7 @@ function gw() {
   local max_len=$(( cols * 50 / 100 - 4 ))
   [[ $max_len -lt 35 ]] && max_len=35
   local header
-  header=$(_git_fzf_wrap_header "$max_len" '[Enter] Switch · [Ctrl-D] Diff · [Ctrl-S] Status · [Ctrl-O] Open in Antigravity · [Ctrl-Y] Copy path · [Ctrl-X] Delete · [Alt-C] Sweep safe · [Ctrl-R] Prune · [Ctrl-F] Fuzzy/pattern · [Shift-↑/↓] Scroll preview · [?] Keys')
+  header=$(_git_fzf_wrap_header "$max_len" '[Enter] Switch · [Ctrl-D] Diff · [Ctrl-S] Status · [Ctrl-O] Open in Antigravity · [Ctrl-Y] Copy path · [Ctrl-T] Copy session ID · [Ctrl-X] Delete · [Alt-C] Sweep safe · [Ctrl-R] Prune · [Ctrl-F] Fuzzy/pattern · [Shift-↑/↓] Scroll preview · [?] Keys')
 
   local -x FZFP_DIR
   FZFP_DIR=$(mktemp -d) || return $?
@@ -568,10 +593,11 @@ function gw() {
     --bind "ctrl-r:execute($prune_cmd)+reload($reload_cmd)" \
     --bind "alt-c:execute($sweep_cmd)+reload($reload_cmd)" \
     --bind "ctrl-f:transform:bash $fp toggle 1" \
-    --bind "change:transform:bash $fp change 1" \
+    --bind "change:transform(bash $fp change 1)+transform:[[ {q} == @* ]] && echo 'change-nth(2)' || echo 'change-nth(1)'" \
     --bind "?:transform:bash $fk bind gw" \
     --bind "ctrl-o:execute-silent(antigravity-ide {3})+abort" \
-    --bind "ctrl-y:execute-silent(printf %s {3} | (wl-copy 2>/dev/null || xclip -selection clipboard 2>/dev/null || pbcopy 2>/dev/null))+abort" \
+    --bind "ctrl-y:execute-silent(printf %s {3} | bash -c '$src && _clip')+abort" \
+    --bind "ctrl-t:transform:bash -c 'source \"\$HOME/.terminal/git.bash\" && _gw_copy_session \"\$1\"' _ {4}" \
     --height 50% --layout reverse)
   command rm -rf -- "$FZFP_DIR"
   [[ -n "$wt_line" ]] || return 0

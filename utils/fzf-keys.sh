@@ -69,6 +69,7 @@ EOF
   ctrl-s      status preview    ctrl-d  diff preview (untracked too)
   ctrl-o      open in Antigravity
   ctrl-y      copy the path
+  ctrl-t      copy the locking session's ID (${c}@id${x})
   ctrl-x      delete (wt-rm refuses dirty, unpushed and live ones)
   alt-c       sweep: delete every ${g}safe${x} worktree
   ctrl-r      prune entries whose folder is gone
@@ -79,6 +80,7 @@ EOF
   ${g}●${x}  the worktree you are in
   ${r}✎3${x}  changed files    ${y}↑2 ↓1${x}  ahead / behind its upstream
   ${y}🔒 skill #ticket${x} date   locked by an agent; a date older than 3 days is ${r}red${x}
+  ${c}@df7d4dd2${x}   the locking Claude session; type ${c}@df7d${x} to search by it
   ${y}🔒 reason${x}   locked by hand
   ${g}safe${x}        clean, pushed and no session in it: alt-c may delete it
   ${d}keep:live${x}   a running session works in it
