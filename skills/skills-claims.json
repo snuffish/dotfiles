@@ -25915,102 +25915,6 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:75:other:card-image flex 16/10",
-      "source": {
-        "file": "skills/visual-companion/references/screens.md",
-        "line": 75
-      },
-      "kind": "other",
-      "value": ".card-image is a centred flex row with a 16/10 ratio",
-      "quote": "`.card-image` is a centred flex row with a 16/10 ratio (`scripts/frame-template.html`)",
-      "context": " card mockups need width:100% or a display override",
-      "verify": {
-        "method": "grep",
-        "pattern": "\\.card-image \\{[^}]*aspect-ratio: 16/10;[^}]*display: flex;[^}]*justify-content: center",
-        "paths": [
-          "skills/visual-companion/scripts/frame-template.html"
-        ],
-        "base": "repo",
-        "expect": "present"
-      }
-    },
-    {
-      "id": "skills/visual-companion/SKILL.md:169:other:server forbids framing",
-      "source": {
-        "file": "skills/visual-companion/SKILL.md",
-        "line": 169
-      },
-      "kind": "other",
-      "value": "the server sends X-Frame-Options DENY, so an iframe of a screen stays blank",
-      "quote": "the server sends `X-Frame-Options: DENY` and `frame-ancestors 'none'`, so the frame stays blank",
-      "verify": {
-        "method": "grep",
-        "pattern": "'X-Frame-Options': 'DENY'",
-        "paths": [
-          "skills/visual-companion/scripts/server.cjs"
-        ],
-        "base": "repo",
-        "expect": "present"
-      }
-    },
-    {
-      "id": "skills/visual-companion/SKILL.md:169:other:png served",
-      "source": {
-        "file": "skills/visual-companion/SKILL.md",
-        "line": 169
-      },
-      "kind": "other",
-      "value": "the server serves .png as image/png",
-      "quote": "save the PNG into `screen_dir` and show it with `<img src=\"/files/<name>.png\">`",
-      "verify": {
-        "method": "grep",
-        "pattern": "'\\.png': 'image/png'",
-        "paths": [
-          "skills/visual-companion/scripts/server.cjs"
-        ],
-        "base": "repo",
-        "expect": "present"
-      }
-    },
-    {
-      "id": "skills/visual-companion/references/screens.md:150:other:frame dark theme",
-      "source": {
-        "file": "skills/visual-companion/references/screens.md",
-        "line": 150
-      },
-      "kind": "other",
-      "value": "the frame switches to dark colours under prefers-color-scheme: dark",
-      "quote": "The frame follows the OS theme (dark under `prefers-color-scheme: dark`)",
-      "verify": {
-        "method": "grep",
-        "pattern": "@media \\(prefers-color-scheme: dark\\)",
-        "paths": [
-          "skills/visual-companion/scripts/frame-template.html"
-        ],
-        "base": "repo",
-        "expect": "present"
-      }
-    },
-    {
-      "id": "skills/visual-companion/references/screens.md:152:other:frame styles .card",
-      "source": {
-        "file": "skills/visual-companion/references/screens.md",
-        "line": 152
-      },
-      "kind": "other",
-      "value": "the frame styles .card with its own background",
-      "quote": "A wireframe class with the same name as one of these gets the frame's style: `.card`, `.cards`",
-      "verify": {
-        "method": "grep",
-        "pattern": "^\\s*\\.card \\{|^\\s*\\.card\\s*\\{",
-        "paths": [
-          "skills/visual-companion/scripts/frame-template.html"
-        ],
-        "base": "repo",
-        "expect": "present"
-      }
-    },
-    {
       "id": "skills/pr-overview/SKILL.md:20:path:skills/_modules/core.md",
       "source": {
         "file": "skills/pr-overview/SKILL.md",
@@ -30015,281 +29919,421 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:74:path:skills/visual-companion/scripts/wait-for-submit.sh",
+      "id": "skills/visual-companion/SKILL.md:19:path:skills/_modules/core.md",
       "source": {
         "file": "skills/visual-companion/SKILL.md",
-        "line": 74
+        "line": 19
       },
       "kind": "path",
-      "value": "skills/visual-companion/scripts/wait-for-submit.sh",
-      "quote": "and `scripts/wait-for-submit.sh`, which you leave running in the background",
-      "context": "wait script exists",
+      "value": "skills/_modules/core.md",
+      "quote": "`../_modules/core.md`",
       "verify": {
         "method": "path_exists",
-        "path": "skills/visual-companion/scripts/wait-for-submit.sh",
+        "path": "skills/_modules/core.md",
         "base": "repo",
         "type": "file"
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:74:other:footer bar in helper",
+      "id": "skills/visual-companion/SKILL.md:20:path:skills/_modules/artifact-protocol.md",
       "source": {
         "file": "skills/visual-companion/SKILL.md",
-        "line": 74
+        "line": 20
       },
-      "kind": "other",
-      "value": "footer bar in helper",
-      "quote": "gets a fixed footer bar from `scripts/helper.js`: the current picks, an optional message field and a **Send to Claude** button",
-      "context": "helper mounts the footer with message field and Send button",
+      "kind": "path",
+      "value": "skills/_modules/artifact-protocol.md",
+      "quote": "`../_modules/artifact-protocol.md`",
       "verify": {
-        "method": "grep",
-        "pattern": "id=\\\"bs-footer-message\\\"[\\s\\S]*Send to Claude",
-        "paths": [
-          "skills/visual-companion/scripts/helper.js"
-        ],
+        "method": "path_exists",
+        "path": "skills/_modules/artifact-protocol.md",
         "base": "repo",
-        "expect": "present"
+        "type": "file"
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:74:other:ctrl enter sends",
+      "id": "skills/visual-companion/SKILL.md:62:other:install.sh links ~/.local/bin/vc",
       "source": {
         "file": "skills/visual-companion/SKILL.md",
-        "line": 74
+        "line": 62
       },
       "kind": "other",
-      "value": "ctrl enter sends",
-      "quote": "(Ctrl+Enter in the field also sends)",
-      "context": "Ctrl/Cmd+Enter submits",
+      "value": "install.sh links ~/.local/bin/vc",
+      "quote": "it builds the app and links `~/.local/bin/vc`",
       "verify": {
-        "method": "grep",
-        "pattern": "e\\.key === 'Enter' && \\(e\\.ctrlKey \\|\\| e\\.metaKey\\)\\) \\{ e\\.preventDefault\\(\\); submit\\(\\)",
-        "paths": [
-          "skills/visual-companion/scripts/helper.js"
-        ],
-        "base": "repo",
-        "expect": "present"
+        "method": "manual",
+        "reason": "install.sh builds web+server and links vc into ~/.local/bin; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:74:other:server appends to submitted",
+      "id": "skills/visual-companion/SKILL.md:63:symbol:readBrief",
       "source": {
         "file": "skills/visual-companion/SKILL.md",
-        "line": 74
-      },
-      "kind": "other",
-      "value": "server appends to submitted",
-      "quote": "The server appends the send to `state_dir/submitted`",
-      "context": "recordSubmit appends to state_dir/submitted",
-      "verify": {
-        "method": "grep",
-        "pattern": "appendFileSync\\(path\\.join\\(STATE_DIR, 'submitted'\\)",
-        "paths": [
-          "skills/visual-companion/scripts/server.cjs"
-        ],
-        "base": "repo",
-        "expect": "present"
-      }
-    },
-    {
-      "id": "skills/visual-companion/SKILL.md:149:other:exit 2 server-stopped",
-      "source": {
-        "file": "skills/visual-companion/SKILL.md",
-        "line": 149
-      },
-      "kind": "other",
-      "value": "exit 2 server-stopped",
-      "quote": "Exit 2 (`server-stopped`)",
-      "context": "wait script exit code on server stop",
-      "verify": {
-        "method": "grep",
-        "pattern": "echo '\\{\\\"type\\\":\\\"server-stopped\\\"\\}'\\n\\s*exit 2",
-        "paths": [
-          "skills/visual-companion/scripts/wait-for-submit.sh"
-        ],
-        "base": "repo",
-        "expect": "present"
-      }
-    },
-    {
-      "id": "skills/visual-companion/SKILL.md:150:other:exit 3 timeout 240 minutes",
-      "source": {
-        "file": "skills/visual-companion/SKILL.md",
-        "line": 150
-      },
-      "kind": "other",
-      "value": "exit 3 timeout 240 minutes",
-      "quote": "Exit 3 (`timeout`, 4 hours by default, `--timeout-minutes N`)",
-      "context": "wait script timeout default and flag",
-      "verify": {
-        "method": "grep",
-        "pattern": "TIMEOUT_MINUTES=240[\\s\\S]*--timeout-minutes\\)[\\s\\S]*echo '\\{\\\"type\\\":\\\"timeout\\\"\\}'\\n\\s*exit 3",
-        "paths": [
-          "skills/visual-companion/scripts/wait-for-submit.sh"
-        ],
-        "base": "repo",
-        "expect": "present"
-      }
-    },
-    {
-      "id": "skills/visual-companion/SKILL.md:186:other:consumed submitted files",
-      "source": {
-        "file": "skills/visual-companion/SKILL.md",
-        "line": 186
-      },
-      "kind": "other",
-      "value": "consumed submitted files",
-      "quote": "`state_dir/submitted-*.jsonl`",
-      "context": "wait script renames the submitted file",
-      "verify": {
-        "method": "grep",
-        "pattern": "submitted-\\$\\(date \\+%s\\)-\\$\\$\\.jsonl",
-        "paths": [
-          "skills/visual-companion/scripts/wait-for-submit.sh"
-        ],
-        "base": "repo",
-        "expect": "present"
-      }
-    },
-    {
-      "id": "skills/visual-companion/references/screens.md:141:symbol:recordSubmit",
-      "source": {
-        "file": "skills/visual-companion/references/screens.md",
-        "line": 141
+        "line": 63
       },
       "kind": "symbol",
-      "value": "recordSubmit",
-      "quote": "The server (`recordSubmit` in `scripts/server.cjs`) appends one line per send to `state_dir/submitted`",
-      "context": "server function writing submits",
+      "value": "readBrief",
+      "quote": "`vc --brief` takes a file path as well as text (`server/args.ts` `readBrief`)",
       "verify": {
-        "method": "grep",
-        "pattern": "^function recordSubmit\\(event\\)",
-        "paths": [
-          "skills/visual-companion/scripts/server.cjs"
-        ],
-        "base": "repo",
-        "expect": "present"
+        "method": "manual",
+        "reason": "server/args.ts readBrief reads a file when the value is an existing path; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:141:other:picks are selected data-choice",
+      "id": "skills/visual-companion/SKILL.md:64:env_var:CLAUDE_CODE_SESSION_ID",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
-        "line": 141
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 64
       },
-      "kind": "other",
-      "value": "picks are selected data-choice",
-      "quote": "sends the picks on the page (every `.selected[data-choice]`) and the trimmed message field",
-      "context": "selectedChoices query and trimmed message",
+      "kind": "env_var",
+      "value": "CLAUDE_CODE_SESSION_ID",
+      "quote": "`CLAUDE_CODE_SESSION_ID` is this session's id (the name of its transcript under `~/.claude/projects/`)",
       "verify": {
-        "method": "grep",
-        "pattern": "querySelectorAll\\('\\.selected\\[data-choice\\]'\\)[\\s\\S]*message: area\\.value\\.trim\\(\\)",
-        "paths": [
-          "skills/visual-companion/scripts/helper.js"
-        ],
-        "base": "repo",
-        "expect": "present"
+        "method": "manual",
+        "reason": "printenv CLAUDE_CODE_SESSION_ID matched the session's transcript file name under ~/.claude/projects/, checked 2026-12-03"
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:147:other:sent and send again labels",
+      "id": "skills/visual-companion/SKILL.md:64:other:vc prints Visual Companion url",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
-        "line": 147
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 64
       },
       "kind": "other",
-      "value": "sent and send again labels",
-      "quote": "The bar shows \"\u2713 Sent \u2013 Claude is working\" once the server has the send, and offers \"Send again\"",
-      "context": "button labels after a send",
+      "value": "vc prints Visual Companion url",
+      "quote": "`vc` prints `Visual Companion: <url>` and opens the browser itself",
       "verify": {
-        "method": "grep",
-        "pattern": "'\u2713 Sent \u2013 Claude is working'[\\s\\S]*'Send again'",
-        "paths": [
-          "skills/visual-companion/scripts/helper.js"
-        ],
-        "base": "repo",
-        "expect": "present"
+        "method": "manual",
+        "reason": "server/main.ts logs the URL and opens the browser; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:147:other:sent on server ack",
+      "id": "skills/visual-companion/SKILL.md:72:other:403 without key",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
-        "line": 147
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 72
       },
       "kind": "other",
-      "value": "sent on server ack",
-      "quote": "once the server has the send",
-      "context": "sent state only on the server's submit-ack",
+      "value": "403 without key",
+      "quote": "the server answers 403 without it (`server/http.ts`)",
       "verify": {
-        "method": "grep",
-        "pattern": "data\\.type === 'submit-ack'\\) setFooterState\\('sent'\\)",
-        "paths": [
-          "skills/visual-companion/scripts/helper.js"
-        ],
-        "base": "repo",
-        "expect": "present"
+        "method": "manual",
+        "reason": "server/http.ts rejects requests without the session key; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:163:other:helper pads body by footer height",
+      "id": "skills/visual-companion/SKILL.md:77:other:destroy-unattached is off",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
-        "line": 163
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 77
       },
       "kind": "other",
-      "value": "helper pads body by footer height",
-      "quote": "the helper pads `body` by its height",
-      "context": "body padding follows the footer height",
+      "value": "destroy-unattached is off",
+      "quote": "`destroy-unattached` is off",
+      "context": "the repo's tmux config never turns destroy-unattached on",
       "verify": {
         "method": "grep",
-        "pattern": "document\\.body\\.style\\.paddingBottom = footer\\.offsetHeight \\+ 'px'",
+        "pattern": "destroy-unattached",
         "paths": [
-          "skills/visual-companion/scripts/helper.js"
+          "tmux/**"
         ],
         "base": "repo",
-        "expect": "present"
+        "expect": "absent"
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:143:other:submit record fields",
+      "id": "skills/visual-companion/SKILL.md:78:other:settings.api-key.json token guard",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
-        "line": 143
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 78
       },
       "kind": "other",
-      "value": "submit record fields",
-      "quote": "{\"type\":\"submit\",\"choices\":[\"a\"],\"message\":\"A, but keep the header on one line\",\"screen\":\"layout-v2.html\",\"timestamp\":1706000120}",
-      "context": "fields of the submit record",
+      "value": "settings.api-key.json token guard",
+      "quote": "`vc` reads the subscription token from `~/.claude/settings.api-key.json` and refuses to start when Claude would bill an API key instead",
       "verify": {
-        "method": "grep",
-        "pattern": "type: 'submit',\\s*choices,\\s*message,\\s*screen: [^\\n]*\\n\\s*timestamp: Date\\.now\\(\\)",
-        "paths": [
-          "skills/visual-companion/scripts/server.cjs"
-        ],
-        "base": "repo",
-        "expect": "present"
+        "method": "manual",
+        "reason": "server/env.ts reads the token file and guards apiKeySource; server/hub.ts TOKEN_REJECTED sets the failed badge; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:145:other:footer off attribute",
+      "id": "skills/visual-companion/SKILL.md:79:cli_command:--permission-mode",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
-        "line": 145,
-        "also_lines": []
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 79
+      },
+      "kind": "cli_command",
+      "value": "--permission-mode",
+      "quote": "`vc --permission-mode default` asks before every tool your rules don't allow",
+      "verify": {
+        "method": "manual",
+        "reason": "server/args.ts parses --permission-mode; spike P10 shows it overrides defaultMode; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:83:path:prompt.md",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 83
+      },
+      "kind": "path",
+      "value": "prompt.md",
+      "quote": "The app's system prompt (`prompt.md`) carries the rules",
+      "verify": {
+        "method": "manual",
+        "reason": "prompt.md at the app root is the system prompt append; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:85:other:show_screen result fields",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 85
       },
       "kind": "other",
-      "value": "footer off attribute",
-      "quote": "carries `data-bs-footer=\"off\"` on any element, and the helper then shows no bar",
-      "context": "helper skips the footer on opted-out screens",
+      "value": "show_screen result fields",
+      "quote": "returns `{choices, fields, ranks, sliders, comments, message}`",
       "verify": {
-        "method": "grep",
-        "pattern": "querySelector\\('\\[data-bs-footer=\\\"off\\\"\\]'\\)\\) return;",
-        "paths": [
-          "skills/visual-companion/scripts/helper.js"
-        ],
-        "base": "repo",
-        "expect": "present"
+        "method": "manual",
+        "reason": "server/show-screen.ts result shape; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:109:other:result.json path",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 109
+      },
+      "kind": "other",
+      "value": "result.json path",
+      "quote": "`<artifact-dir>/.visual-companion/<app-session>/`, `server/session-files.ts`",
+      "verify": {
+        "method": "manual",
+        "reason": "server/session-files.ts writes result.json and events in the session folder; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/SKILL.md:110:other:IDLE_TIMEOUT_MS 4 hours",
+      "source": {
+        "file": "skills/visual-companion/SKILL.md",
+        "line": 110
+      },
+      "kind": "other",
+      "value": "IDLE_TIMEOUT_MS 4 hours",
+      "quote": "An unused app exits after 4 hours idle (`server/lifecycle.ts`)",
+      "verify": {
+        "method": "manual",
+        "reason": "server/lifecycle.ts IDLE_TIMEOUT_MS = 4 * 60 * 60 * 1000; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:7:symbol:screenDocument",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 7
+      },
+      "kind": "symbol",
+      "value": "screenDocument",
+      "quote": "The server wraps it in the frame (`server/http.ts` `screenDocument`)",
+      "verify": {
+        "method": "manual",
+        "reason": "server/http.ts screenDocument; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:7:symbol:screenHeaders",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 7
+      },
+      "kind": "symbol",
+      "value": "screenHeaders",
+      "quote": "with a nonce CSP (`server/auth.ts` `screenHeaders`)",
+      "verify": {
+        "method": "manual",
+        "reason": "server/auth.ts screenHeaders sets the nonce CSP; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:29:other:runtime state",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 29
+      },
+      "kind": "other",
+      "value": "runtime state",
+      "quote": "Each input comes back in the tool result (`web/src/screen-runtime/runtime.ts` `state`)",
+      "verify": {
+        "method": "manual",
+        "reason": "runtime.ts state collects choices, fields, ranks, sliders, comments; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:34:other:checkbox string booleans",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 34
+      },
+      "kind": "other",
+      "value": "checkbox string booleans",
+      "quote": "(`\"true\"`/`\"false\"` for checkboxes)",
+      "verify": {
+        "method": "manual",
+        "reason": "runtime.ts reports checkbox values as strings; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:39:symbol:cssName",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 39
+      },
+      "kind": "symbol",
+      "value": "cssName",
+      "quote": "Characters other than letters, digits, `_` and `-` become `_` (`runtime.ts` `cssName`)",
+      "verify": {
+        "method": "manual",
+        "reason": "runtime.ts cssName replaces [^A-Za-z0-9_-] with _; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:41:other:files route",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 41
+      },
+      "kind": "other",
+      "value": "files route",
+      "quote": "use `<img src=\"files/<name>.png\">` (`server/http.ts` files route)",
+      "verify": {
+        "method": "manual",
+        "reason": "server/http.ts serves the session content/ folder under files/; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:45:other:frame.css classes",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 45
+      },
+      "kind": "other",
+      "value": "frame.css classes",
+      "quote": "Defined in `web/src/screen-runtime/frame.css`:",
+      "verify": {
+        "method": "manual",
+        "reason": "frame.css defines the listed frame classes, .recommend and .recommended; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:56:other:show_screen statuses",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 56
+      },
+      "kind": "other",
+      "value": "show_screen statuses",
+      "quote": "`show_screen` returns `{status, file, result}` (`server/show-screen.ts`)",
+      "verify": {
+        "method": "manual",
+        "reason": "server/show-screen.ts returns sent, superseded or cancelled; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:61:other:result.json and events",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 61
+      },
+      "kind": "other",
+      "value": "result.json and events",
+      "quote": "and each click and comment to `events` in the same folder, one JSON line each (`server/session-files.ts`)",
+      "verify": {
+        "method": "manual",
+        "reason": "server/session-files.ts appends events as JSON lines; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:74:other:frame is light",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 74
+      },
+      "kind": "other",
+      "value": "frame is light",
+      "quote": "The frame is light (`frame.css` `body`)",
+      "verify": {
+        "method": "manual",
+        "reason": "frame.css body sets a light background, no prefers-color-scheme rule; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:76:other:vc-has-comments",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 76
+      },
+      "kind": "other",
+      "value": "vc-has-comments",
+      "quote": "(`frame.css` `body.vc-has-comments`)",
+      "verify": {
+        "method": "manual",
+        "reason": "frame.css body.vc-has-comments pads 244px right; runtime.ts toggles the class; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/visual-companion/references/screens.md:81:symbol:writeScreen",
+      "source": {
+        "file": "skills/visual-companion/references/screens.md",
+        "line": 81
+      },
+      "kind": "symbol",
+      "value": "writeScreen",
+      "quote": "the server refuses to overwrite a screen (`server/session-files.ts` `writeScreen`)",
+      "verify": {
+        "method": "manual",
+        "reason": "server/session-files.ts writeScreen opens with the exclusive-create flag; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/brainstorming/SKILL.md:254:path:skills/brainstorming/builder-check-prompt.md",
+      "source": {
+        "file": "skills/brainstorming/SKILL.md",
+        "line": 254
+      },
+      "kind": "path",
+      "value": "skills/brainstorming/builder-check-prompt.md",
+      "quote": "`builder-check-prompt.md` in this directory",
+      "verify": {
+        "method": "path_exists",
+        "path": "builder-check-prompt.md",
+        "base": "file_dir",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/brainstorming/SKILL.md:309:skill_ref:visual-companion",
+      "source": {
+        "file": "skills/brainstorming/SKILL.md",
+        "line": 309
+      },
+      "kind": "skill_ref",
+      "value": "visual-companion",
+      "quote": "Make the offer per `visual-companion` \u203a *The offer*",
+      "verify": {
+        "method": "skill_exists",
+        "name": "visual-companion"
+      }
+    },
+    {
+      "id": "skills/plan/SKILL.md:129:skill_ref:visual-companion",
+      "source": {
+        "file": "skills/plan/SKILL.md",
+        "line": 129
+      },
+      "kind": "skill_ref",
+      "value": "visual-companion",
+      "quote": "Every UI phase ends with `visual-companion` \u203a _Compare_",
+      "verify": {
+        "method": "skill_exists",
+        "name": "visual-companion"
       }
     }
   ]

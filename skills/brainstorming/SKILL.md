@@ -298,15 +298,16 @@ superpowers:writing-plans and no other skill.
 
 ## Visual Companion
 
-A browser tab or terminal previews for showing mockups, diagrams, and
-prototypes. It's a tool, not a mode: accepting it doesn't send every
-question to it.
+A browser app that continues this session, for showing mockups,
+diagrams, and prototypes. It's a tool, not a mode: accepting it doesn't
+send every question to it.
 
 **Offer it just-in-time.** Offer it the first time one of the moments
 above comes up, never upfront. The offer is its own message with nothing
-else in it:
+else in it.
 
-Make the offer per `visual-companion` › *The offer* (browser, terminal or decline).
+Make the offer per `visual-companion` › *The offer* (open the app or decline).
+A quick ASCII pick needs no app: AskUserQuestion with a `preview` per option.
 
 **Per question, ask: would they understand this better by seeing it?**
 Mockups, layouts, diagrams, and side-by-side designs go in the companion.

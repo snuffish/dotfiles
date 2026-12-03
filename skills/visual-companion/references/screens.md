@@ -1,179 +1,81 @@
 # Screens reference
 
-Content catalog for browser screens: fragment format, CSS classes, event format, design tips and file naming. Read when writing a screen for `visual-companion` › *The Loop*.
+Catalog for `show_screen` screens in the Visual Companion app: markup, frame classes, result and events format, readable screens and file naming. Read it when writing a screen inside the app (`visual-companion` › *Inside the app*). App code lives in `~/Projects/visual-companion`; paths below are relative to it. The app's system prompt (`prompt.md`) carries the short form of these rules.
 
-## Writing Content Fragments
+## Writing a screen
 
-Write just the content that goes inside the page. The server wraps it in the frame template automatically (header, theme CSS, connection status, and all interactive infrastructure).
-
-**Minimal example:**
+Pass a fragment to `mcp__vc__show_screen({file, html})`. The server wraps it in the frame (`server/http.ts` `screenDocument`) with the frame CSS and the screen runtime (`web/src/screen-runtime/`). Screens run in a sandboxed iframe with a nonce CSP (`server/auth.ts` `screenHeaders`), so a `<script>` or an `onclick` in your markup never runs: declare inputs with attributes and the runtime handles them.
 
 ```html
 <h2>Which layout works better?</h2>
 <p class="subtitle">Consider readability and visual hierarchy</p>
-
+<div class="recommend"><b>My recommendation: A.</b> One column reads faster on a laptop; it costs the sidebar shortcuts.</div>
 <div class="options">
-  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+  <div class="option" data-choice="a">
     <div class="letter">A</div>
-    <div class="content">
-      <h3>Single Column</h3>
-      <p>Clean, focused reading experience</p>
-    </div>
+    <div class="content"><h3>Single column <span class="recommended">Recommended</span></h3><p>Clean, focused reading</p></div>
   </div>
-  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+  <div class="option" data-choice="b">
     <div class="letter">B</div>
-    <div class="content">
-      <h3>Two Column</h3>
-      <p>Sidebar navigation with main content</p>
-    </div>
+    <div class="content"><h3>Two column</h3><p>Sidebar navigation with main content</p></div>
   </div>
 </div>
 ```
 
-That's it. No `<html>`, no CSS, no `<script>` tags needed. The server provides all of that.
+Every option screen carries a `.recommend` box (the pick, the reasons, the cost) and a `.recommended` badge on that option's title.
 
-## CSS Classes Available
+## Inputs
 
-The frame template provides these CSS classes for your content:
+Each input comes back in the tool result (`web/src/screen-runtime/runtime.ts` `state`):
 
-### Options (A/B/C choices)
+| Markup | Result |
+|---|---|
+| `data-choice="<value>"` inside `.options` or `.cards`; `data-multiselect` on the container for many | `choices`: selected values |
+| `<input name>`, `<select name>`, `<textarea name>`; `<input type="checkbox" role="switch" name>` is a toggle | `fields`: name → value (`"true"`/`"false"` for checkboxes) |
+| `<ol data-rank="<list>"><li data-item="<value>">…</li></ol>` (`data-item` defaults to the row text) | `ranks[<list>]`: values in the user's order; the runtime adds drag handles, numbers and Alt+↑/↓ |
+| `<input type="range" name min max value data-unit="px">` | `sliders`: name → number; the runtime shows the live value |
+| Any element (comment mode: the pane's **✎ Comment** button or C) | `comments`: `[{selector, note}]`; give important regions an `id` so selectors name them |
 
-```html
-<div class="options">
-  <div class="option" data-choice="a" onclick="toggleSelect(this)">
-    <div class="letter">A</div>
-    <div class="content">
-      <h3>Title</h3>
-      <p>Description</p>
-    </div>
-  </div>
-</div>
-```
+**Live mockups.** Sliders set `--<name>` (with unit) and `--<name>-n` (bare number) on the page, and rank rows set `--rank-<list>-<item>` to their position from 1, so styles can follow the inputs: `.wf-rail{width:var(--rail_width)}`. Characters other than letters, digits, `_` and `-` become `_` (`runtime.ts` `cssName`).
 
-**Multi-select:** Add `data-multiselect` to the container to let users select multiple options. Each click toggles the item's selected styling.
+**Images.** Save the file into the session's `content/` folder (`{{CONTENT_DIR}}` in the system prompt) and use `<img src="files/<name>.png">` (`server/http.ts` files route).
 
-```html
-<div class="options" data-multiselect>
-  <!-- same option markup — users can select/deselect multiple -->
-</div>
-```
+## Frame classes
 
-### Cards (visual designs)
+Defined in `web/src/screen-runtime/frame.css`:
 
-```html
-<div class="cards">
-  <div class="card" data-choice="design1" onclick="toggleSelect(this)">
-    <div class="card-image"><!-- mockup content --></div>
-    <div class="card-body">
-      <h3>Name</h3>
-      <p>Description</p>
-    </div>
-  </div>
-</div>
-```
+- Choices: `.option` inside `.options` (with `.letter`, `.content`); `.card` inside `.cards` (with `.card-image`, `.card-body`).
+- Mockups: `.mockup` (`.mockup-header`, `.mockup-body`), `.split` (side by side), `.pros-cons` (`.pros`, `.cons`), `.placeholder`.
+- Wireframe parts: `.mock-nav`, `.mock-sidebar`, `.mock-content`, `.mock-button`, `.mock-input`.
+- Text: `h2` page title, `h3` section heading, `.subtitle`, `.section`, `.label`.
+- Recommendation: `.recommend`, `.recommended`.
+- `vc-*` classes belong to the runtime.
 
-`.card-image` is a centred flex row with a 16/10 ratio (`scripts/frame-template.html`): give a block mockup `width:100%`, or override with `.card-image { display:block; aspect-ratio:auto }` for tall mockups with notes.
+## Result and events
 
-### Mockup container
+`show_screen` returns `{status, file, result}` (`server/show-screen.ts`):
 
-```html
-<div class="mockup">
-  <div class="mockup-header">Preview: Dashboard Layout</div>
-  <div class="mockup-body"><!-- your mockup HTML --></div>
-</div>
-```
+- `sent`: `result` is `{choices, fields, ranks, sliders, comments, message}`. `message` is the text the user typed in the composer; it binds like a chat message.
+- `superseded`: you showed another screen first. `cancelled`: the user left (tab closed past the grace period, or Back to CLI).
 
-### Split view (side-by-side)
+Each send is also written to `<artifact-dir>/.visual-companion/<app-session>/result.json`, and each click and comment to `events` in the same folder, one JSON line each (`server/session-files.ts`). The events show how the user got to the pick: clicks on other options first can reveal hesitation worth asking about.
 
-```html
-<div class="split">
-  <div class="mockup"><!-- left --></div>
-  <div class="mockup"><!-- right --></div>
-</div>
-```
+## Design tips
 
-### Pros/Cons
+- **Scale fidelity to the question**: wireframes for layout, polish for polish questions.
+- **Explain the question on each screen**: "Which layout feels more professional?", not "Pick one".
+- **2–4 options** per screen.
+- **Use real content when it matters**: placeholder text hides design problems.
+- **Mean every detail.** In a mockup that will be built, its labels, colours, icons and line counts become the build contract (`visual-companion` › *Mockups that will be built*): draw a detail only when you mean it, and label placeholders as placeholders.
 
-```html
-<div class="pros-cons">
-  <div class="pros"><h4>Pros</h4><ul><li>Benefit</li></ul></div>
-  <div class="cons"><h4>Cons</h4><ul><li>Drawback</li></ul></div>
-</div>
-```
+## Readable screens
 
-### Mock elements (wireframe building blocks)
+- **Prefix every class you define yourself** (`wf-`): a class named like a frame class gets the frame's style.
+- **Set colours explicitly** on your wireframe's wrapper: a background and a text colour. The frame is light (`frame.css` `body`); a dark wireframe needs its own colours.
+- **One full-page sketch per row.** Put sketches side by side only when each is narrower than about 450 px.
+- The comment list takes a column at the right edge while comments exist (`frame.css` `body.vc-has-comments`); leave that edge free of fixed elements.
 
-```html
-<div class="mock-nav">Logo | Home | About | Contact</div>
-<div style="display: flex;">
-  <div class="mock-sidebar">Navigation</div>
-  <div class="mock-content">Main content area</div>
-</div>
-<button class="mock-button">Action Button</button>
-<input class="mock-input" placeholder="Input field">
-<div class="placeholder">Placeholder area</div>
-```
+## File naming
 
-### Typography and sections
-
-- `h2` — page title
-- `h3` — section heading
-- `.subtitle` — secondary text below title
-- `.section` — content block with bottom margin
-- `.label` — small uppercase label text
-
-## Browser Events Format
-
-When the user clicks options in the browser, their interactions are recorded to `state_dir/events` (one JSON object per line). The file is cleared automatically when you push a new screen.
-
-```jsonl
-{"type":"click","choice":"a","text":"Option A - Simple Layout","timestamp":1706000101}
-{"type":"click","choice":"c","text":"Option C - Complex Grid","timestamp":1706000108}
-{"type":"click","choice":"b","text":"Option B - Hybrid","timestamp":1706000115}
-```
-
-The full event stream shows the user's exploration path — they may click multiple options before settling. The last `choice` event is typically the final selection, but the pattern of clicks can reveal hesitation or preferences worth asking about.
-
-If `state_dir/events` doesn't exist, the user didn't interact with the browser — use only their terminal text.
-
-## Submit Format
-
-The footer bar's **Send to Claude** (`scripts/helper.js`) sends the picks on the page (every `.selected[data-choice]`) and the trimmed message field. The server (`recordSubmit` in `scripts/server.cjs`) appends one line per send to `state_dir/submitted`, with the newest screen's file name:
-
-```jsonl
-{"type":"submit","choices":["a"],"message":"A, but keep the header on one line","screen":"layout-v2.html","timestamp":1706000120}
-```
-
-`wait-for-submit.sh` renames the file to `state_dir/submitted-<epoch>-<pid>.jsonl` before printing it, so each send wakes one wait and the renamed files keep the history. A screen that takes no answers (the waiting screen of *The Loop*, step 5) carries `data-bs-footer="off"` on any element, and the helper then shows no bar. `choices` is empty when nothing is selected, and `message` is empty when the field was left blank. The bar shows "✓ Sent – Claude is working" once the server has the send, and offers "Send again" as soon as the user edits the message or the picks.
-
-## Design Tips
-
-- **Scale fidelity to the question** — wireframes for layout, polish for polish questions
-- **Explain the question on each page** — "Which layout feels more professional?" not just "Pick one"
-- **Iterate before advancing** — if feedback changes current screen, write a new version
-- **2-4 options max** per screen
-- **Use real content when it matters** — for a photography portfolio, use actual images (Unsplash). Placeholder content obscures design issues.
-- **Keep mockups simple, but mean every detail.** Focus on layout and structure. In a mockup that will be built, the labels, colours, icons and line counts it shows become the build contract (SKILL.md › *Mockups that will be built*), so draw a detail only when you mean it, and label placeholders as placeholders.
-
-## Readable Screens
-
-The frame follows the OS theme (dark under `prefers-color-scheme: dark`) and styles some bare class names and elements itself. A light wireframe that relies on inheriting those styles comes out as dark text on a dark card.
-
-- **Prefix every class you define yourself** (`wf-`, or the screen's name). The frame classes in *CSS Classes Available* bring the frame's own colours with them. A wireframe class with the same name as one of these gets the frame's style: `.card`, `.cards`, `.card-image`, `.card-body`, `.option`, `.options`, `.selected`, `.mockup`, `.mockup-header`, `.mockup-body`, `.split`, `.section`, `.label`, `.placeholder`, `.pros`, `.cons`, `.mock-*`, `.header`, `.subtitle`, `.main`, `.status`, `.brand`.
-- **Leave the bottom edge to the footer bar.** It is fixed to the bottom of every screen, and the helper pads `body` by its height. Don't add a fixed bottom bar of your own, and don't use the ids `bs-footer*`.
-- **Set the colours explicitly** on the wireframe's wrapper: a background and a text colour (for example `#fff` and `#1d1d1f`). Headings, tables and plain text inside it inherit that colour. Frame-styled elements that you reuse (`.subtitle`, `.label`, `.option p`) set their own colour, so set theirs too.
-- **One sketch per row** when a sketch shows a whole page or tab. Put sketches side by side only when each is narrower than about 450 px. Three full-page sketches side by side shrink to unreadable text and run off the right edge.
-- **Check the screen before pointing the user at it.** Take a dark-theme screenshot of the URL and look at it:
-
-  ```bash
-  npx playwright screenshot --color-scheme=dark --viewport-size=1400,900 "<url with ?key=…>" <scratchpad>/screen.png
-  ```
-
-  Run it from a project that has Playwright installed (`npm --prefix <dir> exec -- playwright …`). Then read the PNG.
-
-## File Naming
-
-- Use semantic names: `platform.html`, `visual-style.html`, `layout.html`
-- Never reuse filenames — each screen must be a new file
-- For iterations: append version suffix like `layout-v2.html`, `layout-v3.html`
-- Server serves newest file by modification time
+- Semantic names: `platform.html`, `layout.html`; iterations `layout-v2.html`.
+- Never reuse a name: the server refuses to overwrite a screen (`server/session-files.ts` `writeScreen`).
