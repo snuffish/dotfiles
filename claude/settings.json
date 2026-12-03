@@ -31,7 +31,7 @@
       "~/.cache/agent-artifacts"
     ]
   },
-  "model": "opus",
+  "model": "claude-opus-5-5",
   "skillOverrides": {
     "find-skills": "off",
     "problem": "off",
