@@ -388,9 +388,16 @@ function _gw_list() {
     return out
   }
   # Agent locks ("claude-skill:<name> ticket:<id> started:<date> …") shrink to "🔒 <name> #<id> <date>"; dates older than 3 days turn red
-  function badge(l,    parts, i, k, skill, ticket, started, out) {
+  # A "session:<uuid>" token (the locking Claude session) is lifted out of the text and shown as a cyan "@<first 8>"
+  function badge(l,    parts, i, k, skill, ticket, started, out, sid, rest) {
     if (l == "") return ""
-    if (l !~ /^claude-skill:/) return "\033[33m🔒 " (length(l) > 40 ? substr(l, 1, 39) "…" : l) "\033[0m"
+    rest = l
+    if (match(l, /session:[^ ]+/)) {
+      sid = " \033[36m@" substr(l, RSTART + 8, 8) "\033[0m"
+      rest = substr(l, 1, RSTART - 1) substr(l, RSTART + RLENGTH)
+      gsub(/  +/, " ", rest); sub(/^ /, "", rest); sub(/ $/, "", rest)
+    }
+    if (l !~ /^claude-skill:/) return "\033[33m🔒" (rest != "" ? " " : "") (length(rest) > 40 ? substr(rest, 1, 39) "…" : rest) "\033[0m" sid
     k = split(l, parts, " ")
     for (i = 1; i <= k; i++) {
       if (parts[i] ~ /^claude-skill:/) skill = substr(parts[i], 14)
@@ -398,7 +405,7 @@ function _gw_list() {
       else if (parts[i] ~ /^started:/) started = substr(parts[i], 9)
     }
     out = "\033[33m🔒 " skill (ticket != "" ? " #" ticket : "") "\033[0m"
-    return out (started != "" ? " \033[" (started < stale ? "31" : "90") "m" started "\033[0m" : "")
+    return out (started != "" ? " \033[" (started < stale ? "31" : "90") "m" started "\033[0m" : "") sid
   }
   /^worktree / { flush(); dir = substr($0, 10); next }
   /^HEAD /     { head = substr($0, 6); next }
@@ -430,6 +437,23 @@ function _gw_list() {
     }
   }
   '
+}
+
+# gw preview header for lock reason $1: the locking Claude session's full ID, its title (last /rename) and when its
+# transcript was last written; prints nothing when the lock names no session
+function _gw_session() {
+  local re='session:([0-9a-f-]+)' id f title
+  [[ $1 =~ $re ]] || return 0
+  id=${BASH_REMATCH[1]}
+  f=$(find "$HOME/.claude/projects" -maxdepth 2 -name "$id.jsonl" -print -quit 2>/dev/null)
+  printf '\033[36msession %s\033[0m\n' "$id"
+  if [[ -z "$f" ]]; then
+    printf '\033[90m(no transcript on this machine)\033[0m\n\n'
+    return 0
+  fi
+  title=$(grep -o '"customTitle":"[^"]*"' "$f" | tail -n 1 | cut -d'"' -f4)
+  [[ -n "$title" ]] && printf '%s\n' "$title"
+  printf '\033[90mlast write %s\033[0m\n\n' "$(date -r "$f" '+%F %H:%M')"
 }
 
 # gw Ctrl-X: remove a worktree after confirmation through wt-rm (wt.bash), which refuses dirty, unpushed and live ones
@@ -499,8 +523,9 @@ function gw() {
   [[ -z "$*" && -n "$cur_pos" ]] && pos_bind=(--bind "load:pos($cur_pos)")
 
   # Two preview modes: status + per-file change stat + log, or the full diff (untracked files included)
-  # The path is hidden from the list, so both modes open with it dimmed
+  # The path is hidden from the list, so both modes open with it dimmed, then the locking session (_gw_session)
   local preview_path='printf "\033[90m%s\033[0m\n\n" {3};'
+  preview_path+=" bash -c 'source \"\$HOME/.terminal/git.bash\" && _gw_session \"\$1\"' _ {4};"
   local preview_status="$preview_path"' git -C {3} -c color.status=always status -sb; echo;'
   preview_status+=' git -C {3} diff HEAD --quiet 2>/dev/null || { git -C {3} diff HEAD --stat --color=always; echo; };'
   preview_status+=' git -C {3} log --oneline --color=always -n 20'
@@ -555,8 +580,11 @@ function gw() {
   wt_dir=$(printf '%s\n' "$wt_line" | cut -f3)
   cd -- "$wt_dir" || return $?
 
-  if [[ "$(printf '%s\n' "$wt_line" | cut -f4)" == claude-skill:* ]]; then
-    echo "gw: warning — an agent is working in this worktree; avoid checkout/stash/edits here" >&2
+  local wt_lock wt_sid
+  wt_lock=$(printf '%s\n' "$wt_line" | cut -f4)
+  wt_sid=$(printf '%s\n' "$wt_lock" | grep -oE 'session:[0-9a-f-]+' | cut -d: -f2)
+  if [[ "$wt_lock" == claude-skill:* || -n "$wt_sid" ]]; then
+    echo "gw: warning — an agent is working in this worktree${wt_sid:+ (session $wt_sid)}; avoid checkout/stash/edits here" >&2
   fi
 }
 
