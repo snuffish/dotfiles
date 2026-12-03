@@ -4,7 +4,6 @@ import type { Model } from '../types'
 export const MAX_RUNNING = 5
 const SLUG_MAX = 40
 const SKILL_NAME = /^[a-z0-9:_-]+$/
-const VERIFY_SKILLS: readonly string[] = ['spec-verification', 'verify-assumptions']
 
 /** Added to every brief: the parent, not the agent, runs outward writes after the user's go-ahead. */
 export const WRITE_RULE = [
@@ -36,19 +35,36 @@ export function frontmatterOf(text: string): Record<string, string> {
   return fields
 }
 
-const isReviewSkill = (name: string) => name.includes('review') || VERIFY_SKILLS.includes(name)
-
-/**
- * `--model` wins, then the agent file's `model:`, then a review or verify skill keeps the session model
- * (null: pass none, the engine falls back to `inherit`), else sonnet.
- */
-export function pickModel(flag: Model | null, fileModel: string | null, skill: string | null): string | null {
+/** `--model` wins, then the agent file's `model:`, else sonnet. */
+export function pickModel(flag: Model | null, fileModel: string | null): string {
   if (flag !== null) return flag
   if (fileModel !== null && fileModel !== '') return fileModel
-  if (skill !== null && isReviewSkill(skill)) return null
 
   return 'sonnet'
 }
+
+/** Added to the brief of an agent started without `--edits`; the `tool.check` hook enforces it. */
+export const READ_ONLY_RULE = [
+  '## Read-only',
+  '',
+  'You may not change files: Edit, Write and NotebookEdit are denied, so is starting another agent (Agent, Workflow), and so is any shell command the engine does not class as read-only (a build, a test run, a redirect, `git` writes). Describe each change you would make, with `path:line`, under _Open items_.',
+].join('\n')
+
+/** File tools, plus the tools that start another agent: a nested agent has its own id and would pass the gate. */
+const FILE_TOOLS: readonly string[] = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Agent', 'Task', 'Workflow']
+const SHELL_TOOLS: readonly string[] = ['Bash', 'PowerShell']
+
+export type ToolUse = { tool: string; op?: string; isReadOnly?: boolean }
+
+/** True for a call that may change files: a file tool, an `fs.write`, or a shell call the engine does not mark read-only. */
+export function isEditCall({ tool, op, isReadOnly }: ToolUse): boolean {
+  if (FILE_TOOLS.includes(tool) || op === 'fs.write') return true
+  const isShell = SHELL_TOOLS.includes(tool) || op === 'process.run' || op === 'process.spawn'
+
+  return isShell && isReadOnly !== true
+}
+
+export const DENY_REASON = '/subagent: this agent is read-only (started without --edits); report the change instead of making it'
 
 /** True when another agent may not start; `reserved` counts launches still waiting for the engine. */
 export const isCapFull = (running: number, reserved: number) => running + reserved >= MAX_RUNNING
@@ -73,13 +89,13 @@ export function afterRule(text: string): string {
   return body.trim()
 }
 
-export type PromptParts = { brief: string; context: string | null; task: string }
+export type PromptParts = { brief: string; context: string | null; mayEdit: boolean; task: string }
 
-/** The brief, the write rule, the worktree block when there is one, then `Task:` with the task last. */
-export function buildPrompt({ brief, context, task }: PromptParts): string {
+/** The brief, the write rule, the read-only rule without `--edits`, the worktree block when there is one, then `Task:` last. */
+export function buildPrompt({ brief, context, mayEdit, task }: PromptParts): string {
   const body = afterRule(brief).replace(/\n*Task:\s*$/, '')
 
-  return [body, WRITE_RULE, ...(context === null ? [] : [context]), `Task:\n${task}`].join('\n\n')
+  return [body, WRITE_RULE, ...(mayEdit ? [] : [READ_ONLY_RULE]), ...(context === null ? [] : [context]), `Task:\n${task}`].join('\n\n')
 }
 
 /** Said once under each own report: the main model otherwise reads it as noise. */
@@ -93,7 +109,7 @@ export const HANDLING_NOTE = [
 
 export const noteReport = (text: string) => `${text}\n\n${HANDLING_NOTE}`
 
-export type Launch = { model: string | null; where: string; mayDo: string }
+export type Launch = { model: string; where: string; mayDo: string }
 
 /** The one launch line for the toast. */
-export const launchLine = ({ model, where, mayDo }: Launch) => `subagent: ${model ?? 'session model'} · ${where} · ${mayDo}`
+export const launchLine = ({ model, where, mayDo }: Launch) => `subagent: ${model} · ${where} · ${mayDo}`
