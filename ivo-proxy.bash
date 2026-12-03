@@ -8,56 +8,14 @@ PROXY_PORT="9090"
 SSH_TUNNEL_KEY="$HOME/.ssh/gr_rsa"
 SSH_TUNNEL_TARGET="$GR_DOCKER01_SSH" # Set in .env.bash
 
-ivo-tunnel-pid() {
-  pgrep -f "ssh.*-D.*$PROXY_PORT.*$SSH_TUNNEL_TARGET" 2>/dev/null || lsof -nP -iTCP:"$PROXY_PORT" -sTCP:LISTEN 2>/dev/null | awk 'NR>1 {print $2}' | head -n1
-}
+# The fzf preview sources this file alone in a fresh bash, so load the shared helpers when missing
+if ! type ssh-tunnel-start >/dev/null 2>&1; then
+  source "$(dirname "$IVO_PROXY_SCRIPT")/utils/ssh-tunnel.bash"
+fi
 
-ivo-tunnel-start() {
-  local pid
-  pid=$(ivo-tunnel-pid)
-  if [ -n "$pid" ]; then
-    echo "SSH tunnel is already running (PID: $pid, port $PROXY_PORT)."
-    return 0
-  fi
-
-  echo "Starting SSH tunnel to $SSH_TUNNEL_TARGET on port $PROXY_PORT..."
-  ssh -f -N -D "$PROXY_PORT" -i "$SSH_TUNNEL_KEY" \
-    -o ExitOnForwardFailure=yes \
-    -o ServerAliveInterval=60 \
-    -o ServerAliveCountMax=3 \
-    "$SSH_TUNNEL_TARGET"
-
-  local exit_code=$?
-  if [ $exit_code -ne 0 ]; then
-    echo "Error: Failed to start SSH tunnel (exit code $exit_code)."
-    return $exit_code
-  fi
-
-  local waited=0
-  while [ $waited -lt 6 ]; do
-    pid=$(ivo-tunnel-pid)
-    if [ -n "$pid" ]; then
-      echo "SSH tunnel connected (PID: $pid)."
-      return 0
-    fi
-    sleep 0.5
-    waited=$((waited + 1))
-  done
-
-  echo "Warning: SSH tunnel started, but port $PROXY_PORT is not yet listening."
-}
-
-ivo-tunnel-stop() {
-  local pid
-  pid=$(ivo-tunnel-pid)
-  if [ -n "$pid" ]; then
-    echo "Stopping SSH tunnel (PID: $pid)..."
-    kill "$pid" 2>/dev/null || true
-    echo "SSH tunnel stopped."
-  else
-    echo "SSH tunnel is not running."
-  fi
-}
+ivo-tunnel-pid() { ssh-tunnel-pid "$PROXY_PORT" "$SSH_TUNNEL_TARGET"; }
+ivo-tunnel-start() { ssh-tunnel-start "$PROXY_PORT" "$SSH_TUNNEL_TARGET" "$SSH_TUNNEL_KEY"; }
+ivo-tunnel-stop() { ssh-tunnel-stop "$PROXY_PORT" "$SSH_TUNNEL_TARGET"; }
 
 proxy-on() {
   if ! ivo-tunnel-start; then

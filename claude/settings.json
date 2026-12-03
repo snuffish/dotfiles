@@ -401,7 +401,6 @@
     "csharp-lsp@claude-plugins-official": true,
     "engineering-advanced-skills@claude-code-skills": false,
     "engineering-skills@claude-code-skills": false,
-    "tanstack-ai@tanstack-ai": false,
     "mattpocock-skills@claude-plugins-official": false,
     "claude-mem@thedotmack": true,
     "cc-plugin-you-should-know@builtin": true,
