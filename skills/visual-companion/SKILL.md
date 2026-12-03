@@ -1,12 +1,12 @@
 ---
 name: visual-companion
-description: 'Shows mockups, diagrams and side-by-side options in a local browser tab or as ASCII previews in the terminal, records the pick, and checks a built UI against the agreed mockup. Offer it, never start it unasked, during design or plan work when seeing an option beats reading it. Use for /visual-companion, "show me", "mock it up", "side by side". Not for the design conversation itself (use /brainstorming) or writing a plan (use /plan).'
-argument-hint: "[browser|terminal] <what to show>"
+description: 'Shows mockups, diagrams and side-by-side options in the Visual Companion browser app, records the pick, and checks a built UI against the agreed mockup. Offer it, never start it unasked, during design or plan work when seeing an option beats reading it. Use for /visual-companion, "show me", "mock it up", "side by side". Not for the design conversation itself (use /brainstorming) or writing a plan (use /plan).'
+argument-hint: "<what to show>"
 ---
 
-# Visual Companion Guide
+# Visual Companion
 
-Companion for showing mockups, diagrams, and options in a browser tab or in the terminal.
+Launcher and rules for the Visual Companion app (`~/Projects/visual-companion`, command `vc`): a browser page on the Claude Agent SDK where the conversation goes on in a chat rail and screens appear in a pane beside it. Picks come back to Claude as tool results.
 
 ---
 
@@ -17,152 +17,75 @@ Paths are relative to this skill's real folder. Run `realpath` on the skill's ba
 Read these first:
 
 - `../_modules/core.md`
-- `../_modules/artifact-protocol.md`: resolves the artifact dir for `--project-dir`; writes no artifact
+- `../_modules/artifact-protocol.md`: resolves the artifact dir for the brief file; writes no artifact
 
 On-demand references (`references/`):
 
-- [references/screens.md](references/screens.md) — content fragments, CSS classes, events and submit format, design tips, file naming
+- [references/screens.md](references/screens.md): `show_screen` markup, frame classes, result and events format, readable screens, file naming
 
 ---
 
 ## The offer
 
-Never start a session unasked. Ask once with one AskUserQuestion: **browser**, **terminal**, or **decline**.
+Never start the app unasked. Ask once with one AskUserQuestion: **open the app** or **decline**.
 
-- Skip the question when the user typed a medium (`/visual-companion browser …`) or already said yes to a calling skill's offer.
+- Skip the question when the user typed `/visual-companion …` or already said yes to a calling skill's offer.
 - Declined → don't offer again this session unless the user raises it.
+- A quick pick needs no app: one AskUserQuestion with 2–4 single-select options, each with an ASCII mockup in `preview`.
 
 ## When to Use
 
-Decide per-question, not per-session. The test: **would the user understand this better by seeing it than reading it?**
+Decide per question, not per session. The test: **would the user understand this better by seeing it than reading it?**
 
 **Show it visually** when the content itself is visual:
 
-- **UI mockups** — wireframes, layouts, navigation structures, component designs
-- **Architecture diagrams** — system components, data flow, relationship maps
-- **Side-by-side visual comparisons** — comparing two layouts, two color schemes, two design directions
-- **Design polish** — when the question is about look and feel, spacing, visual hierarchy
-- **Spatial relationships** — state machines, flowcharts, entity relationships rendered as diagrams
+- **UI mockups**: wireframes, layouts, navigation structures, component designs
+- **Architecture diagrams**: system components, data flow, relationship maps
+- **Side-by-side visual comparisons**: two layouts, two colour schemes, two design directions
+- **Design polish**: look and feel, spacing, visual hierarchy
+- **Spatial relationships**: state machines, flowcharts, entity relationships as diagrams
 
 **Use plain chat** when the content is text or tabular:
 
-- **Requirements and scope questions** — "what does X mean?", "which features are in scope?"
-- **Conceptual A/B/C choices** — picking between approaches described in words
-- **Tradeoff lists** — pros/cons, comparison tables
-- **Technical decisions** — API design, data modeling, architectural approach selection
-- **Clarifying questions** — anything where the answer is words, not a visual preference
+- **Requirements and scope questions**: "what does X mean?", "which features are in scope?"
+- **Conceptual A/B/C choices**: approaches described in words
+- **Tradeoff lists**: pros/cons, comparison tables
+- **Technical decisions**: API design, data modelling, architectural approach
+- **Clarifying questions**: anything where the answer is words, not a visual preference
 
-A question *about* a UI topic is not automatically a visual question. "What kind of wizard do you want?" is conceptual — use chat. "Which of these wizard layouts feels right?" is visual — show it.
+A question *about* a UI topic is not automatically a visual question. "What kind of wizard do you want?" is conceptual: use chat. "Which of these wizard layouts feels right?" is visual: show it.
 
-## Terminal mode
+## Launch from the terminal
 
-No server. Each visual question is one AskUserQuestion:
+The app forks this CLI session (`vc --fork`), so the conversation, the plan and the files read so far carry over. Done when the user has the URL and knows the conversation now goes on in the browser.
 
-- 2–4 single-select options per question, each with an ASCII mockup in `preview` (monospace markdown).
-- `preview` works on single-select questions only; the tool adds "Other" itself; at most 4 questions per call.
-- Monospace only. When the question needs colour, fonts or clicks, suggest browser mode once.
-- The answer (plus any notes) is the pick.
-
-## Switching
-
-Change medium only when the user says so. Stop the server first when leaving browser mode (*Ending*).
-
-## How It Works (browser mode)
-
-The server watches a directory for HTML files and serves the newest one to the browser. You write HTML content to `screen_dir`, the user sees it in their browser and can click to select options. Selections are recorded to `state_dir/events`.
-
-Every screen, framed or full document, gets a fixed footer bar from `scripts/helper.js`: the current picks, an optional message field and a **Send to Claude** button (Ctrl+Enter in the field also sends). Pressing it is how the user tells you they are done with a screen. The server appends the send to `state_dir/submitted`, and `scripts/wait-for-submit.sh`, which you leave running in the background, exits and wakes you (*The Loop*).
-
-**Content fragments vs full documents:** If your HTML file starts with `<!DOCTYPE` or `<html`, the server serves it as-is (just injects the helper script). Otherwise, the server automatically wraps your content in the frame template — adding the header, CSS theme, connection status, and all interactive infrastructure. **Write content fragments by default** ([references/screens.md](references/screens.md)).
-
-## Starting a Session
-
-`scripts/` sits beside this SKILL.md; run every script as `<skill-dir>/scripts/<name>`, where `<skill-dir>` is this file's folder (never relative to the user's checkout).
-
-`--project-dir` is mandatory and is always the artifact dir (`artifact-protocol` › *Artifact directory*). Never omit it: the `/tmp` fallback deletes mockups on stop.
-
-```bash
-# Start AFTER the user picks browser mode. --open auto-opens their browser on
-# the first screen; --project-dir persists mockups and enables same-port restart.
-bash <skill-dir>/scripts/start-server.sh --project-dir <artifact-dir> --open
-
-# Returns: {"type":"server-started","port":52341,
-#           "url":"http://localhost:52341/?key=ab12…",
-#           "screen_dir":"<artifact-dir>/.visual-companion/12345-1706000000/content",
-#           "state_dir":"<artifact-dir>/.visual-companion/12345-1706000000/state"}
-```
-
-Save `screen_dir` and `state_dir` from the response, and `<session-dir>`, the folder that holds both (the JSON has no field for it). With `--open`, the browser opens itself when you push the first screen — you don't need to ask the user to open it, but still share the URL as a fallback (headless/remote setups won't auto-open).
-
-**The URL contains a session key (`?key=…`).** The server rejects any request
-without it, so always give the user the **complete** URL from the `url` field —
-never strip the query string, and never hand out a bare `http://host:port`. The
-key gates HTTP and WebSocket access so a stray browser tab or another machine on
-the network can't read the screens or inject events. After the first load the
-browser remembers the key via a cookie, so reloads and `/files/*` assets work
-without repeating it.
-
-**Finding connection info:** The server writes its startup JSON to `state_dir/server-info`. If you launched the server in the background and didn't capture stdout, read that file to get the URL and port. Session directories live under `<artifact-dir>/.visual-companion/`.
-
-**Launching the server by platform:**
-
-- **Claude Code:** default mode works — the script backgrounds the server itself. On Windows the script switches to foreground mode; use `run_in_background: true` on the Bash call, then read `state_dir/server-info` on the next turn.
-- **Codex:** reaps background processes; the script detects `CODEX_CI` and switches to foreground mode. Run it normally.
-- **Gemini CLI:** add `--foreground` and set `is_background: true` on the shell tool call.
-- **Copilot CLI:** add `--foreground` and start it with Copilot CLI's background shell mechanism (on Windows, call Git Bash's `bash.exe` from the PowerShell tool).
-- **Other environments:** the server must keep running across turns. If your environment reaps detached processes, use `--foreground` with your platform's background mechanism.
-
-If the URL is unreachable from your browser (common in remote/containerized setups), bind a non-loopback host:
-
-```bash
-bash <skill-dir>/scripts/start-server.sh \
-  --project-dir <artifact-dir> \
-  --host 0.0.0.0 \
-  --url-host localhost
-```
-
-Use `--url-host` to control what hostname is printed in the returned URL JSON.
-
-## The Loop
-
-1. **Check server is alive**, then **write HTML** to a new file in `screen_dir`:
-   - **Required: confirm the server is alive before referring to the URL or pushing a screen.** Check that `state_dir/server-info` exists and `state_dir/server-stopped` does not. If it has shut down, restart it with `start-server.sh` using the **same `--project-dir`**. Every start creates a new session dir: take `url`, `screen_dir`, `state_dir` and `<session-dir>` from the restart's JSON, drop the old ones, push the current screen again as a new file, and start a new wait on the new `state_dir` (step 2). The port and key usually carry over, so the open tab reconnects. The server auto-exits after 4 hours idle (configurable with `--idle-timeout-minutes`).
-   - Use semantic filenames and never reuse one ([references/screens.md](references/screens.md) › *File Naming*)
-   - Use your file-creation tool — **never use cat/heredoc** (dumps noise into terminal)
-   - Server automatically serves the newest file
-   - Prefix the classes you define yourself, and take a dark-theme screenshot of the page before step 2 ([references/screens.md](references/screens.md) › *Readable Screens*)
-
-2. **Start the wait, tell the user what to expect, and end your turn:**
-   - Unless a wait from an earlier step is still running, start one in the background:
+1. Check the launcher with `command -v vc`. Missing: tell the user to run `~/Projects/visual-companion/install.sh` once on this machine (it builds the app and links `~/.local/bin/vc`; `README.md` there), and stop.
+2. Write the brief, what to show and why, to `<artifact-dir>/vc-brief-<topic>.md`. `vc --brief` takes a file path as well as text (`server/args.ts` `readBrief`), which spares the shell quoting.
+3. Start it where it outlives this session. `CLAUDE_CODE_SESSION_ID` is this session's id (the name of its transcript under `~/.claude/projects/`); `vc` prints `Visual Companion: <url>` and opens the browser itself.
+   - Inside tmux (`printenv TMUX` prints a value), open a window in the current tmux session. It prints the pane id; read the URL with `tmux capture-pane -p -t <pane-id>`:
 
      ```bash
-     bash <skill-dir>/scripts/wait-for-submit.sh <state_dir>
+     tmux new-window -d -P -F "#{pane_id}" -n vc vc --fork "$CLAUDE_CODE_SESSION_ID" --brief <brief-file>
      ```
 
-     Claude Code: `run_in_background: true`; its exit re-invokes you. Other hosts: their background mechanism; with none, run it in the foreground as the last call of the turn. Keep one wait per session.
-   - Remind them of the URL (every step, not just first)
-   - Give a brief text summary of what's on screen (e.g., "Showing 3 layout options for the homepage")
-   - Tell them how to answer: "Pick an option if you like, add a note in the bar at the bottom, and press **Send to Claude**. You can also reply here."
+   - Outside tmux, run `vc --fork "$CLAUDE_CODE_SESSION_ID" --brief <brief-file>` with `run_in_background: true` and read the URL from its output. The app then lives only as long as this CLI session and its background jobs: say so to the user.
+4. Give the user the **complete** URL: its `?key=` is the session key, and the server answers 403 without it (`server/http.ts`).
+5. Tell the user the conversation continues in the browser and this terminal session is now the older copy: continue there, not here. **⟲ Back to CLI** in the app ends it and shows the `claude --resume <id>` command that picks up the app's conversation. End your turn.
 
-3. **When the wait exits, or the user writes in the terminal:**
-   - Exit 0: its output is one JSON line per send, with `choices`, `message` and `screen` ([references/screens.md](references/screens.md) › *Submit Format*). `choices` is the pick, `message` is the user's feedback, as binding as a terminal message. Several lines mean several sends: the last one wins, read the earlier ones for context. A line whose `screen` is not the screen you just pushed answers an earlier screen: read it as context, and start a new wait for this one.
-   - Exit 2 (`server-stopped`): the server is gone. Restart it per step 1 before the next screen.
-   - Exit 3 (`timeout`, 4 hours by default, `--timeout-minutes N`): say so in chat and wait for the terminal.
-   - The user wrote in the terminal instead: that message is the feedback; the wait keeps running and serves the next screen.
-   - Read `state_dir/events` too if it exists ([references/screens.md](references/screens.md) › *Browser Events Format*): the clicks before the send show how the user got to the pick.
+Gotchas:
 
-4. **Iterate or advance** — if feedback changes current screen, write a new file (e.g., `layout-v2.html`). Only move to the next question when the current step is validated.
+- Open a window in the current tmux session. A separate detached session started from a Claude session vanished within two minutes with its process, before printing anything (2026-12-03, cause not found; `destroy-unattached` is off); a window in the attached session kept running.
+- `vc` reads the subscription token from `~/.claude/settings.api-key.json` and refuses to start when Claude would bill an API key instead; a rejected token shows as a failed badge with the fix (`server/env.ts`, `server/hub.ts`).
+- Your settings' `defaultMode` applies in the app as in the CLI. `vc --permission-mode default` asks before every tool your rules don't allow, as approval cards in the chat rail.
 
-5. **Unload when returning to terminal** — when the next step doesn't need the browser, stop the running wait (Claude Code: `TaskStop`) and push a waiting screen to clear the stale content:
+## Inside the app
 
-   ```html
-   <!-- filename: waiting.html (or waiting-2.html, etc.) -->
-   <div data-bs-footer="off" style="display:flex;align-items:center;justify-content:center;min-height:60vh">
-     <p class="subtitle">Continuing in terminal...</p>
-   </div>
-   ```
+When `mcp__vc__show_screen` is among your tools, you are the app's agent: show screens directly, never launch `vc` again. The app's system prompt (`prompt.md`) carries the rules; read [references/screens.md](references/screens.md) before your first screen; it is the full catalog.
 
-6. Repeat until done.
+- `show_screen({file, html})` blocks until the user presses **Send to Claude** and returns `{choices, fields, ranks, sliders, comments, message}`. `message` binds like a chat message.
+- Before each screen, say in one line what is on it. Use a new file name each time (`layout-v2.html`).
+- Every option screen carries a recommendation box and a "Recommended" badge.
+- Iterate on the current screen until it is validated, then move to the next question.
 
 ## Mockups that will be built
 
@@ -174,27 +97,16 @@ When a pick will become code, the build must look like the mockup, not like a pa
 
 ## Compare (after building)
 
-Run this at the end of any UI phase whose plan or design names an agreed mockup, even when the building session never started a companion session itself. If no server is running, start one in the medium the plan names. The plan's Compare step counts as the user's request, so skip the offer question.
+Run this at the end of any UI phase whose plan or design names an agreed mockup, even when the building session never opened the app itself. The plan's Compare step counts as the user's request, so skip the offer question. From the terminal, launch the app (*Launch from the terminal*) with a brief naming the plan, the mockup and the running page; the steps below run inside the app.
 
-1. Bring the running page to the state the mockup shows, using the same data, tab and open popover. Then screenshot it in the light theme, and also in the dark theme when the app has one.
-2. Push a `compare-<screen>.html` screen. Put the mockup on the left: paste the agreed screen's markup and `<style>` into the page. Do not use an `<iframe>`: the server sends `X-Frame-Options: DENY` and `frame-ancestors 'none'`, so the frame stays blank. Put the screenshot on the right: save the PNG into `screen_dir` and show it with `<img src="/files/<name>.png">`. Below them, show the build contract with a ✓ or ✗ on every row, judged element by element: label text, dark or light, icon or text, number of lines. Then start the wait and end your turn (*The Loop*, step 2).
-3. Fix every ✗, or list it as an open question if fixing it needs a decision. Then push the compare screen again.
-4. The phase is done when the user approves the compare screen, by a send from the footer or in the terminal. Report done only then, and name any row they accepted as a ✗.
+1. Bring the running page to the state the mockup shows, using the same data, tab and open popover. Then screenshot it in the light theme, and also in the dark theme when the app has one. Save the PNGs into the session's `content/` folder.
+2. Show a `compare-<screen>.html` screen: the mockup on the left (paste the agreed screen's markup and `<style>`, or its screenshot), the build's screenshot on the right with `<img src="files/<name>.png">`, and below them the build contract with a ✓ or ✗ on every row, judged element by element: label text, dark or light, icon or text, number of lines.
+3. Fix every ✗, or list it as an open question if fixing it needs a decision. Then show the compare screen again under a new name.
+4. The phase is done when the user approves the compare screen. Report done only then, and name any row they accepted as a ✗.
 
 ## Ending
 
-1. State the pick in chat. In browser mode, add the paths of the screen and of the `state_dir/submitted-*.jsonl` file (or `state_dir/events`) it came from. If the pick will be built, write the build contract too (*Mockups that will be built*, step 2).
-2. Browser mode only: stop the server. A wait still running then exits 2; that exit needs no action.
+1. State the pick in chat with the screen's file name and the path of `result.json` (`<artifact-dir>/.visual-companion/<app-session>/`, `server/session-files.ts`). If the pick will be built, write the build contract too (*Mockups that will be built*, step 2).
+2. The user leaves with **⟲ Back to CLI**, which denies waiting approvals, cancels a waiting screen and shows the resume command; the server then exits. An unused app exits after 4 hours idle (`server/lifecycle.ts`).
 
-   ```bash
-   bash <skill-dir>/scripts/stop-server.sh <session-dir>
-   ```
-
-In browser mode, mockups stay in `<artifact-dir>/.visual-companion/` for later reference. This skill writes no artifact; a calling skill records the decision.
-
-## Reference
-
-- Screen catalog: [references/screens.md](references/screens.md)
-- Frame template (CSS reference): `scripts/frame-template.html`
-- Helper script (client-side, footer bar included): `scripts/helper.js`
-- Wait for a send: `scripts/wait-for-submit.sh`
+Mockups stay in `<artifact-dir>/.visual-companion/` for later reference. This skill writes no artifact; a calling skill records the decision.
