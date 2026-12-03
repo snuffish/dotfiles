@@ -1,7 +1,21 @@
 import { expect, mock, test } from 'claude-code/testing'
 
 import { parseArgs, USAGE } from '../hooks/parse'
-import { afterRule, buildPrompt, frontmatterOf, HANDLING_NOTE, isCapFull, noteReport, pickModel, skillOf, slugOf, WRITE_RULE } from '../hooks/plan'
+import {
+  afterRule,
+  buildPrompt,
+  DENY_REASON,
+  frontmatterOf,
+  HANDLING_NOTE,
+  isCapFull,
+  isEditCall,
+  noteReport,
+  pickModel,
+  READ_ONLY_RULE,
+  skillOf,
+  slugOf,
+  WRITE_RULE,
+} from '../hooks/plan'
 import { agentFile, BRIEF, BRIEF_PATH, fail, HOME, ok, SESSION, skillText } from './fixture'
 
 type Body = Extract<Parameters<typeof test>[1], (...args: any[]) => unknown>
@@ -18,10 +32,12 @@ type Arrange = {
   spawns?: ({ agentId: string } | { deny: string })[]
   /** Agent ids the mod already tracks (the kit's spawn answer carries none). */
   running?: string[]
+  /** Of those, the ones started without `--edits`. */
+  readOnly?: string[]
 }
 
-function arrange(on: On, { files = {}, git = {}, spawns = [{ agentId: 'agent-1' }], running = [] }: Arrange = {}) {
-  const held = { running }
+function arrange(on: On, { files = {}, git = {}, spawns = [{ agentId: 'agent-1' }], running = [], readOnly = [] }: Arrange = {}) {
+  const held: Record<string, string[]> = { running, readOnly }
   const toasts: string[] = []
   const spawned: Record<string, unknown>[] = []
   const ran: string[] = []
@@ -40,9 +56,12 @@ function arrange(on: On, { files = {}, git = {}, spawns = [{ agentId: 'agent-1' 
   })
   // Nothing beneath the mod answers a report; a foreign one comes back as the mod passed it.
   on('agent.report', (_$, e) => ({ text: (e as { text: string }).text }) as never)
-  on('state.get', () => ({ value: { value: held.running } }) as never)
+  // Nothing beneath the mod answers a tool check; whatever reaches here is allowed.
+  on('tool.check', () => ({ decision: 'allow' }) as never)
+  on('state.get', (_$, e) => ({ value: { value: held[(e as unknown as { key: string }).key] ?? [] } }) as never)
   on('state.set', (_$, e) => {
-    held.running = (e as unknown as { value: string[] }).value
+    const { key, value } = e as unknown as { key: string; value: string[] }
+    held[key] = value
 
     return { value: undefined } as never
   })
@@ -68,11 +87,14 @@ const run = ($: Kit, args: string) => $.command.run({ command: 'subagent', args 
 // ---- parse -----------------------------------------------------------------
 
 test('parseArgs takes the flags off the front and keeps the task verbatim', () => {
-  expect(parseArgs('--wt --model opus @~/a.md fix  the thing --wt')).toEqual({
-    value: { model: 'opus', isWorktree: true, agentFile: '~/a.md', task: 'fix  the thing --wt' },
+  expect(parseArgs('--wt --edits --model opus @~/a.md fix  the thing --edits')).toEqual({
+    value: { model: 'opus', isWorktree: true, mayEdit: true, agentFile: '~/a.md', task: 'fix  the thing --edits' },
     error: null,
   })
-  expect(parseArgs('/explain x')).toEqual({ value: { model: null, isWorktree: false, agentFile: null, task: '/explain x' }, error: null })
+  expect(parseArgs('/explain x')).toEqual({
+    value: { model: null, isWorktree: false, mayEdit: false, agentFile: null, task: '/explain x' },
+    error: null,
+  })
 })
 
 test('parseArgs gives the usage for an empty task and refuses an unknown model', () => {
@@ -84,14 +106,24 @@ test('parseArgs gives the usage for an empty task and refuses an unknown model',
 
 // ---- pure rules ------------------------------------------------------------
 
-test('the model pick follows --model, the agent file, the review rule, then sonnet', () => {
-  expect(pickModel('haiku', 'opus', 'code-review')).toBe('haiku')
-  expect(pickModel(null, 'opus', 'code-review')).toBe('opus')
-  expect(pickModel(null, null, 'code-review')).toBeNull()
-  expect(pickModel(null, null, 'verify-assumptions')).toBeNull()
-  expect(pickModel(null, null, 'spec-verification')).toBeNull()
-  expect(pickModel(null, null, 'explain')).toBe('sonnet')
-  expect(pickModel(null, null, null)).toBe('sonnet')
+test('the model pick follows --model, then the agent file, else sonnet', () => {
+  expect(pickModel('haiku', 'opus')).toBe('haiku')
+  expect(pickModel(null, 'opus')).toBe('opus')
+  expect(pickModel(null, '')).toBe('sonnet')
+  expect(pickModel(null, null)).toBe('sonnet')
+})
+
+test('an edit call is a file tool, an fs.write, or a shell call the engine does not mark read-only', () => {
+  expect(isEditCall({ tool: 'Edit' })).toBe(true)
+  expect(isEditCall({ tool: 'Write' })).toBe(true)
+  expect(isEditCall({ tool: 'NotebookEdit' })).toBe(true)
+  expect(isEditCall({ tool: 'Agent' })).toBe(true)
+  expect(isEditCall({ tool: 'Workflow' })).toBe(true)
+  expect(isEditCall({ tool: 'mcp__x__save', op: 'fs.write' })).toBe(true)
+  expect(isEditCall({ tool: 'Bash' })).toBe(true)
+  expect(isEditCall({ tool: 'Bash', isReadOnly: true })).toBe(false)
+  expect(isEditCall({ tool: 'Read', op: 'fs.read', isReadOnly: true })).toBe(false)
+  expect(isEditCall({ tool: 'Grep' })).toBe(false)
 })
 
 test('a skill name is read from the task and checked before any path is built', () => {
@@ -109,14 +141,16 @@ test('the slug is [a-z0-9-], at most 40 characters, and never empty', () => {
   expect(slugOf('a'.repeat(39) + '!!b')).toMatch(/^[a-z0-9-]+$/)
 })
 
-test('the prompt drops the brief header, adds the write rule before Task: and keeps the task last', () => {
-  const prompt = buildPrompt({ brief: BRIEF, context: '[worktree-context]\nrepo-root=/w', task: 'do $(x); y' })
+test('the prompt drops the brief header, adds the write and read-only rules before Task: and keeps the task last', () => {
+  const prompt = buildPrompt({ brief: BRIEF, context: '[worktree-context]\nrepo-root=/w', mayEdit: false, task: 'do $(x); y' })
   expect(prompt).not.toContain('Standing brief')
   expect(prompt).not.toContain('\n---\n')
   expect(prompt.indexOf(WRITE_RULE)).toBeGreaterThan(prompt.indexOf('You are a sub-agent'))
-  expect(prompt.indexOf('[worktree-context]')).toBeGreaterThan(prompt.indexOf(WRITE_RULE))
+  expect(prompt.indexOf(READ_ONLY_RULE)).toBeGreaterThan(prompt.indexOf(WRITE_RULE))
+  expect(prompt.indexOf('[worktree-context]')).toBeGreaterThan(prompt.indexOf(READ_ONLY_RULE))
   expect(prompt.endsWith('Task:\ndo $(x); y')).toBe(true)
   expect(afterRule(BRIEF)).toContain('You are a sub-agent')
+  expect(buildPrompt({ brief: BRIEF, context: null, mayEdit: true, task: 'x' })).not.toContain(READ_ONLY_RULE)
 })
 
 test('frontmatter reads quoted and plain values and stops at the second rule', () => {
@@ -140,21 +174,43 @@ test('an empty task toasts the usage and spawns nothing', async ($, on) => {
   expect(spawned).toHaveLength(0)
 })
 
-test('a plain task launches on sonnet in place with the brief and the write rule', async ($, on) => {
+test('a plain task launches read-only on sonnet in place with the brief and both rules', async ($, on) => {
   const { toasts, spawned } = arrange(on)
   expect(await run($, 'list the files')).toEqual({})
   expect(spawned).toHaveLength(1)
   expect(spawned[0]).toMatchObject({ model: 'sonnet', description: 'list the files' })
   expect(spawned[0]).not.toHaveProperty('cwd')
   expect(String(spawned[0]?.prompt)).toContain(WRITE_RULE)
+  expect(String(spawned[0]?.prompt)).toContain(READ_ONLY_RULE)
   expect(String(spawned[0]?.prompt).endsWith('Task:\nlist the files')).toBe(true)
-  expect(toasts[0]).toContain('sonnet · in place')
+  expect(toasts[0]).toContain('sonnet · in place · read-only')
 })
 
-test('a review skill passes no model, so the session model runs', async ($, on) => {
-  const { spawned } = arrange(on, { files: { [`${HOME}/.claude/skills/code-review/SKILL.md`]: skillText(false) } })
+test('--edits drops the read-only rule; --model still wins over the sonnet default', async ($, on) => {
+  const { toasts, spawned } = arrange(on, { files: { [`${HOME}/.claude/skills/code-review/SKILL.md`]: skillText(false) } })
+  await run($, '--edits fix the typo')
   await run($, '/code-review 123')
-  expect(spawned[0]).not.toHaveProperty('model')
+  await run($, '--model opus /code-review 123')
+  expect(String(spawned[0]?.prompt)).not.toContain(READ_ONLY_RULE)
+  expect(toasts[0]).toContain('sonnet · in place · may edit')
+  expect(spawned[1]).toMatchObject({ model: 'sonnet' })
+  expect(spawned[2]).toMatchObject({ model: 'opus' })
+})
+
+test('a read-only agent is denied file-changing calls; an --edits agent and the main session are not', async ($, on) => {
+  arrange(on, { running: ['ro', 'rw'], readOnly: ['ro'] })
+  const check = (agentId: string | undefined, tool: string, isReadOnly?: true) =>
+    $.tool.check({ tool, input: {}, tool_use_id: 't', ...(agentId === undefined ? {} : { agentId }), ...(isReadOnly ? { isReadOnly } : {}) } as never)
+  expect(await check('ro', 'Edit')).toMatchObject({ decision: 'deny', reason: DENY_REASON })
+  expect(await check('ro', 'Write')).toMatchObject({ decision: 'deny' })
+  expect(await check('ro', 'Bash')).toMatchObject({ decision: 'deny' })
+  expect(await check('ro', 'Bash', true)).toMatchObject({ decision: 'allow' })
+  expect(await check('ro', 'Read', true)).toMatchObject({ decision: 'allow' })
+  expect(await check('rw', 'Edit')).toMatchObject({ decision: 'allow' })
+  expect(await check(undefined, 'Edit')).toMatchObject({ decision: 'allow' })
+  // A report frees the agent: its id no longer gates anything.
+  await $.agent.report({ agentId: 'ro', subagentType: 'general-purpose', status: 'completed', text: 'x' } as never)
+  expect(await check('ro', 'Edit')).toMatchObject({ decision: 'allow' })
 })
 
 test('a user-only skill is refused and spawns nothing', async ($, on) => {

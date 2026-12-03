@@ -5,6 +5,8 @@ import { buildPrompt, frontmatterOf, isCapFull, launchLine, pickModel, skillOf, 
 
 /** Agents this mod started and has not seen report; the report hook frees a slot. */
 const RUNNING = { plugin: 'subagent', key: 'running' } as const
+/** The running agents started without `--edits`; the `tool.check` hook denies their file-changing calls. */
+const READ_ONLY = { plugin: 'subagent', key: 'readOnly' } as const
 /** Launches that passed the cap check and wait for the engine; counted so two quick commands cannot both pass. */
 let reserved = 0
 
@@ -12,20 +14,33 @@ async function idsOf($: EngineInterface): Promise<string[]> {
   return ((await $.state.get(RUNNING)).value ?? []) as string[]
 }
 
+async function readOnlyIds($: EngineInterface): Promise<string[]> {
+  return ((await $.state.get(READ_ONLY)).value ?? []) as string[]
+}
+
 export async function isOwn($: EngineInterface, agentId: string): Promise<boolean> {
   return (await idsOf($)).includes(agentId)
 }
 
-/** Takes the agent off the list; true when it was one of ours. */
+/** True for an agent this mod started without `--edits` that has not reported yet. */
+export async function isReadOnlyAgent($: EngineInterface, agentId: string): Promise<boolean> {
+  return (await readOnlyIds($)).includes(agentId)
+}
+
+/** Takes the agent off both lists; true when it was one of ours. */
 export async function forget($: EngineInterface, agentId: string): Promise<boolean> {
   const ids = await idsOf($)
   if (!ids.includes(agentId)) return false
   await $.state.set(RUNNING, ids.filter(one => one !== agentId))
+  const readOnly = await readOnlyIds($)
+  if (readOnly.includes(agentId)) await $.state.set(READ_ONLY, readOnly.filter(one => one !== agentId))
 
   return true
 }
 
-async function track($: EngineInterface, agentId: string) {
+async function track($: EngineInterface, agentId: string, mayEdit: boolean) {
+  // Read-only first: the agent's first tool call must already find it on the list.
+  if (!mayEdit) await $.state.set(READ_ONLY, [...(await readOnlyIds($)), agentId])
   await $.state.set(RUNNING, [...(await idsOf($)), agentId])
 }
 
@@ -98,7 +113,7 @@ async function dropTree($: EngineInterface, tree: Tree) {
   await git($, ['-C', repo, 'branch', '-d', tree.branch])
 }
 
-type Checked = { skill: string | null; fileName: string | null; fileModel: string | null; note: string | null } | string
+type Checked = { fileName: string | null; fileModel: string | null; note: string | null } | string
 
 /** Refuses a user-only `/skill` and an agent file with no `name:`; an unknown skill launches with a note. */
 async function check($: EngineInterface, home: string, task: string, agentFile: string | null): Promise<Checked> {
@@ -121,14 +136,14 @@ async function check($: EngineInterface, home: string, task: string, agentFile: 
     fileModel = fields.model ?? null
   }
 
-  return { skill: skill?.name ?? null, fileName, fileModel, note }
+  return { fileName, fileModel, note }
 }
 
 /** `/subagent <line>`: validate, take a slot, make the tree, spawn; every refusal is a toast and no model turn. */
 export async function launch($: EngineInterface, line: string) {
   const parsed = parseArgs(line)
   if (parsed.error !== null) return refuse($, parsed.error)
-  const { model, isWorktree, agentFile, task } = parsed.value
+  const { model, isWorktree, mayEdit, agentFile, task } = parsed.value
   if (isCapFull((await idsOf($)).length, reserved)) return refuse($, 'five agents are running; wait for one to finish')
   reserved += 1
   let tree: Tree | null = null
@@ -149,12 +164,12 @@ export async function launch($: EngineInterface, line: string) {
       if (typeof made === 'string') return await refuse($, made)
       tree = made
     }
-    const picked = pickModel(model, checked.fileModel, checked.skill)
-    const prompt = buildPrompt({ brief, context: tree?.context ?? null, task })
+    const picked = pickModel(model, checked.fileModel)
+    const prompt = buildPrompt({ brief, context: tree?.context ?? null, mayEdit, task })
     const got = await $.agent.spawn({
       prompt,
       description: task.slice(0, 60),
-      ...(picked === null ? {} : { model: picked }),
+      model: picked,
       ...(checked.fileName === null ? {} : { subagentType: checked.fileName }),
       ...(tree === null ? {} : { cwd: tree.dir }),
     })
@@ -165,9 +180,9 @@ export async function launch($: EngineInterface, line: string) {
       return await refuse($, `the engine refused the agent: ${String(got.deny).slice(0, 120)}`)
     }
     // Without an id the agent still runs; only its slot and its handling note are lost.
-    if (typeof got.agentId === 'string') await track($, got.agentId)
+    if (typeof got.agentId === 'string') await track($, got.agentId, mayEdit)
     const where = tree === null ? 'in place' : `worktree ${tree.dir}`
-    const mayDo = tree === null ? 'edits only if the task says so' : 'edits in the worktree'
+    const mayDo = !mayEdit ? 'read-only' : tree === null ? 'may edit' : 'may edit in the worktree'
     await $.ui.toast(`${launchLine({ model: picked, where, mayDo })}${checked.note === null ? '' : ` · ${checked.note}`}`)
 
     return {}
