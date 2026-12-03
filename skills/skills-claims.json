@@ -4537,7 +4537,7 @@
       },
       "kind": "skill_ref",
       "value": "investigate",
-      "quote": "ings`, `grill-me`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `no-wt`, `on-snuffish-mac`, `on-",
+      "quote": "ings`, `grill-me`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `message-session`, `no-wt`, `on-snuffish-mac`, `on-",
       "verify": {
         "method": "skill_exists",
         "name": "investigate",
@@ -5009,7 +5009,7 @@
       },
       "kind": "skill_ref",
       "value": "insights",
-      "quote": "ll-me`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `no-w",
+      "quote": "ll-me`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `mess",
       "verify": {
         "method": "skill_exists",
         "name": "insights",
@@ -23882,7 +23882,7 @@
       },
       "kind": "skill_ref",
       "value": "artifacts",
-      "quote": "neral (top level) | Command | 64 | `analyze-personal-feedback`, `artifacts`, `brainstorming`, `branch-cleanup`, `bypass`, `clean`, `code-doc",
+      "quote": "neral (top level) | Command | 65 | `analyze-personal-feedback`, `artifacts`, `brainstorming`, `branch-cleanup`, `bypass`, `clean`, `code-doc",
       "verify": {
         "method": "skill_exists",
         "name": "artifacts",
@@ -23897,7 +23897,7 @@
       },
       "kind": "skill_ref",
       "value": "manual-testing",
-      "quote": "`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `o",
+      "quote": "`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `message-session`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `o",
       "verify": {
         "method": "skill_exists",
         "name": "manual-testing",
@@ -23912,7 +23912,7 @@
       },
       "kind": "skill_ref",
       "value": "no-wt",
-      "quote": "`implement-feature`, `insights`, `investigate`, `manual-testing`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `par",
+      "quote": "`implement-feature`, `insights`, `investigate`, `manual-testing`, `message-session`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `par",
       "verify": {
         "method": "skill_exists",
         "name": "no-wt",
@@ -23927,7 +23927,7 @@
       },
       "kind": "skill_ref",
       "value": "organize",
-      "quote": "ting`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr-feedback-review`, `pr-fi",
+      "quote": "sion`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr-feedback-review`, `pr-fi",
       "verify": {
         "method": "skill_exists",
         "name": "organize",
@@ -23986,19 +23986,19 @@
       }
     },
     {
-      "id": "skills/README.md:42:count:65",
+      "id": "skills/README.md:42:count:66",
       "source": {
         "file": "skills/README.md",
         "line": 42
       },
       "kind": "count",
-      "value": "65",
-      "quote": "72 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
+      "value": "66",
+      "quote": "73 skills total \u2014 66 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/*/SKILL.md",
         "base": "repo",
-        "expected": 65,
+        "expected": 66,
         "op": "eq"
       }
     },
@@ -24010,7 +24010,7 @@
       },
       "kind": "count",
       "value": "6 GR.PRIIS project skills",
-      "quote": "72 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
+      "quote": "73 skills total \u2014 66 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/Projects/GR.PRIIS/*/SKILL.md",
@@ -24027,7 +24027,7 @@
       },
       "kind": "count",
       "value": "8 Modules",
-      "quote": "72 skills total \u2014 65 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
+      "quote": "73 skills total \u2014 66 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/_modules/*.md",
@@ -26235,7 +26235,7 @@
       },
       "kind": "skill_ref",
       "value": "on-snuffish-pc",
-      "quote": "e`, `manual-testing`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr-feedback-",
+      "quote": "e`, `manual-testing`, `message-session`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr-feedback-",
       "verify": {
         "method": "skill_exists",
         "name": "on-snuffish-pc",
@@ -30334,6 +30334,209 @@
       "verify": {
         "method": "skill_exists",
         "name": "visual-companion"
+      }
+    },
+    {
+      "id": "skills/message-session/SKILL.md:3:value:prefix 8",
+      "source": {
+        "file": "skills/message-session/SKILL.md",
+        "line": 3,
+        "also_lines": [
+          28
+        ]
+      },
+      "kind": "value",
+      "value": "8",
+      "quote": "or its first 8+ characters",
+      "context": " shortest prefix the script accepts",
+      "verify": {
+        "method": "grep",
+        "pattern": "MIN_PREFIX = 8",
+        "paths": [
+          "skills/message-session/scripts/resolve_session.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/message-session/SKILL.md:9:path:skills/message-session/scripts/resolve_session.py",
+      "source": {
+        "file": "skills/message-session/SKILL.md",
+        "line": 9,
+        "also_lines": [
+          11
+        ]
+      },
+      "kind": "path",
+      "value": "skills/message-session/scripts/resolve_session.py",
+      "quote": "[`scripts/resolve_session.py`](scripts/resolve_session.py)",
+      "context": " the resolver",
+      "verify": {
+        "method": "path_exists",
+        "path": "skills/message-session/scripts/resolve_session.py",
+        "base": "repo",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/message-session/SKILL.md:9:other:sessions folder",
+      "source": {
+        "file": "skills/message-session/SKILL.md",
+        "line": 9
+      },
+      "kind": "other",
+      "value": "~/.claude/sessions",
+      "quote": "keeps at `~/.claude/sessions/<pid>.json`",
+      "context": " where the script reads live sessions",
+      "verify": {
+        "method": "grep",
+        "pattern": "Path\\.home\\(\\) / \"\\.claude\" / \"sessions\"",
+        "paths": [
+          "skills/message-session/scripts/resolve_session.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/message-session/SKILL.md:9:other:fields printed",
+      "source": {
+        "file": "skills/message-session/SKILL.md",
+        "line": 9
+      },
+      "kind": "other",
+      "value": "name tmux status cwd",
+      "quote": "(`sessionId`, `name`, `tmux`, `status`, `cwd`)",
+      "context": " the fields the script prints",
+      "verify": {
+        "method": "grep",
+        "pattern": "f\\\"name: [\\s\\S]*f\\\"tmux: [\\s\\S]*f\\\"status: [\\s\\S]*f\\\"cwd: ",
+        "paths": [
+          "skills/message-session/scripts/resolve_session.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/message-session/SKILL.md:24:other:result first line",
+      "source": {
+        "file": "skills/message-session/SKILL.md",
+        "line": 24
+      },
+      "kind": "other",
+      "value": "result: first",
+      "quote": "Its first line is `result: <outcome>`",
+      "context": " outcome printed before anything else",
+      "verify": {
+        "method": "grep",
+        "pattern": "print\\(\"result: live\"\\)\\n    print\\(describe\\(session\\)\\)",
+        "paths": [
+          "skills/message-session/scripts/resolve_session.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/message-session/SKILL.md:28:other:result live",
+      "source": {
+        "file": "skills/message-session/SKILL.md",
+        "line": 28
+      },
+      "kind": "other",
+      "value": "live",
+      "quote": "| `live` | One running session |",
+      "context": " live pid",
+      "verify": {
+        "method": "grep",
+        "pattern": "print\\(\"result: live\"\\)[\\s\\S]*?return 0",
+        "paths": [
+          "skills/message-session/scripts/resolve_session.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/message-session/SKILL.md:29:other:result ambiguous",
+      "source": {
+        "file": "skills/message-session/SKILL.md",
+        "line": 29
+      },
+      "kind": "other",
+      "value": "ambiguous",
+      "quote": "| `ambiguous` | Several sessions start with the prefix (all printed)",
+      "context": " several matches listed",
+      "verify": {
+        "method": "grep",
+        "pattern": "print\\(\"result: ambiguous\"\\)[\\s\\S]*?for session in matches:[\\s\\S]*?return 2",
+        "paths": [
+          "skills/message-session/scripts/resolve_session.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/message-session/SKILL.md:30:other:result too-short",
+      "source": {
+        "file": "skills/message-session/SKILL.md",
+        "line": 30
+      },
+      "kind": "other",
+      "value": "too-short",
+      "quote": "| `too-short` | The id is under 8 characters |",
+      "context": " short prefix refused",
+      "verify": {
+        "method": "grep",
+        "pattern": "if len\\(wanted\\) < MIN_PREFIX:\\n        print\\(\"result: too-short\"\\)[\\s\\S]*?return 2",
+        "paths": [
+          "skills/message-session/scripts/resolve_session.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/message-session/SKILL.md:31:other:result ended",
+      "source": {
+        "file": "skills/message-session/SKILL.md",
+        "line": 31
+      },
+      "kind": "other",
+      "value": "ended",
+      "quote": "| `ended` | Its file is there, its process is gone |",
+      "context": " dead pid",
+      "verify": {
+        "method": "grep",
+        "pattern": "if not pid_alive\\(session\\.get\\(\"pid\"\\)\\):\\n        print\\(\"result: ended\"\\)[\\s\\S]*?return 3",
+        "paths": [
+          "skills/message-session/scripts/resolve_session.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/message-session/SKILL.md:32:other:result not-found",
+      "source": {
+        "file": "skills/message-session/SKILL.md",
+        "line": 32
+      },
+      "kind": "other",
+      "value": "not-found",
+      "quote": "| `not-found` | No file holds the id |",
+      "context": " no session file",
+      "verify": {
+        "method": "grep",
+        "pattern": "if not matches:\\n        print\\(\"result: not-found\"\\)[\\s\\S]*?return 4",
+        "paths": [
+          "skills/message-session/scripts/resolve_session.py"
+        ],
+        "base": "repo",
+        "expect": "present"
       }
     }
   ]
