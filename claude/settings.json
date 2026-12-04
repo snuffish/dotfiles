@@ -24,7 +24,14 @@
       "mcp__azure-devops__repo_pull_request",
       "mcp__azure-devops__repo_pull_request_thread",
       "Bash(*priis-tool*local db*--yes*)",
-      "mcp__priis-local__*"
+      "mcp__priis-local__*",
+      "mcp__priis-local__ticket_apply",
+      "mcp__priis-local__sensitive_comments_apply",
+      "mcp__priis-local__db_write",
+      "mcp__priis-local__api_send",
+      "mcp__priis-local__operation_apply",
+      "mcp__priis-local__control_ticket_apply",
+      "mcp__priis-local__sensitive_rescan_apply"
     ],
     "defaultMode": "auto",
     "additionalDirectories": [
@@ -521,7 +528,14 @@
       "Local Docker reads: docker ps, logs, inspect, images, stats and version against the local Docker daemon, and docker exec into the local AppHost containers (sqlserver-*, the PRIIS services) for read-only commands. This does not cover docker rm, rmi, stop, kill, run, volume or network removal, system or image prune, compose down, pushing to a registry, or a docker exec that writes to a database or to files in a container.",
       "Local SQL reads: read-only SELECT queries against the local PRIIS dev database, run with `docker exec` on the local `sqlserver-*` container's sqlcmd or with `./scripts/priis-tool.ps1 local db`, including SQL piped in from a file in the session scratchpad. This does not cover INSERT, UPDATE, DELETE, MERGE, DDL, `--yes` runs, sqlcmd `!!` shell commands, or any host other than localhost.",
       "mcp__priis-local__*",
-      "mcp__priis-local__*"
+      "mcp__priis-local__*",
+      "mcp__priis-local__db_write",
+      "mcp__priis-local__api_send",
+      "mcp__priis-local__ticket_apply",
+      "mcp__priis-local__operation_apply",
+      "mcp__priis-local__control_ticket_apply",
+      "mcp__priis-local__sensitive_rescan_apply",
+      "mcp__priis-local__sensitive_comments_apply"
     ],
     "soft_deny": [
       "$defaults",
