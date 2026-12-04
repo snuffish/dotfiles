@@ -6441,7 +6441,7 @@
       },
       "kind": "skill_ref",
       "value": "pr-feedback-review",
-      "quote": "| `pr_feedback_review-<suffix>.md` | `/pr-feedback-review` (`--file`, `--deep`, `--ui`) | PR comment triage matrix, technical resolutions, d",
+      "quote": "| `pr_feedback_review-<suffix>.md` | `/pr-feedback-review` (`--file`, `--deep`, `--ui`, `--vc`)",
       "verify": {
         "method": "skill_exists",
         "name": "pr-feedback-review",
@@ -13624,7 +13624,7 @@
       },
       "kind": "skill_ref",
       "value": "proceed",
-      "quote": "t; the only files written are the artifact (under `--file`, `--deep` or `--ui`) and its `--ui` siblings, none on a plain run (`core` \u203a *The ",
+      "quote": "the only files written are the artifact (under `--file`, `--deep`, `--ui` or `--vc`)",
       "verify": {
         "method": "skill_exists",
         "name": "proceed",
@@ -30537,6 +30537,150 @@
         ],
         "base": "repo",
         "expect": "present"
+      }
+    },
+    {
+      "id": "skills/pr-feedback-review/SKILL.md:59:path:skills/pr-feedback-review/references/vc-mode.md",
+      "source": {
+        "file": "skills/pr-feedback-review/SKILL.md",
+        "line": 59
+      },
+      "kind": "path",
+      "value": "skills/pr-feedback-review/references/vc-mode.md",
+      "quote": "([vc-mode.md](references/vc-mode.md)); combinable with `--deep` and `live`",
+      "context": " --vc mode reference",
+      "verify": {
+        "method": "path_exists",
+        "path": "skills/pr-feedback-review/references/vc-mode.md",
+        "base": "repo",
+        "type": "file"
+      }
+    },
+    {
+      "id": "skills/pr-feedback-review/SKILL.md:59:mcp_tool:mcp__vc__show_screen",
+      "source": {
+        "file": "skills/pr-feedback-review/SKILL.md",
+        "line": 59
+      },
+      "kind": "mcp_tool",
+      "value": "mcp__vc__show_screen",
+      "quote": "needs `mcp__vc__show_screen` |",
+      "context": " --vc needs vc show_screen",
+      "verify": {
+        "method": "manual",
+        "reason": "vc in-process MCP tool, only present inside a vc session"
+      }
+    },
+    {
+      "id": "skills/pr-feedback-review/references/vc-mode.md:27:other:review_ui.py apply --submit",
+      "source": {
+        "file": "skills/pr-feedback-review/references/vc-mode.md",
+        "line": 27
+      },
+      "kind": "other",
+      "value": "review_ui.py apply --submit",
+      "quote": "review_ui.py apply <md> <base>.vc-p<n>.json`; after the last page add `--submit`",
+      "context": " apply subcommand with --submit",
+      "verify": {
+        "method": "grep",
+        "pattern": "add_parser\\('apply'\\)[\\s\\S]*?--submit",
+        "paths": [
+          "skills/pr-feedback-review/scripts/review_ui.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/pr-feedback-review/references/vc-mode.md:27:other:apply exit 2 stale / 4 empty",
+      "source": {
+        "file": "skills/pr-feedback-review/references/vc-mode.md",
+        "line": 27
+      },
+      "kind": "other",
+      "value": "apply exit 2 stale / 4 empty",
+      "quote": "Exit 2 (the .md changed since step 1)",
+      "context": " apply exit codes",
+      "verify": {
+        "method": "grep",
+        "pattern": "def apply[\\s\\S]*?return 2[\\s\\S]*?return 4",
+        "paths": [
+          "skills/pr-feedback-review/scripts/review_ui.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/pr-feedback-review/references/vc-mode.md:12:other:apply keys <order>:<id>",
+      "source": {
+        "file": "skills/pr-feedback-review/references/vc-mode.md",
+        "line": 12
+      },
+      "kind": "other",
+      "value": "apply keys <order>:<id>",
+      "quote": "Its answers key is `<k-1>:<thread id>`",
+      "context": " answers key = section order (from 0) and anchor id",
+      "verify": {
+        "method": "grep",
+        "pattern": "key=f'\\{i\\}:\\{tid\\}'",
+        "paths": [
+          "skills/pr-feedback-review/scripts/review_ui.py"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/pr-feedback-review/references/vc-mode.md:31:other:pr-post-comments --post --only",
+      "source": {
+        "file": "skills/pr-feedback-review/references/vc-mode.md",
+        "line": 31
+      },
+      "kind": "other",
+      "value": "pr-post-comments --post --only",
+      "quote": "(`--post --only <keys>`)",
+      "context": " ppc posts selected keys",
+      "verify": {
+        "method": "grep",
+        "pattern": "--post --only <key>",
+        "paths": [
+          "skills/pr-post-comments/SKILL.md"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/pr-feedback-review/references/vc-mode.md:5:path:visual-companion card.md",
+      "source": {
+        "file": "skills/pr-feedback-review/references/vc-mode.md",
+        "line": 5
+      },
+      "kind": "path",
+      "value": "visual-companion card.md",
+      "quote": "`src/plugin/skills/triage/card.md` in the vc checkout",
+      "context": " card contract lives in the vc repo",
+      "verify": {
+        "method": "manual",
+        "reason": "file in the visual-companion repo, outside ~/.terminal"
+      }
+    },
+    {
+      "id": "skills/pr-post-comments/SKILL.md:44:path:skills/pr-feedback-review/references/vc-mode.md",
+      "source": {
+        "file": "skills/pr-post-comments/SKILL.md",
+        "line": 44
+      },
+      "kind": "path",
+      "value": "skills/pr-feedback-review/references/vc-mode.md",
+      "quote": "([vc-mode.md](../pr-feedback-review/references/vc-mode.md) \u203a *Steps*)",
+      "context": " vc post screen counts as the draft approval",
+      "verify": {
+        "method": "path_exists",
+        "path": "skills/pr-feedback-review/references/vc-mode.md",
+        "base": "repo",
+        "type": "file"
       }
     }
   ]
