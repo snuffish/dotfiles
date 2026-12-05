@@ -60,7 +60,7 @@ A question *about* a UI topic is not automatically a visual question. "What kind
 The app forks this CLI session (`vc --fork`), so the conversation, the plan and the files read so far carry over. Done when the user has the URL and knows the conversation now goes on in the browser.
 
 1. Check the launcher with `command -v vc`. Missing: tell the user to run `~/Projects/visual-companion/install.sh` once on this machine (it builds the app and links `~/.local/bin/vc`; `README.md` there), and stop.
-2. Write the brief, what to show and why, to `<artifact-dir>/vc-brief-<topic>.md`. `vc --brief` takes a file path as well as text (`server/args.ts` `readBrief`), which spares the shell quoting.
+2. Write the brief, what to show and why, to `<artifact-dir>/vc-brief-<topic>.md`. `vc --brief` takes a file path as well as text (`src/server/cli/args.ts` `readBrief`), which spares the shell quoting.
 3. Start it where it outlives this session. `CLAUDE_CODE_SESSION_ID` is this session's id (the name of its transcript under `~/.claude/projects/`); `vc` prints `Visual Companion: <url>` and opens the browser itself.
    - Inside tmux (`printenv TMUX` prints a value), open a window in the current tmux session. It prints the pane id; read the URL with `tmux capture-pane -p -t <pane-id>`:
 
@@ -69,13 +69,13 @@ The app forks this CLI session (`vc --fork`), so the conversation, the plan and 
      ```
 
    - Outside tmux, run `vc --fork "$CLAUDE_CODE_SESSION_ID" --brief <brief-file>` with `run_in_background: true` and read the URL from its output. The app then lives only as long as this CLI session and its background jobs: say so to the user.
-4. Give the user the **complete** URL: its `?key=` is the session key, and the server answers 403 without it (`server/http.ts`).
+4. Give the user the URL exactly as vc printed it. The server answers 403 to a request whose Host is not `127.0.0.1` or `localhost` on its port (`src/server/http/auth.ts` `isAllowedHost`), so don't rewrite the host.
 5. Tell the user the conversation continues in the browser and this terminal session is now the older copy: continue there, not here. **⟲ Back to CLI** in the app ends it and shows the `claude --resume <id>` command that picks up the app's conversation. End your turn.
 
 Gotchas:
 
 - Open a window in the current tmux session. A separate detached session started from a Claude session vanished within two minutes with its process, before printing anything (2026-12-03, cause not found; `destroy-unattached` is off); a window in the attached session kept running.
-- `vc` reads the subscription token from `~/.claude/settings.api-key.json` and refuses to start when Claude would bill an API key instead; a rejected token shows as a failed badge with the fix (`server/env.ts`, `server/hub.ts`).
+- `vc` reads the subscription token from `~/.claude/settings.api-key.json` and refuses to start when Claude would bill an API key instead; a rejected token shows as a failed badge with the fix (`src/server/cli/env.ts`, `src/server/session/chat-controller.ts` `TOKEN_REJECTED`).
 - Your settings' `defaultMode` applies in the app as in the CLI. `vc --permission-mode default` asks before every tool your rules don't allow, as approval cards in the chat rail.
 
 ## Inside the app
@@ -106,7 +106,7 @@ Run this at the end of any UI phase whose plan or design names an agreed mockup,
 
 ## Ending
 
-1. State the pick in chat with the screen's file name and the path of `result.json` (`<artifact-dir>/.visual-companion/<app-session>/`, `server/session-files.ts`). If the pick will be built, write the build contract too (*Mockups that will be built*, step 2).
-2. The user leaves with **⟲ Back to CLI**, which denies waiting approvals, cancels a waiting screen and shows the resume command; the server then exits. An unused app exits after 4 hours idle (`server/lifecycle.ts`).
+1. State the pick in chat with the screen's file name and the path of `result.json` (`<artifact-dir>/.visual-companion/<app-session>/`, `src/server/session/session-files.ts`). If the pick will be built, write the build contract too (*Mockups that will be built*, step 2).
+2. The user leaves with **⟲ Back to CLI**, which denies waiting approvals, cancels a waiting screen and shows the resume command; the server then exits. An unused app exits after 4 hours idle (`src/server/cli/lifecycle.ts`).
 
 Mockups stay in `<artifact-dir>/.visual-companion/` for later reference. This skill writes no artifact; a calling skill records the decision.

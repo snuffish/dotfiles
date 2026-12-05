@@ -1,7 +1,7 @@
 ---
 name: commit
 description: "Commits the current change and pushes it, with the repo's drift check, pre-commit gates and commit-message convention, then updates the branch's open PR description from the commits. Refuses default branches and detached HEAD. Use for /commit, \"commit\", \"commit push\", \"commit and push\". Fast commit with no gates: /push."
-argument-hint: "[no-push] [message or intent] [paths…]"
+argument-hint: "[no-push] [keep-wt] [message or intent] [paths…]"
 model: sonnet
 ---
 
@@ -34,7 +34,7 @@ A Module or `references/` file already in this session's context is not read aga
 
 Applies whenever this skill was invoked through the Skill tool. That call only relabels the run: the system then names this skill's `model:` while the session's own model keeps serving every message, so never judge by the model named after the call. A typed `/commit` really switches to Sonnet (`gcai` types it into a Sonnet session), so it does not delegate. Run no step, lookup or Module read yourself. Each of your messages re-reads the whole session, so your run is three: the spawn, the status check, the report.
 
-1. Spawn one `general-purpose` sub-agent with `model: "sonnet"`, told to read this SKILL.md and run it. The brief carries this skill's base directory as printed when the skill loaded (the sub-agent runs the `realpath` step in *Modules* itself), the arguments (including `no-push`), `repo-root`, any `[worktree-context]` block, the session's working model for the trailer (the model named before the Skill call), the intent of the change, and this consent: "the user asked to commit and push; the Step 7 description update is allowed". It ends with: "Do not delegate again. Never ask: stop and report instead."
+1. Spawn one `general-purpose` sub-agent with `model: "sonnet"`, told to read this SKILL.md and run it. The brief carries this skill's base directory as printed when the skill loaded (the sub-agent runs the `realpath` step in *Modules* itself), the arguments (including `no-push` and `keep-wt`), `repo-root`, any `[worktree-context]` block, the session's working model for the trailer (the model named before the Skill call), the intent of the change, and this consent: "the user asked to commit and push; the Step 7 description update is allowed". It ends with: "Do not delegate again. Never ask: stop and report instead."
 2. After any report or failure, run `git -C <repo-root> status -sb`.
 3. Re-spawn once, only when a push was asked for and the branch is still ahead of its upstream. Under `no-push` the run is done when the report names the commit. When the report stopped on a question (a missing work-item ID, a mixed change), ask the user, then re-spawn with the answer.
 4. When another skill called `/commit` (for example `wt-close-all`), hand the report back to that skill instead: it decides what happens next, and this section neither asks nor re-spawns.
@@ -131,13 +131,13 @@ From the Step 1 `status` and `diff --stat`:
 - **Work-item ID:** extract from the branch name (`feature/30342_slug` → `30342`) or recent branch commits; ask if required and missing.
 - **Subject & body:** imperative mood, ≤72 chars including prefix, no trailing period, matching recent commit language; add a bulleted body only when the change spans multiple behaviours.
 - **Trailer (canonical rule):** apply the attribution trailer rule in force — the project profile's or user's trailer policy overrides the host's default attribution instruction (if a project forbids trailers, add none). A trailer that names a model names the session's working model, the one that wrote the change, never the `model:` this skill runs under; when the working model is unknown, use the model-neutral `Co-Authored-By: Claude <noreply@anthropic.com>`.
-- **Commit from a scratchpad file** so shell metacharacters (`!`, backticks) are never expanded, then read the commit back:
+- **Commit from a scratchpad file** so shell metacharacters (`!`, backticks) are never expanded, then read the commit back. Name the file `commit-msg-<branch-slug>-<random>.txt`, new for every commit: sub-agents share their parent session's scratchpad, so a fixed name lets a parallel commit overwrite your message between the write and `commit -F`.
   ```bash
-  git -C <repo-root> commit -F <scratchpad>/commit-msg.txt
+  git -C <repo-root> commit -F <scratchpad>/commit-msg-<branch-slug>-<random>.txt
   git -C <repo-root> log -1 --stat --format='%h %s%n%(trailers:key=Co-Authored-By,valueonly)'
   git -C <repo-root> log '--format=%h %(trailers:key=Co-Authored-By,valueonly)' '@{u}..HEAD'
   ```
-  The second `log` lists every commit this push sends. On a branch with no upstream (Step 1 `status`), end it with `HEAD --not --remotes=origin` in place of `'@{u}..HEAD'`. Together the read-backs must show the intended files, the convention and a trailer that follows the rule. A trailer that names this skill's own `model:` instead of the working model, on any of those commits: do not push; stop and report it, interactive and `gcai` alike (rewording needs `--amend`).
+  The second `log` lists every commit this push sends. On a branch with no upstream (Step 1 `status`), end it with `HEAD --not --remotes=origin` in place of `'@{u}..HEAD'`. Together the read-backs must show the intended files, your own subject, the convention and a trailer that follows the rule. A subject you did not write: do not push; stop and report it. A trailer that names this skill's own `model:` instead of the working model, on any of those commits: do not push; stop and report it, interactive and `gcai` alike (rewording needs `--amend`).
 
 ### Step 6: Push
 
@@ -162,7 +162,7 @@ Otherwise use the active PR from the Step 6 lookup.
 
 ### Step 8: Remove the worktree
 
-Skip under `no-push`, when the push failed, or when `<repo-root>` is the main checkout (the Step 1 `rev-parse` printed the same directory as git dir and as common dir). Also skip when this session's working directory is inside `<repo-root>` (`EnterWorktree`, `gcai` run from a shell in the tree): removing it pulls the directory out from under the session or shell. `/wt-close-all` removes those after `ExitWorktree`.
+Skip under `no-push` or `keep-wt` (the caller has more work in the tree, such as `/proceed all` with phases left), when the push failed, or when `<repo-root>` is the main checkout (the Step 1 `rev-parse` printed the same directory as git dir and as common dir). Also skip when this session's working directory is inside `<repo-root>` (`EnterWorktree`, `gcai` run from a shell in the tree): removing it pulls the directory out from under the session or shell. `/wt-close-all` removes those after `ExitWorktree`.
 
 Otherwise remove it per [references/worktree-removal.md](references/worktree-removal.md).
 

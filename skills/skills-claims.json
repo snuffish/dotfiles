@@ -9067,7 +9067,7 @@
       },
       "kind": "other",
       "value": "the delegation block spawns one general-purpose sub-agent on Sonnet",
-      "quote": "1. Spawn one `general-purpose` sub-agent with `model: \"sonnet\"`, told to read this SKILL.md and run it. The brief carries this skill's base directory as printed when the skill loaded (the sub-agent runs the `realpath` step in *Modules* itself), the arguments (including `no-push`), `repo-root`, any `[worktree-context]` block, the session's working model for the trailer (the model named before the Skill call), the intent of the change, and this consent: \"the user asked to commit and push; the Step 7 description update is allowed\". It ends with: \"Do not delegate again. Never ask: stop and report instead.\"",
+      "quote": "1. Spawn one `general-purpose` sub-agent with `model: \"sonnet\"`, told to read this SKILL.md and run it. The brief carries this skill's base directory as printed when the skill loaded (the sub-agent runs the `realpath` step in *Modules* itself), the arguments (including `no-push` and `keep-wt`), `repo-root`, any `[worktree-context]` block, the session's working model for the trailer (the model named before the Skill call), the intent of the change, and this consent: \"the user asked to commit and push; the Step 7 description update is allowed\". It ends with: \"Do not delegate again. Never ask: stop and report instead.\"",
       "verify": {
         "method": "count",
         "pattern": "^1\\. Spawn one `general-purpose` sub-agent with `model: \"sonnet\"`",
@@ -29972,10 +29972,10 @@
       },
       "kind": "symbol",
       "value": "readBrief",
-      "quote": "`vc --brief` takes a file path as well as text (`server/args.ts` `readBrief`)",
+      "quote": "`vc --brief` takes a file path as well as text (`src/server/cli/args.ts` `readBrief`)",
       "verify": {
         "method": "manual",
-        "reason": "server/args.ts readBrief reads a file when the value is an existing path; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/cli/args.ts:304 readBrief reads a file when the value is an existing path; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30003,22 +30003,23 @@
       "quote": "`vc` prints `Visual Companion: <url>` and opens the browser itself",
       "verify": {
         "method": "manual",
-        "reason": "server/main.ts logs the URL and opens the browser; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/cli/main.ts:330 writes `Visual Companion: ${server.url}`; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:72:other:403 without key",
+      "id": "skills/visual-companion/SKILL.md:72:symbol:isAllowedHost",
       "source": {
         "file": "skills/visual-companion/SKILL.md",
         "line": 72
       },
-      "kind": "other",
-      "value": "403 without key",
-      "quote": "the server answers 403 without it (`server/http.ts`)",
+      "kind": "symbol",
+      "value": "isAllowedHost",
+      "quote": "The server answers 403 to a request whose Host is not `127.0.0.1` or `localhost` on its port (`src/server/http/auth.ts` `isAllowedHost`)",
       "verify": {
         "method": "manual",
-        "reason": "server/http.ts rejects requests without the session key; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
-      }
+        "reason": "src/server/http/auth.ts:22 isAllowedHost; src/server/http/http.ts:215 and :221 answer 403 when it fails; no ?key= in src/server; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
+      },
+      "context": " Host-header guard replaced the ?key= session key"
     },
     {
       "id": "skills/visual-companion/SKILL.md:77:other:destroy-unattached is off",
@@ -30051,7 +30052,7 @@
       "quote": "`vc` reads the subscription token from `~/.claude/settings.api-key.json` and refuses to start when Claude would bill an API key instead",
       "verify": {
         "method": "manual",
-        "reason": "server/env.ts reads the token file and guards apiKeySource; server/hub.ts TOKEN_REJECTED sets the failed badge; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/cli/env.ts DEFAULT_TOKEN_FILE and assertSubscription guard apiKeySource; src/server/session/chat-controller.ts TOKEN_REJECTED sets the notice; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30104,10 +30105,10 @@
       },
       "kind": "other",
       "value": "result.json path",
-      "quote": "`<artifact-dir>/.visual-companion/<app-session>/`, `server/session-files.ts`",
+      "quote": "`<artifact-dir>/.visual-companion/<app-session>/`, `src/server/session/session-files.ts`",
       "verify": {
         "method": "manual",
-        "reason": "server/session-files.ts writes result.json and events in the session folder; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/session/session-files.ts writes result.json and events in the session folder; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30118,10 +30119,10 @@
       },
       "kind": "other",
       "value": "IDLE_TIMEOUT_MS 4 hours",
-      "quote": "An unused app exits after 4 hours idle (`server/lifecycle.ts`)",
+      "quote": "An unused app exits after 4 hours idle (`src/server/cli/lifecycle.ts`)",
       "verify": {
         "method": "manual",
-        "reason": "server/lifecycle.ts IDLE_TIMEOUT_MS = 4 * 60 * 60 * 1000; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/cli/lifecycle.ts:1 IDLE_TIMEOUT_MS = 4 * 60 * 60 * 1000; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30132,10 +30133,10 @@
       },
       "kind": "symbol",
       "value": "screenDocument",
-      "quote": "The server wraps it in the frame (`server/http.ts` `screenDocument`)",
+      "quote": "The server wraps it in the frame (`src/server/http/http.ts` `screenDocument`)",
       "verify": {
         "method": "manual",
-        "reason": "server/http.ts screenDocument; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/http/http.ts:45 screenDocument; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30146,10 +30147,10 @@
       },
       "kind": "symbol",
       "value": "screenHeaders",
-      "quote": "with a nonce CSP (`server/auth.ts` `screenHeaders`)",
+      "quote": "with a nonce CSP (`src/server/http/auth.ts` `screenHeaders`)",
       "verify": {
         "method": "manual",
-        "reason": "server/auth.ts screenHeaders sets the nonce CSP; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/http/auth.ts:70 screenHeaders sets the nonce CSP; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30160,10 +30161,10 @@
       },
       "kind": "other",
       "value": "runtime state",
-      "quote": "Each input comes back in the tool result (`web/src/screen-runtime/runtime.ts` `state`)",
+      "quote": "Each input comes back in the tool result (`src/runtime/index.ts` `state`)",
       "verify": {
         "method": "manual",
-        "reason": "runtime.ts state collects choices, fields, ranks, sliders, comments; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/runtime/index.ts:99 state collects choices, fields, ranks, sliders, comments; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30188,10 +30189,10 @@
       },
       "kind": "symbol",
       "value": "cssName",
-      "quote": "Characters other than letters, digits, `_` and `-` become `_` (`runtime.ts` `cssName`)",
+      "quote": "Characters other than letters, digits, `_` and `-` become `_` (`src/runtime/inputs.ts` `cssName`)",
       "verify": {
         "method": "manual",
-        "reason": "runtime.ts cssName replaces [^A-Za-z0-9_-] with _; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/runtime/inputs.ts:217 cssName replaces [^A-Za-z0-9_-] with _; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30202,10 +30203,10 @@
       },
       "kind": "other",
       "value": "files route",
-      "quote": "use `<img src=\"files/<name>.png\">` (`server/http.ts` files route)",
+      "quote": "use `<img src=\"files/<name>.png\">` (`src/server/http/http.ts` files route)",
       "verify": {
         "method": "manual",
-        "reason": "server/http.ts serves the session content/ folder under files/; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/http/http.ts:203 screen listener serves /cap/<cap>/<id>/files/<name>; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30216,10 +30217,10 @@
       },
       "kind": "other",
       "value": "frame.css classes",
-      "quote": "Defined in `web/src/screen-runtime/frame.css`:",
+      "quote": "Defined in `src/runtime/frame.css`:",
       "verify": {
         "method": "manual",
-        "reason": "frame.css defines the listed frame classes, .recommend and .recommended; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/runtime/frame.css defines the listed frame classes, .recommend and .recommended; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30230,10 +30231,10 @@
       },
       "kind": "other",
       "value": "show_screen statuses",
-      "quote": "`show_screen` returns `{status, file, result}` (`server/show-screen.ts`)",
+      "quote": "`show_screen` returns `{status, file, result}` (`src/server/screens/show-screen.ts`)",
       "verify": {
         "method": "manual",
-        "reason": "server/show-screen.ts returns sent, superseded or cancelled; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/screens/show-screen.ts returns sent, superseded or cancelled; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30244,10 +30245,10 @@
       },
       "kind": "other",
       "value": "result.json and events",
-      "quote": "and each click and comment to `events` in the same folder, one JSON line each (`server/session-files.ts`)",
+      "quote": "and each click and comment to `events` in the same folder, one JSON line each (`src/server/session/session-files.ts`)",
       "verify": {
         "method": "manual",
-        "reason": "server/session-files.ts appends events as JSON lines; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/session/session-files.ts:124 appends events as JSON lines; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30286,10 +30287,10 @@
       },
       "kind": "symbol",
       "value": "writeScreen",
-      "quote": "the server refuses to overwrite a screen (`server/session-files.ts` `writeScreen`)",
+      "quote": "the server refuses to overwrite a screen (`src/server/session/session-files.ts` `writeScreen`)",
       "verify": {
         "method": "manual",
-        "reason": "server/session-files.ts writeScreen opens with the exclusive-create flag; checked in ~/Projects/visual-companion on 2026-12-03 (app repo outside ~/.terminal)"
+        "reason": "src/server/session/session-files.ts:47 writeScreen writes with flag wx; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30681,6 +30682,61 @@
         "path": "skills/pr-feedback-review/references/vc-mode.md",
         "base": "repo",
         "type": "file"
+      }
+    },
+    {
+      "id": "skills/commit/SKILL.md:135:other:unique commit message file",
+      "source": {
+        "file": "skills/commit/SKILL.md",
+        "line": 135
+      },
+      "kind": "other",
+      "value": "unique commit message file",
+      "quote": "sub-agents share their parent session's scratchpad, so a fixed name lets a parallel commit overwrite your message between the write and `commit -F`",
+      "context": " Step 5 message file per commit",
+      "verify": {
+        "method": "manual",
+        "reason": "skill gap 20261111-0548-skill_gap-commit-shared-scratchpad-msg-file.md: a parallel sub-agent's message replaced commit-msg.txt before commit -F (0ef631a6)"
+      }
+    },
+    {
+      "id": "skills/commit/SKILL.md:165:other:proceed passes keep-wt",
+      "source": {
+        "file": "skills/commit/SKILL.md",
+        "line": 165
+      },
+      "kind": "other",
+      "value": "proceed passes keep-wt",
+      "quote": "Skip under `no-push` or `keep-wt` (the caller has more work in the tree, such as `/proceed all` with phases left)",
+      "context": " Step 8 skip that /proceed all relies on",
+      "verify": {
+        "method": "grep",
+        "pattern": "pass `keep-wt` to \\[`/commit`\\]",
+        "paths": [
+          "skills/proceed/SKILL.md"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/proceed/SKILL.md:79:other:commit Step 8 keep-wt",
+      "source": {
+        "file": "skills/proceed/SKILL.md",
+        "line": 79
+      },
+      "kind": "other",
+      "value": "commit Step 8 keep-wt",
+      "quote": "pass `keep-wt` to [`/commit`](../commit/SKILL.md) for every phase but the last, so its *Step 8* keeps the worktree the next phase runs in",
+      "context": " /proceed all per-phase commits keep the worktree",
+      "verify": {
+        "method": "grep",
+        "pattern": "^Skip under `no-push` or `keep-wt`",
+        "paths": [
+          "skills/commit/SKILL.md"
+        ],
+        "base": "repo",
+        "expect": "present"
       }
     }
   ]

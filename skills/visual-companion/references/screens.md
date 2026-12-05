@@ -4,7 +4,7 @@ Catalog for `show_screen` screens in the Visual Companion app: markup, frame cla
 
 ## Writing a screen
 
-Pass a fragment to `mcp__vc__show_screen({file, html})`. The server wraps it in the frame (`server/http.ts` `screenDocument`) with the frame CSS and the screen runtime (`web/src/screen-runtime/`). Screens run in a sandboxed iframe with a nonce CSP (`server/auth.ts` `screenHeaders`), so a `<script>` or an `onclick` in your markup never runs: declare inputs with attributes and the runtime handles them.
+Pass a fragment to `mcp__vc__show_screen({file, html})`. The server wraps it in the frame (`src/server/http/http.ts` `screenDocument`) with the frame CSS and the screen runtime (`src/runtime/`). Screens run in a sandboxed iframe with a nonce CSP (`src/server/http/auth.ts` `screenHeaders`), so a `<script>` or an `onclick` in your markup never runs: declare inputs with attributes and the runtime handles them.
 
 ```html
 <h2>Which layout works better?</h2>
@@ -26,7 +26,7 @@ Every option screen carries a `.recommend` box (the pick, the reasons, the cost)
 
 ## Inputs
 
-Each input comes back in the tool result (`web/src/screen-runtime/runtime.ts` `state`):
+Each input comes back in the tool result (`src/runtime/index.ts` `state`):
 
 | Markup | Result |
 |---|---|
@@ -36,13 +36,13 @@ Each input comes back in the tool result (`web/src/screen-runtime/runtime.ts` `s
 | `<input type="range" name min max value data-unit="px">` | `sliders`: name → number; the runtime shows the live value |
 | Any element (comment mode: the pane's **✎ Comment** button or C) | `comments`: `[{selector, note}]`; give important regions an `id` so selectors name them |
 
-**Live mockups.** Sliders set `--<name>` (with unit) and `--<name>-n` (bare number) on the page, and rank rows set `--rank-<list>-<item>` to their position from 1, so styles can follow the inputs: `.wf-rail{width:var(--rail_width)}`. Characters other than letters, digits, `_` and `-` become `_` (`runtime.ts` `cssName`).
+**Live mockups.** Sliders set `--<name>` (with unit) and `--<name>-n` (bare number) on the page, and rank rows set `--rank-<list>-<item>` to their position from 1, so styles can follow the inputs: `.wf-rail{width:var(--rail_width)}`. Characters other than letters, digits, `_` and `-` become `_` (`src/runtime/inputs.ts` `cssName`).
 
-**Images.** Save the file into the session's `content/` folder (`{{CONTENT_DIR}}` in the system prompt) and use `<img src="files/<name>.png">` (`server/http.ts` files route).
+**Images.** Save the file into the session's `content/` folder (`{{CONTENT_DIR}}` in the system prompt) and use `<img src="files/<name>.png">` (`src/server/http/http.ts` files route).
 
 ## Frame classes
 
-Defined in `web/src/screen-runtime/frame.css`:
+Defined in `src/runtime/frame.css`:
 
 - Choices: `.option` inside `.options` (with `.letter`, `.content`); `.card` inside `.cards` (with `.card-image`, `.card-body`).
 - Mockups: `.mockup` (`.mockup-header`, `.mockup-body`), `.split` (side by side), `.pros-cons` (`.pros`, `.cons`), `.placeholder`.
@@ -53,12 +53,12 @@ Defined in `web/src/screen-runtime/frame.css`:
 
 ## Result and events
 
-`show_screen` returns `{status, file, result}` (`server/show-screen.ts`):
+`show_screen` returns `{status, file, result}` (`src/server/screens/show-screen.ts`):
 
 - `sent`: `result` is `{choices, fields, ranks, sliders, comments, message}`. `message` is the text the user typed in the composer; it binds like a chat message.
 - `superseded`: you showed another screen first. `cancelled`: the user left (tab closed past the grace period, or Back to CLI).
 
-Each send is also written to `<artifact-dir>/.visual-companion/<app-session>/result.json`, and each click and comment to `events` in the same folder, one JSON line each (`server/session-files.ts`). The events show how the user got to the pick: clicks on other options first can reveal hesitation worth asking about.
+Each send is also written to `<artifact-dir>/.visual-companion/<app-session>/result.json`, and each click and comment to `events` in the same folder, one JSON line each (`src/server/session/session-files.ts`). The events show how the user got to the pick: clicks on other options first can reveal hesitation worth asking about.
 
 ## Design tips
 
@@ -78,4 +78,4 @@ Each send is also written to `<artifact-dir>/.visual-companion/<app-session>/res
 ## File naming
 
 - Semantic names: `platform.html`, `layout.html`; iterations `layout-v2.html`.
-- Never reuse a name: the server refuses to overwrite a screen (`server/session-files.ts` `writeScreen`).
+- Never reuse a name: the server refuses to overwrite a screen (`src/server/session/session-files.ts` `writeScreen`).
