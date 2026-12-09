@@ -7,8 +7,9 @@ stay quiet: they depend on the machine or on wording, not on drift.
 
 The result is cached in the git dir (skill-drift-cache.json) per HEAD, working-tree status and diff, checker/claims
 content, and target project HEADs and status (e.g. GR.PRIIS). Those change between most sessions and the checker takes
-~9 s, so the hook never waits for it: it reports the last cached result at once and, when the key no longer matches,
-starts a detached `--refresh` run that rewrites the cache for the next session (stale-while-revalidate).
+~9 s, so the hook never waits for it: it reports the last cached result at once and starts a detached `--refresh` run
+that rewrites the cache for the next session (stale-while-revalidate). The key itself is computed only in that run:
+its `git status` on a large project such as GR.PRIIS took up to ~10 s at session start when the index was cold.
 
 It only ever adds context: it never blocks a session and exits 0 even when it fails itself.
 """
@@ -77,13 +78,17 @@ def git_path(name: str) -> Path:
     return Path(p) if os.path.isabs(p) else (REPO / p)
 
 
-def cached() -> tuple[list[dict] | None, bool]:
-    """The last cached FAIL and STALE results (None when there is no cache yet) and whether they match the current key."""
+def read_cache() -> dict | None:
     try:
-        data = json.loads(git_path("skill-drift-cache.json").read_text(encoding="utf-8"))
-        return data["results"], data.get("key") == cache_key()
-    except (OSError, ValueError, KeyError):
-        return None, False
+        return json.loads(git_path("skill-drift-cache.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def cached() -> list[dict] | None:
+    """The last cached FAIL and STALE results; None when there is no cache yet."""
+    data = read_cache()
+    return data.get("results") if data else None
 
 
 def start_refresh() -> None:
@@ -114,6 +119,8 @@ def refresh() -> None:
     os.close(fd)
     try:
         key = cache_key()  # before the run: a change made while the checker runs makes the next session refresh again
+        if (read_cache() or {}).get("key") == key:
+            return  # nothing changed since the last check
         proc = subprocess.run(
             [sys.executable, "-I", str(CHECKER), "--claims", str(CLAIMS), "--json"],
             cwd=REPO,
@@ -143,9 +150,8 @@ def open_gaps() -> int:
 
 def main() -> None:
     gaps = open_gaps()
-    results, fresh = cached()
-    if not fresh:
-        start_refresh()
+    results = cached()
+    start_refresh()  # it compares the key itself and skips the checker when nothing changed
     if not results:
         if gaps:
             note = f"{gaps} open skill gap(s) in ~/.terminal/skill-gaps (run /skill-gap)."
@@ -157,8 +163,7 @@ def main() -> None:
         f"Skill drift: {fails} failing and {stale} stale claim(s) in ~/.terminal/skills "
         "(python3 -I ~/.terminal/skills/skill-drift/scripts/check_skill_drift.py)."
     )
-    if not fresh:
-        summary += " From the last check; a new one is running for the next session."
+    summary += " From the last background check."
     lines = [
         f"- {r['status'].upper()} {r['file']}:{r['line']} ({r['kind']}) {r['value'][:60]}: {r['detail'][:160]}"
         for r in results[:SHOWN]
