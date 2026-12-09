@@ -29742,10 +29742,8 @@
       "quote": "`backend/devops/detector.lock.json`",
       "context": "",
       "verify": {
-        "method": "path_exists",
-        "path": "backend/devops/detector.lock.json",
-        "base": "project:GR.PRIIS",
-        "type": "file"
+        "method": "manual",
+        "reason": "Only on GR.PRIIS feature/31438_detector-resource-isolation (not on main); restore path_exists with base project:GR.PRIIS once it merges."
       }
     },
     {
@@ -29786,6 +29784,21 @@
       }
     },
     {
+      "id": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md:27:other:pre-rename Core id on 31438 branch",
+      "source": {
+        "file": "skills/Projects/GR.PRIIS.AI/priis-ai-profile/SKILL.md",
+        "line": 27
+      },
+      "kind": "other",
+      "value": "GR.PRIIS.SensitiveComments.Core",
+      "quote": "still under its pre-rename id `GR.PRIIS.SensitiveComments.Core`",
+      "context": "GR.PRIIS.AI renamed the package in 4bd526d (PR 19353); GR.PRIIS feature/31438_detector-resource-isolation pins the old id at 2.1.0.",
+      "verify": {
+        "method": "manual",
+        "reason": "Only on GR.PRIIS feature/31438_detector-resource-isolation (not on main); drop this text once the pin moves to GR.PRIIS.AI.SensitiveComments.Core."
+      }
+    },
+    {
       "id": "skills/Projects/GR.PRIIS/priis-profile/SKILL.md:35:port:1433",
       "source": {
         "file": "skills/Projects/GR.PRIIS/priis-profile/SKILL.md",
@@ -29796,7 +29809,7 @@
       "quote": "The local AppHost stack (ports 1433, 5033, 5034, 5681, 15000) is shared by every session on the machine",
       "verify": {
         "method": "grep",
-        "pattern": "AddSqlServer\\(\"sqlserver\",\\s*sqlPassword,\\s*port:\\s*1433\\)",
+        "pattern": "AddSqlServer\\(\"sqlserver\",\\s*sqlPassword,\\s*port:\\s*1433\\s*\\+\\s*portOffset\\)",
         "paths": [
           "backend/source/GR.PRIIS.AppHost/Program.cs"
         ],
