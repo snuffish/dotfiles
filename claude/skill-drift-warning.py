@@ -6,7 +6,9 @@ a one-line warning and gives Claude the failing claims plus a pointer to the ski
 stay quiet: they depend on the machine or on wording, not on drift.
 
 The result is cached in the git dir (skill-drift-cache.json) per HEAD, working-tree status and diff, checker/claims
-content, and target project HEADs (e.g. GR.PRIIS), so a session in an unchanged checkout doesn't pay for a second run.
+content, and target project HEADs and status (e.g. GR.PRIIS). Those change between most sessions and the checker takes
+~9 s, so the hook never waits for it: it reports the last cached result at once and, when the key no longer matches,
+starts a detached `--refresh` run that rewrites the cache for the next session (stale-while-revalidate).
 
 It only ever adds context: it never blocks a session and exits 0 even when it fails itself.
 """
@@ -17,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -66,27 +69,65 @@ def cache_key() -> str:
     return digest.hexdigest()
 
 
-def drift() -> list[dict]:
-    """The checker's FAIL and STALE results, from the cache when nothing changed since the last run."""
-    git_path = git(REPO, "rev-parse", "--git-path", "skill-drift-cache.json").decode("utf-8").strip()
-    cache = Path(git_path) if os.path.isabs(git_path) else (REPO / git_path)
-    key = cache_key()
+LOCK_MAX_AGE = 120  # seconds; a refresh lock older than this is from a run that died
+
+
+def git_path(name: str) -> Path:
+    p = git(REPO, "rev-parse", "--git-path", name).decode("utf-8").strip()
+    return Path(p) if os.path.isabs(p) else (REPO / p)
+
+
+def cached() -> tuple[list[dict] | None, bool]:
+    """The last cached FAIL and STALE results (None when there is no cache yet) and whether they match the current key."""
     try:
-        cached = json.loads(cache.read_text(encoding="utf-8"))
-        if cached.get("key") == key:
-            return cached["results"]
+        data = json.loads(git_path("skill-drift-cache.json").read_text(encoding="utf-8"))
+        return data["results"], data.get("key") == cache_key()
     except (OSError, ValueError, KeyError):
-        pass
-    proc = subprocess.run(
-        [sys.executable, "-I", str(CHECKER), "--claims", str(CLAIMS), "--json"],
+        return None, False
+
+
+def start_refresh() -> None:
+    """Start a detached `--refresh` run; the session does not wait for it."""
+    subprocess.Popen(
+        [sys.executable, "-I", str(Path(__file__).resolve()), "--refresh"],
         cwd=REPO,
-        capture_output=True,
-        encoding="utf-8",
-        timeout=45,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
     )
-    results = [r for r in json.loads(proc.stdout)["results"] if r["status"] in ("fail", "stale")]
-    cache.write_text(json.dumps({"key": key, "results": results}, ensure_ascii=False), encoding="utf-8")
-    return results
+
+
+def refresh() -> None:
+    """Run the checker and rewrite the cache. One run at a time: parallel session starts share the lock."""
+    lock = git_path("skill-drift-refresh.lock")
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        try:
+            if time.time() - lock.stat().st_mtime < LOCK_MAX_AGE:
+                return
+            lock.unlink()
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except OSError:
+            return
+    os.close(fd)
+    try:
+        key = cache_key()  # before the run: a change made while the checker runs makes the next session refresh again
+        proc = subprocess.run(
+            [sys.executable, "-I", str(CHECKER), "--claims", str(CLAIMS), "--json"],
+            cwd=REPO,
+            capture_output=True,
+            encoding="utf-8",
+            timeout=60,
+        )
+        results = [r for r in json.loads(proc.stdout)["results"] if r["status"] in ("fail", "stale")]
+        cache = git_path("skill-drift-cache.json")
+        tmp = cache.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps({"key": key, "results": results}, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, cache)  # atomic: a session starting meanwhile reads the old or the new cache, never half of one
+    finally:
+        lock.unlink(missing_ok=True)
 
 
 def open_gaps() -> int:
@@ -102,7 +143,9 @@ def open_gaps() -> int:
 
 def main() -> None:
     gaps = open_gaps()
-    results = drift()
+    results, fresh = cached()
+    if not fresh:
+        start_refresh()
     if not results:
         if gaps:
             note = f"{gaps} open skill gap(s) in ~/.terminal/skill-gaps (run /skill-gap)."
@@ -114,6 +157,8 @@ def main() -> None:
         f"Skill drift: {fails} failing and {stale} stale claim(s) in ~/.terminal/skills "
         "(python3 -I ~/.terminal/skills/skill-drift/scripts/check_skill_drift.py)."
     )
+    if not fresh:
+        summary += " From the last check; a new one is running for the next session."
     lines = [
         f"- {r['status'].upper()} {r['file']}:{r['line']} ({r['kind']}) {r['value'][:60]}: {r['detail'][:160]}"
         for r in results[:SHOWN]
@@ -138,7 +183,10 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         sys.stdout.reconfigure(encoding="utf-8")
-        main()
+        if sys.argv[1:] == ["--refresh"]:
+            refresh()
+        else:
+            main()
     except Exception:  # a warning hook must never break session start
         pass
     sys.exit(0)

@@ -173,7 +173,8 @@
           {
             "type": "command",
             "command": "python3 -I ~/Projects/cm-sync/cm_sync.py import --quiet || true",
-            "timeout": 60
+            "timeout": 60,
+            "async": true
           }
         ]
       },
