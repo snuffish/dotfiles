@@ -10,7 +10,7 @@ Read the named file before the work it covers; it holds the full rules.
 
 ## Worktrees
 
-- Never create a git worktree unless explicitly asked; work on the current branch. Exceptions: `/proceed` on a plan defaults to `/wt` (`/no-wt` opts out); changes to `~/.terminal` hooks and skills go in a `/wt`, because that checkout is the live config.
+- Never create a git worktree unless explicitly asked; work on the current branch. Exceptions: `/proceed` on a plan and `/implement-feature` default to `/wt` (`/no-wt` opts out); changes to `~/.terminal` hooks and skills go in a `/wt`, because that checkout is the live config.
 
 ## Subagents
 
@@ -37,7 +37,7 @@ Read the named file before the work it covers; it holds the full rules.
 
 ## Friction becomes configuration
 
-- Treat every correction, rejection or "why did you do that?" from me as a missing instruction, not a one-off. Treat a fix that worked the same way: if it lives only in this conversation, it is lost.
+- Treat a correction, rejection or "why did you do that?" from me, or a fix that worked, as a possible missing instruction: if the same thing would come up again in later sessions, it is lost unless recorded. If it was specific to this one task, leave it.
 - After each round (a delivered answer, a failed command, a review I push back on), ask: what does this output reveal about the system that produced it? Which skill, rule, hook, setting or memory let it happen, or would have prevented it?
 - Then make the change that removes the friction at its source, in the narrowest home that will be loaded next time: the skill's SKILL.md or references (a repo's own skill-gap process when it has one), a project AGENTS.md or rule file, a hook or `settings.json` entry, or a memory file. Prefer an automated check over prose when one can catch it.
 - Name the change in one line at the end of the turn ("Recorded in X so it does not recur"). If the right home is unclear or the change is global, propose it and ask instead of guessing.

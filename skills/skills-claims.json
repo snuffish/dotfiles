@@ -25880,7 +25880,7 @@
       },
       "kind": "other",
       "value": "MCP PR update without isDraft publishes a draft",
-      "quote": "and `isDraft` from the read-back (left out, the update published draft !19126)",
+      "quote": "and `isDraft` from the read-back (left out, the update publishes a draft PR as non-draft)",
       "verify": {
         "method": "manual",
         "reason": "azure-devops MCP repo_pull_request_write update without isDraft returned isDraft false on draft !19126 (2026-11-18)"
@@ -26041,7 +26041,7 @@
       },
       "kind": "path",
       "value": "skills/pr-overview/references/schema.md",
-      "quote": "5. **Map spec to code**: start one `Explore` sub-agent on `claude-sonnet-5-5`. Its brief carries the snapshot path, the pinned head, the spec rows (id and text) and the status list in [references/schema.md](references/schema.md) \u203a *Spec status*; it returns one line per row: `id | status | path:line evidence`. Spot-check at least three of its rows yourself and say so in the footer. Done when every spec row has a status and evidence.",
+      "quote": "the status list in [references/schema.md](references/schema.md)",
       "context": "schema",
       "verify": {
         "method": "path_exists",
@@ -30033,26 +30033,6 @@
         "reason": "src/server/http/auth.ts:22 isAllowedHost; src/server/http/http.ts:215 and :221 answer 403 when it fails; no ?key= in src/server; checked in ~/Projects/visual-companion on 2026-12-05 (app repo outside ~/.terminal)"
       },
       "context": " Host-header guard replaced the ?key= session key"
-    },
-    {
-      "id": "skills/visual-companion/SKILL.md:77:other:destroy-unattached is off",
-      "source": {
-        "file": "skills/visual-companion/SKILL.md",
-        "line": 77
-      },
-      "kind": "other",
-      "value": "destroy-unattached is off",
-      "quote": "`destroy-unattached` is off",
-      "context": "the repo's tmux config never turns destroy-unattached on",
-      "verify": {
-        "method": "grep",
-        "pattern": "destroy-unattached",
-        "paths": [
-          "tmux/**"
-        ],
-        "base": "repo",
-        "expect": "absent"
-      }
     },
     {
       "id": "skills/visual-companion/SKILL.md:78:other:settings.api-key.json token guard",
