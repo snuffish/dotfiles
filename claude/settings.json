@@ -412,12 +412,12 @@
     "claude-mem@thedotmack": true,
     "cc-plugin-you-should-know@builtin": true,
     "frontend-design@claude-plugins-official": false,
-    "skill-creator@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": false,
     "retro@netresearch-claude-code-marketplace": true,
     "prompt-improver@severity1-marketplace": false,
     "cmem-pro@thedotmack": false,
     "only-cli@only-cli": false,
-    "mods@benai-mods": true
+    "mods@benai-mods": false
   },
   "extraKnownMarketplaces": {
     "claude-code-skills": {
