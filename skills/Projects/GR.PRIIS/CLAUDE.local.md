@@ -1,10 +1,10 @@
 # CLAUDE.local.md — Personal Configuration & Overrides
 
-Detailed patterns and personal orchestrator skills live in the registered skills registry under `/Users/snuffish/.terminal/skills` (see `.agents/skills.json`).
+Detailed patterns and personal orchestrator skills live in the registered skills registry under `~/.terminal/skills` (see `.agents/skills.json`).
 
 - **Skill profiles:** When invoking `/implement-feature` or `/code-review`, also load `priis-profile` and then the matching `implement-feature-priis-profile` / `code-review-priis-profile`.
 - **Repository skills precedence:** Team skills shipped in `.claude/skills/` are canonical for the monorepo; personal registry skills extend them.
-- **Registry inventory:** `/Users/snuffish/.terminal/skills/README.md`.
+- **Registry inventory:** `~/.terminal/skills/README.md`.
 
 ## Team review overrides
 
@@ -27,21 +27,6 @@ Applies to every PR I create or draft from a session in this repo, however it wa
 5. Set its state to match the PR: `Active` for a draft, `Pull Request` once published, `Resolved` once merged (not `Closed`); "close the task" after a merge means `Resolved`.
 6. Add `Resolved: #<id>` to the PR description (pass `--draft <isDraft>` on the update so a draft stays a draft).
 
-## Agent skills
-
-Config for the personal Matt Pocock skills (`wayfinder`, `triage`, `to-tickets`, `to-spec`, …). Keep all of this out of team files.
-
-### Issue tracker
-
-Local markdown under `.scratch/<feature>/` (git-ignored), never Azure DevOps.
-
-### Triage labels
-
-Default five roles (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) as `Status:` lines.
-
-### Domain docs
-
-Single-context: root `GLOSSARY.md`, `frontend/GLOSSARY.md`, `docs/adr/`.
 ## Environment facts (don't rediscover)
 
 - Local DB/API work goes through the `priis-local` MCP tools (deferred: load them with one ToolSearch `+priis-local`, `max_results: 20`, before the first call); `scripts/priis-tool.ps1 local db|api` only for multipart `local api` calls, `--out` downloads, SQL files piped into `local db`, `dotnet run` CLI commands and loops a script drives. Writes per `priis-local-stack` §1. There is no `db.py` or `api.py`.
