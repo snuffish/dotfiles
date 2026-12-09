@@ -1,10 +1,10 @@
 # CLAUDE.local.md — Personal Configuration & Overrides
 
-Detailed patterns and personal orchestrator skills live in the registered skills registry under `/Users/snuffish/.terminal/skills` (see `.agents/skills.json`).
+Detailed patterns and personal orchestrator skills live in the registered skills registry under `~/.terminal/skills` (see `.agents/skills.json`).
 
 - **Skill profiles:** When invoking `/implement-feature` or `/code-review`, also load `priis-profile` and then the matching `implement-feature-priis-profile` / `code-review-priis-profile`.
 - **Repository skills precedence:** Team skills shipped in `.claude/skills/` are canonical for the monorepo; personal registry skills extend them.
-- **Registry inventory:** `/Users/snuffish/.terminal/skills/README.md`.
+- **Registry inventory:** `~/.terminal/skills/README.md`.
 
 ## Team review overrides
 
@@ -21,7 +21,7 @@ Applies to every PR I create or draft from a session in this repo, however it wa
      ```bash
      az boards query --org <ado-org-url> --project PRIIS --wiql "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] = 'User Story' AND [System.Title] CONTAINS 'skill-gaps' AND [System.IterationPath] = @CurrentIteration('[PRIIS]\\PRIIS Team')" -o json
      ```
-     Exactly one hit → use it (Sprint 51: 31551). None or several → ask.
+     Exactly one hit → use it. None or several → ask.
 3. Then create the ticket without asking further and report it: `az boards work-item create`, type Task, area `PRIIS`, iteration = the current sprint (the parent's iteration), assigned to me, title in English, description in plain Swedish written through `/unslop rewrite` (never mimic), summarising the PR and naming it (`!<pr>`).
 4. Link it to the parent (`az boards work-item relation add --relation-type parent`) and to the PR (`az repos pr work-item add`).
 5. Set its state to match the PR: `Active` for a draft, `Pull Request` once published, `Resolved` once merged (not `Closed`); "close the task" after a merge means `Resolved`.
