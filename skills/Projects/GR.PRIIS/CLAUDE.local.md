@@ -21,7 +21,7 @@ Applies to every PR I create or draft from a session in this repo, however it wa
      ```bash
      az boards query --org <ado-org-url> --project PRIIS --wiql "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] = 'User Story' AND [System.Title] CONTAINS 'skill-gaps' AND [System.IterationPath] = @CurrentIteration('[PRIIS]\\PRIIS Team')" -o json
      ```
-     Exactly one hit → use it (Sprint 51: 31551). None or several → ask.
+     Exactly one hit → use it. None or several → ask.
 3. Then create the ticket without asking further and report it: `az boards work-item create`, type Task, area `PRIIS`, iteration = the current sprint (the parent's iteration), assigned to me, title in English, description in plain Swedish written through `/unslop rewrite` (never mimic), summarising the PR and naming it (`!<pr>`).
 4. Link it to the parent (`az boards work-item relation add --relation-type parent`) and to the PR (`az repos pr work-item add`).
 5. Set its state to match the PR: `Active` for a draft, `Pull Request` once published, `Resolved` once merged (not `Closed`); "close the task" after a merge means `Resolved`.
