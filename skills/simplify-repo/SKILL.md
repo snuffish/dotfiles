@@ -1,7 +1,7 @@
 ---
 name: simplify-repo
-description: 'Runs a first /simplify cleanup on whole files as they are at HEAD: a repo or folder with no diff to review, such as code already merged to main. Prints a read-only matrix of rows (folders × cleanup angles) with the repo''s constraints; /proceed then runs /simplify per picked row with behaviour unchanged, remaps `file:line` references in the docs, runs the documented tests and writes a review brief. With --land it also commits one commit per row, pushes, has a fresh sub-agent run /code-review on the range with the brief as its spec, fixes the findings and pushes again. Use for /simplify-repo, "simplify the whole repo", "first cleanup of main". Not for a branch''s own changes (use /simplify-branch), one file or range (use /simplify), bug hunting (use /code-review) or an existing findings document (use /fix-findings).'
-argument-hint: "[<path>…] [--protect <file>…] [--no-touch <path>…] [--land [--onto-default]] [--review-model <opus|sonnet>]"
+description: 'Runs a first /simplify cleanup on whole files as they are at HEAD: a repo or folder with no diff to review, such as code already merged to main. Plans the cleanup as a matrix of rows you pick, then simplifies with behaviour unchanged; with --land it also commits, pushes and gets the result code-reviewed. Use for /simplify-repo, "simplify the whole repo", "first cleanup of main". Not for a branch''s own changes (use /simplify-branch), one file or range (use /simplify), bug hunting (use /code-review) or an existing findings document (use /fix-findings).'
+argument-hint: "[<path>…] [--protect <file>…] [--no-touch <path>…] [--land [--onto-default]]"
 disable-model-invocation: true
 ---
 
@@ -131,7 +131,7 @@ Without `--land`, end here with the Output block: nothing is committed; the next
 
 #### Step 9: Independent review
 
-Spawn one fresh sub-agent (`general-purpose`, `model` from `--review-model`, default `opus`; never a fork: it must not inherit this run's reasoning) with the prompt from [`references/prompts-and-brief.md`](references/prompts-and-brief.md) › _Reviewer prompt_. It runs `/code-review --axes correctness,standards,spec` on the range, read-only, and writes the review artifact. Nothing is posted to a PR or tracker.
+Spawn one fresh sub-agent (`general-purpose`, `model: opus`, as `simplify-branch` uses; never a fork: it must not inherit this run's reasoning) with the prompt from [`references/prompts-and-brief.md`](references/prompts-and-brief.md) › _Reviewer prompt_. It runs `/code-review --axes correctness,standards,spec` on the range, read-only, and writes the review artifact. Nothing is posted to a PR or tracker.
 
 When it returns, re-open every cited `path:line` (`fan-out` › _Aggregation_) before acting on a finding.
 

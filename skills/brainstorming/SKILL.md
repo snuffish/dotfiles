@@ -29,7 +29,7 @@ Before you start implementing, you must, in order:
    human partner pick one (see Lay out the approaches).
 2. Write the design doc, short or full (see Size the Work).
 3. Get their approval of that doc.
-4. Invoke the superpowers:writing-plans skill.
+4. Invoke the `plan` skill (`/plan`).
 
 If nothing is open when you write your first message and there's one
 sensible way, steps 1 to 3 happen in that message (see Your First
@@ -245,8 +245,9 @@ For a small change, the short design covers the same points in a line
 or two each and goes straight to your human partner, without the
 builder check.
 
-**Where it goes:** in a software repo,
-`docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed.
+**Where it goes:** in a software repo, `<topic>-design.md` in the
+repo's artifact dir, `~/.cache/agent-artifacts/<repo>/`, never in the
+repository.
 Otherwise, pick a sensible place and say where. Your human partner's
 preferences override both.
 
@@ -282,7 +283,7 @@ stays labeled throwaway, and keeping what it produced is a new request
 that comes back through this gate.
 
 After the design doc is approved, the next step is the plan: invoke
-superpowers:writing-plans and no other skill.
+`/plan` and no other skill.
 </HARD-GATE>
 
 ## Red Flags

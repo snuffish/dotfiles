@@ -65,7 +65,7 @@ Follow [`references/skill-selection.md`](references/skill-selection.md):
 
 ### 4. Write the prompt
 
-Aim for at most 6 lines and ~60 words:
+Keep it to a few lines: skill and args, scope, goal, and a stop point:
 
 ```text
 /<skill> <args>
@@ -91,13 +91,13 @@ Recommend how to start the session that runs the prompt (`claude --help`: `--mod
 Output only this structure (plus opening rationale if triggered autonomously):
 
 ````markdown
-**Skill:** `/<skill>` — <why, ≤15 words; name the runner-up if it was close>
+**Skill:** `/<skill>` — <why, one short clause; name the runner-up if it was close>
 
 ```text
 <the prompt>
 ```
 
-**Run with:** `claude --model <model> --effort <level>` — <the risk that sets the pick, ≤15 words>
+**Run with:** `claude --model <model> --effort <level>` — <the risk that sets the pick, one short clause>
 
 **Unresolved questions:** <what I must decide, each with your recommendation. Leave this block out when there are none.>
 

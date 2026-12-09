@@ -74,7 +74,7 @@ The app forks this CLI session (`vc --fork`), so the conversation, the plan and 
 
 Gotchas:
 
-- Open a window in the current tmux session. A separate detached session started from a Claude session vanished within two minutes with its process, before printing anything (2026-12-03, cause not found; `destroy-unattached` is off); a window in the attached session kept running.
+- Open a window in the current tmux session: a separate detached session started from a Claude session can vanish with its process before printing anything, while a window in the attached session stays up.
 - `vc` reads the subscription token from `~/.claude/settings.api-key.json` and refuses to start when Claude would bill an API key instead; a rejected token shows as a failed badge with the fix (`src/server/cli/env.ts`, `src/server/session/chat-controller.ts` `TOKEN_REJECTED`).
 - Your settings' `defaultMode` applies in the app as in the CLI. `vc --permission-mode default` asks before every tool your rules don't allow, as approval cards in the chat rail.
 
