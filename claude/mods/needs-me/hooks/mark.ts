@@ -1,13 +1,13 @@
 import type { EngineInterface } from 'claude-code'
 
-import type { Held } from '../types'
+import type { Held, Status } from '../types'
 
 /** The desktop app's own MCP servers; absent in the terminal CLI, where every call fails and the mod does nothing. */
 export const SIDEBAR = 'ccd_sidebar'
 export const SESSIONS = 'ccd_session_mgmt'
 
-/** Put in front of the title while the session waits for you. */
-export const MARK = '🔴 '
+/** Put in front of the title for each status. */
+export const MARKS: Record<Status, string> = { waiting: '🔴 ', working: '🟡 ', done: '🟢 ' }
 
 /** Tools that stop a turn until you answer. */
 export const WAITING_TOOLS = ['AskUserQuestion', 'ExitPlanMode']
@@ -45,8 +45,25 @@ export function parseRow(text: string): Row | null {
   }
 }
 
-export const marked = (title: string) => (title.startsWith(MARK) ? title : MARK + title)
-export const unmarked = (title: string) => (title.startsWith(MARK) ? title.slice(MARK.length) : title)
+/** The title without any status mark in front. */
+export function bare(title: string): string {
+  const mark = Object.values(MARKS).find(one => title.startsWith(one))
+
+  return mark === undefined ? title : title.slice(mark.length)
+}
+
+export const titled = (title: string, status: Status) => MARKS[status] + bare(title)
+
+/** A reply ends on a question when its last non-empty line, trailing markdown emphasis aside, ends with `?`. */
+export function endsOnQuestion(answer: string): boolean {
+  const last = answer
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => line.length > 0)
+    .at(-1)
+
+  return last !== undefined && last.replace(/[*_`\s]+$/, '').endsWith('?')
+}
 
 async function heldOf($: EngineInterface): Promise<Held> {
   return (await $.state.get(HELD)).value ?? EMPTY
@@ -60,35 +77,28 @@ async function note($: EngineInterface, held: Held, last: string) {
   await $.state.set(HELD, { ...held, last: `${last} (${new Date(await $.clock.now()).toISOString()})` })
 }
 
-/** Pins the row (unless you already did) and puts the mark in front of its title. */
-export async function mark($: EngineInterface): Promise<void> {
+/**
+ * Puts the status's mark in front of the title. Waiting also pins the row (unless you already did); any other status
+ * unpins it, but only when the mod pinned it.
+ */
+export async function show($: EngineInterface, status: Status): Promise<void> {
   const held = await heldOf($)
   try {
     const row = await rowOf($)
-    if (row === null) return await note($, held, 'mark: get_session gave no row')
+    if (row === null) return await note($, held, `${status}: get_session gave no row`)
     let isPinnedByMe = held.isPinnedByMe
-    if (!row.isPinned) {
+    if (status === 'waiting' && !row.isPinned) {
       await $.mcp.call(SIDEBAR, 'set_pinned', { session_id: 'self', pinned: true })
       isPinnedByMe = true
+    } else if (status !== 'waiting' && isPinnedByMe) {
+      if (row.isPinned) await $.mcp.call(SIDEBAR, 'set_pinned', { session_id: 'self', pinned: false })
+      isPinnedByMe = false
     }
-    if (!row.title.startsWith(MARK)) await $.mcp.call(SESSIONS, 'set_session_title', { session_id: 'self', title: marked(row.title) })
-    await note($, { ...held, isPinnedByMe }, 'marked')
+    const title = titled(row.title, status)
+    if (title !== row.title) await $.mcp.call(SESSIONS, 'set_session_title', { session_id: 'self', title })
+    await note($, { ...held, isPinnedByMe }, status)
   } catch (error) {
-    await note($, held, `mark failed: ${String(error)}`)
-  }
-}
-
-/** Takes the mark off the title and unpins the row only when the mod pinned it. */
-export async function unmark($: EngineInterface): Promise<void> {
-  const held = await heldOf($)
-  try {
-    const row = await rowOf($)
-    if (row === null) return await note($, held, 'unmark: get_session gave no row')
-    if (held.isPinnedByMe && row.isPinned) await $.mcp.call(SIDEBAR, 'set_pinned', { session_id: 'self', pinned: false })
-    if (row.title.startsWith(MARK)) await $.mcp.call(SESSIONS, 'set_session_title', { session_id: 'self', title: unmarked(row.title) })
-    await note($, { ...held, isPinnedByMe: false }, 'unmarked')
-  } catch (error) {
-    await note($, held, `unmark failed: ${String(error)}`)
+    await note($, held, `${status} failed: ${String(error)}`)
   }
 }
 
