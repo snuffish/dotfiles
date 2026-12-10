@@ -1,6 +1,6 @@
 # Screens reference
 
-Catalog for `show_screen` screens in the Visual Companion app: markup, frame classes, result and events format, readable screens and file naming. Read it when writing a screen inside the app (`visual-companion` › *Inside the app*). App code lives in `~/Projects/visual-companion`; paths below are relative to it. The app's system prompt (`prompt.md`) carries the short form of these rules.
+Catalog for `show_screen` screens in the Visual Companion app: markup, frame classes, result and events format, readable screens and file naming. Read it when writing a screen inside the app (`vc` › *Inside the app*). App code lives in `~/Projects/visual-companion`; paths below are relative to it. The app's system prompt (`prompt.md`) carries the short form of these rules.
 
 ## Writing a screen
 
@@ -66,7 +66,7 @@ Each send is also written to `<artifact-dir>/.visual-companion/<app-session>/res
 - **Explain the question on each screen**: "Which layout feels more professional?", not "Pick one".
 - **2–4 options** per screen.
 - **Use real content when it matters**: placeholder text hides design problems.
-- **Mean every detail.** In a mockup that will be built, its labels, colours, icons and line counts become the build contract (`visual-companion` › *Mockups that will be built*): draw a detail only when you mean it, and label placeholders as placeholders.
+- **Mean every detail.** In a mockup that will be built, its labels, colours, icons and line counts become the build contract (`vc` › *Mockups that will be built*): draw a detail only when you mean it, and label placeholders as placeholders.
 
 ## Readable screens
 
