@@ -92,7 +92,7 @@ When `mcp__vc__show_screen` is among your tools, you are the app's agent: show s
 When a pick will become code, the build must look like the mockup, not like a paraphrase of it. Builds have drifted from agreed mockups again and again: light soft buttons in place of a dark toolbar, badges with names where the mockup had icons only, a two-line header in place of a one-line bar. Prose descriptions lose these details, and a builder's "design-system default" quietly replaces them.
 
 1. **Draw it buildable.** Before the first option screen, read the sibling component the build will extend and draw with its look: the same controls, colours and density. When an option departs from that look on purpose, label the departure on the screen ("dark bar, not a Radix button row"), so the pick decides it.
-2. **Build contract.** When a screen is agreed, write its element inventory in chat and hand it to the calling skill, which copies it word for word into the design it writes. That design file is the contract's only lasting record, because this skill writes no artifact. Write one row per element, region by region and in screen order, with these columns: the exact label text; dark or light and filled or outline; icon, text or both; the number of lines; and what it replaces or removes. Add the mockup's absolute path. Nothing the mockup shows is "left to the builder". A change found during the build is a question for the user, asked before you build the change.
+2. **Build contract.** When a screen is agreed, call `mcp__vc__submit_contract({screen, rows})` with its element inventory (`src/server/decisions/contract.ts` `submitContract`): one row per element, region by region and in screen order, with the exact label text; dark or light and filled or outline; icon, text or both; the number of lines; and what it replaces or removes. The app's prompt gives the field names and the row limit. The user checks each row; fix the rows they flag and submit again until the contract's `state` is `agreed`. vc keeps it as `contract-<mockup>.json` in the session folder (`ContractStore.save`); hand its rows and the mockup's absolute path to the calling skill, which copies them word for word into the design it writes. Nothing the mockup shows is "left to the builder". A change found during the build is a question for the user, asked before you build the change.
 3. **Compare before done.** After building, the UI phase ends with *Compare* below, never with a self-ticked "screenshots match".
 
 ## Compare (after building)
@@ -106,11 +106,11 @@ Run this at the end of any UI phase whose plan or design names an agreed mockup,
 
 ## Ending
 
-1. State the pick in chat with the screen's file name and the path of `result.json` (`<artifact-dir>/.visual-companion/<app-session>/`, `src/server/session/session-files.ts`). If the pick will be built, write the build contract too (*Mockups that will be built*, step 2).
+1. State the pick in chat with the screen's file name and the path of `result.json` (`<artifact-dir>/.visual-companion/<app-session>/`, `src/server/session/session-files.ts`). If the pick will be built, submit the build contract too (*Mockups that will be built*, step 2) and give the path of its `contract-<mockup>.json`, in the same folder as `result.json`.
 2. The user leaves with **⟲ Back**, which denies waiting approvals, cancels a waiting screen and closes Claude Code (`src/server/session/hub.ts` `backToCli`); the server then exits. Where it hands the conversation back (`src/server/cli/args.ts` `returnTargetOf`):
    - **⟲ Back to CLI** (the default): prints the `claude --resume <id>` command.
    - **⟲ Back to Claude app**, when vc was started from a Claude desktop app session (`CLAUDE_CODE_ENTRYPOINT=claude-desktop`): opens `claude://resume?session=<id>` so the app imports the conversation, and prints the command as a fallback.
    - `vc --return-to cli|desktop` overrides the detection.
 3. An unused app exits after 4 hours idle (`src/server/cli/lifecycle.ts`).
 
-Mockups stay in `<artifact-dir>/.visual-companion/` for later reference. This skill writes no artifact; a calling skill records the decision.
+Mockups and contracts stay in `<artifact-dir>/.visual-companion/` for later reference. This skill writes no artifact of its own; a calling skill records the decision in its design. **Save to repo** on an approved build also writes a decision record to `docs/decisions/NNNN-<mockup>.json` and `.md` in the repository, uncommitted (`src/server/decisions/decision-record.ts` `saveDecision`).
