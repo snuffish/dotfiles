@@ -101,23 +101,43 @@ export async function isAskingPermission($: EngineInterface): Promise<boolean> {
   return (await heldOf($)).isAskingPermission === true
 }
 
-/**
- * Temporary diagnostic: `tool.check` returns before the desktop app shows a permission prompt, so no hook spans the
- * prompt. One JSON line per check and per tool call lands here, to find which check values mean you will be asked.
- * Tool input is never written. It logs only while `CHECK_LOG_ON` exists, so other sessions pay one `exists` call.
- */
-export const CHECK_LOG = '/tmp/needs-me-checks.jsonl'
-export const CHECK_LOG_ON = '/tmp/needs-me-checks.on'
+/** Tool calls whose permission check answered `ask`, by `tool_use_id`, until the call ends. */
+const ASKED = new Set<string>()
 
-export async function logCheck($: EngineInterface, line: Record<string, unknown>): Promise<void> {
+/** Remembers a check that answered `ask`: the app may now prompt you, or auto mode may decide on its own. */
+export function noteAsk(toolUseId: string | undefined, decision: unknown): void {
+  if (toolUseId !== undefined && decision === 'ask') ASKED.add(toolUseId)
+}
+
+/** How long a call whose check answered `ask` may run before the mod asks the app whether it waits on you. */
+export const PERMISSION_CHECK_MS = 1500
+
+/**
+ * Runs a tool call. Its permission check, and any prompt, run inside the call (`tool.call` wraps `tool.check`, seen
+ * live on 2.1.341), and no event fires when the desktop app shows a prompt. So a call whose check answered `ask` and is
+ * still running after `PERMISSION_CHECK_MS` reads the row: when the app says it `needs_input`, the row turns 🔴 and is
+ * pinned until the call ends, then turns 🟡 and is unpinned. Auto mode answers its own `ask`s without that state.
+ */
+export async function watched<T>($: EngineInterface, toolUseId: string | undefined, run: Promise<T>): Promise<T> {
+  const isSlow = await Promise.race([
+    run.then(
+      () => false,
+      () => false,
+    ),
+    $.clock.sleep(PERMISSION_CHECK_MS).then(() => true),
+  ])
+  if (isSlow && toolUseId !== undefined && ASKED.has(toolUseId)) {
+    try {
+      if ((await rowOf($))?.state === 'needs_input') await show($, 'waiting', { isPermission: true })
+    } catch {
+      // No app to ask (the terminal CLI): the row has no mark to change.
+    }
+  }
   try {
-    if (!(await $.fs.exists(CHECK_LOG_ON))) return
-    const old = (await $.fs.exists(CHECK_LOG)) ? await $.fs.read(CHECK_LOG) : ''
-    const text = typeof old === 'string' ? old : new TextDecoder().decode(old as Uint8Array)
-    const at = new Date(await $.clock.now()).toISOString()
-    await $.fs.write(CHECK_LOG, `${text}${JSON.stringify({ at, ...line })}\n`)
-  } catch {
-    // Diagnostics only: a failed write changes nothing else.
+    return await run
+  } finally {
+    if (toolUseId !== undefined) ASKED.delete(toolUseId)
+    if (await isAskingPermission($)) await show($, 'working')
   }
 }
 
