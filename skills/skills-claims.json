@@ -30091,6 +30091,48 @@
       }
     },
     {
+      "id": "skills/vc/SKILL.md:103:symbol:compareScreen",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 103
+      },
+      "kind": "symbol",
+      "value": "compareScreen",
+      "quote": "`src/server/screens/compare.ts` `compareScreen`",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/screens/compare.ts:134 compareScreen screenshots the mockup and the page, diffs them and asks the user to approve; the tool is mcp__vc__compare_screen (src/server/agent/permissions.ts:7); checked in ~/Projects/visual-companion at d1aa953 on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:103:symbol:GENERATED_SCREEN",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 103
+      },
+      "kind": "symbol",
+      "value": "GENERATED_SCREEN",
+      "quote": "vc refuses file names starting with `compare-` or `contract-` (`src/server/screens/show-screen.ts`)",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/screens/show-screen.ts:502 throws on GENERATED_SCREEN = /^(contract|compare)-/ (src/server/decisions/contract.ts:11); checked in ~/Projects/visual-companion at d1aa953 on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:105:field:approved",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 105
+      },
+      "kind": "field",
+      "value": "approved",
+      "quote": "the result says `approved: true` (the user picked Approve)",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/screens/compare.ts:83 CompareResult has approved: boolean; checked in ~/Projects/visual-companion at d1aa953 on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
       "id": "skills/vc/SKILL.md:109:other:result.json path",
       "source": {
         "file": "skills/vc/SKILL.md",
