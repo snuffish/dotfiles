@@ -187,7 +187,7 @@ function drawList(ui: PaneUi, view: ModsView, width: number): RenderChildren {
     ...groups,
     hasRows ? (
       <Box key="foot" marginTop={1}>
-        <Text dimColor>Link changes apply to new sessions; this one keeps the mods it started with.</Text>
+        <Text dimColor>A new link loads in new sessions only; removing a link also drops the mod from running sessions.</Text>
       </Box>
     ) : null,
   ]

@@ -41,4 +41,4 @@ Load it in every session with a skills-dir link; `sync-skills --apply` makes it 
 ln -s ~/.terminal/claude/mods/needs-me ~/.claude/skills/needs-me
 ```
 
-New sessions pick it up; a running session keeps the mods it started with.
+New sessions pick it up; a running session does not. Removing the link drops the mod from running sessions too.
