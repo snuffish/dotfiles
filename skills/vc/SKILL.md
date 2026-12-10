@@ -99,10 +99,10 @@ When a pick will become code, the build must look like the mockup, not like a pa
 
 Run this at the end of any UI phase whose plan or design names an agreed mockup, even when the building session never opened the app itself. The plan's Compare step counts as the user's request, so skip the offer question. From the terminal, launch the app (*Launch from the terminal*) with a brief naming the plan, the mockup and the running page; the steps below run inside the app.
 
-1. Bring the running page to the state the mockup shows, using the same data, tab and open popover. Then screenshot it in the light theme, and also in the dark theme when the app has one. Save the PNGs into the session's `content/` folder.
-2. Show a `compare-<screen>.html` screen: the mockup on the left (paste the agreed screen's markup and `<style>`, or its screenshot), the build's screenshot on the right with `<img src="files/<name>.png">`, and below them the build contract with a ✓ or ✗ on every row, judged element by element: label text, dark or light, icon or text, number of lines.
-3. Fix every ✗, or list it as an open question if fixing it needs a decision. Then show the compare screen again under a new name.
-4. The phase is done when the user approves the compare screen. Report done only then, and name any row they accepted as a ✗.
+1. Bring the running page to the state the mockup shows, using the same data, tab and open popover, at an `http://localhost:<port>/…` URL (`127.0.0.1` and `[::1]` also pass; a dev server is fine).
+2. Call `mcp__vc__compare_screen({screen, url})`, with `screen` the agreed mockup's file name, a mockup the app has shown (the session you forked from counts; otherwise show it again under that name first); add `themes: ["light", "dark"]` when the app has a dark theme. vc screenshots the mockup and the page, diffs them and shows the user the compare screen (`src/server/screens/compare.ts` `compareScreen`). Never build a compare screen yourself: vc refuses file names starting with `compare-` or `contract-` (`src/server/screens/show-screen.ts`).
+3. Judge every contract row element by element: label text, dark or light, icon or text, number of lines. Fix every ✗, or list it as an open question if fixing it needs a decision. Then compare again.
+4. The phase is done when the result says `approved: true` (the user picked Approve). Report done only then, and name any row they accepted as a ✗.
 
 ## Ending
 
