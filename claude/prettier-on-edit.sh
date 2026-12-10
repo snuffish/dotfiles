@@ -5,12 +5,14 @@
 # The old inline hook ran `npx prettier` twice per edit (~1.5 s each, ~3 s per edit even in repos with no config).
 # npx is the fallback only when a Prettier config is found but no local binary is installed.
 # Files under ~/.terminal/skills are skipped: sync-skills owns their formatting.
+# Generated files are skipped too: */openapi/swagger.json (a dumped API snapshot) and *.gen.* (codegen output).
+# Prettier reads .prettierignore only from the session's cwd, so a project's own ignore file does not stop it here.
 
 f=$(jq -r '.tool_input.file_path // empty')
 [ -n "$f" ] || exit 0
 f=$(realpath "$f" 2>/dev/null || echo "$f")
 [ -f "$f" ] || exit 0
-case "$f" in "$HOME"/.terminal/skills/*) exit 0 ;; esac
+case "$f" in "$HOME"/.terminal/skills/* | */openapi/swagger.json | *.gen.*) exit 0 ;; esac
 
 bin="" config=0 dir=$(dirname "$f")
 while :; do
