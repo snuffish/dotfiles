@@ -101,33 +101,23 @@ export async function isAskingPermission($: EngineInterface): Promise<boolean> {
   return (await heldOf($)).isAskingPermission === true
 }
 
-/** How long a permission check may run before the mod asks the app whether it is waiting on you. */
-export const PERMISSION_CHECK_MS = 1500
-
 /**
- * Waits for a tool's permission decision. No event fires when a prompt shows (`classic.PermissionRequest` does not, in
- * the desktop app), so a check still pending after `PERMISSION_CHECK_MS` reads the row: when the app says it
- * `needs_input`, the row turns 🔴 and is pinned until the decision comes back, then turns 🟡.
+ * Temporary diagnostic: `tool.check` returns before the desktop app shows a permission prompt, so no hook spans the
+ * prompt. One JSON line per check and per tool call lands here, to find which check values mean you will be asked.
+ * Tool input is never written. It logs only while `CHECK_LOG_ON` exists, so other sessions pay one `exists` call.
  */
-export async function checked<T>($: EngineInterface, decision: Promise<T>): Promise<T> {
-  const isSlow = await Promise.race([
-    decision.then(
-      () => false,
-      () => false,
-    ),
-    $.clock.sleep(PERMISSION_CHECK_MS).then(() => true),
-  ])
-  if (isSlow) {
-    try {
-      if ((await rowOf($))?.state === 'needs_input') await show($, 'waiting', { isPermission: true })
-    } catch {
-      // No app to ask (the terminal CLI): the row has no mark to change.
-    }
-  }
+export const CHECK_LOG = '/tmp/needs-me-checks.jsonl'
+export const CHECK_LOG_ON = '/tmp/needs-me-checks.on'
+
+export async function logCheck($: EngineInterface, line: Record<string, unknown>): Promise<void> {
   try {
-    return await decision
-  } finally {
-    if (await isAskingPermission($)) await show($, 'working')
+    if (!(await $.fs.exists(CHECK_LOG_ON))) return
+    const old = (await $.fs.exists(CHECK_LOG)) ? await $.fs.read(CHECK_LOG) : ''
+    const text = typeof old === 'string' ? old : new TextDecoder().decode(old as Uint8Array)
+    const at = new Date(await $.clock.now()).toISOString()
+    await $.fs.write(CHECK_LOG, `${text}${JSON.stringify({ at, ...line })}\n`)
+  } catch {
+    // Diagnostics only: a failed write changes nothing else.
   }
 }
 
