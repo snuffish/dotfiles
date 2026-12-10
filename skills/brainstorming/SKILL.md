@@ -307,7 +307,7 @@ send every question to it.
 above comes up, never upfront. The offer is its own message with nothing
 else in it.
 
-Make the offer per `visual-companion` › *The offer* (open the app or decline).
+Make the offer per `vc` › *The offer* (open the app or decline).
 A quick ASCII pick needs no app: AskUserQuestion with a `preview` per option.
 
 **Per question, ask: would they understand this better by seeing it?**
@@ -315,5 +315,5 @@ Mockups, layouts, diagrams, and side-by-side designs go in the companion.
 Requirements, scope, tradeoffs, and conceptual choices stay in text. A
 question about a UI topic isn't automatically a visual question.
 
-If they accept, read [visual-companion](../visual-companion/SKILL.md)
+If they accept, read [vc](../vc/SKILL.md)
 before starting; the offer is already answered, so don't ask again.

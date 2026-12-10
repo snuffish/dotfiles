@@ -4702,7 +4702,7 @@
       },
       "kind": "skill_ref",
       "value": "standup-recap",
-      "quote": "fication`, `squash-code-review`, `squash-ef-core-migrations`, `standup-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `",
+      "quote": "fication`, `squash-code-review`, `squash-ef-core-migrations`, `standup-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `ve",
       "verify": {
         "method": "skill_exists",
         "name": "standup-recap",
@@ -4717,7 +4717,7 @@
       },
       "kind": "skill_ref",
       "value": "suggestion",
-      "quote": "uash-ef-core-migrations`, `standup-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walk",
+      "quote": "review`, `squash-ef-core-migrations`, `standup-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walk",
       "verify": {
         "method": "skill_exists",
         "name": "suggestion",
@@ -4735,7 +4735,7 @@
       },
       "kind": "skill_ref",
       "value": "sync-skills",
-      "quote": "grations`, `standup-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what",
+      "quote": "h-ef-core-migrations`, `standup-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what",
       "verify": {
         "method": "skill_exists",
         "name": "sync-skills",
@@ -4750,7 +4750,7 @@
       },
       "kind": "skill_ref",
       "value": "verify-assumptions",
-      "quote": "p-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `w",
+      "quote": ", `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
       "verify": {
         "method": "skill_exists",
         "name": "verify-assumptions",
@@ -4758,17 +4758,17 @@
       }
     },
     {
-      "id": "skills/README.md:46:skill_ref:visual-companion",
+      "id": "skills/README.md:46:skill_ref:vc",
       "source": {
         "file": "skills/README.md",
         "line": 46
       },
       "kind": "skill_ref",
-      "value": "visual-companion",
-      "quote": "`suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "value": "vc",
+      "quote": "standup-recap`, `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what-am-I-missing`, `wt`, `w",
       "verify": {
         "method": "skill_exists",
-        "name": "visual-companion",
+        "name": "vc",
         "base": "repo"
       }
     },
@@ -4780,7 +4780,7 @@
       },
       "kind": "skill_ref",
       "value": "what-am-I-missing",
-      "quote": "`suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": ", `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
       "verify": {
         "method": "skill_exists",
         "name": "what-am-I-missing",
@@ -4795,7 +4795,7 @@
       },
       "kind": "skill_ref",
       "value": "wt",
-      "quote": "`suggestion`, `sync-skills`, `tail-check`, `verify-assumptions`, `visual-companion`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": ", `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
       "verify": {
         "method": "skill_exists",
         "name": "wt",
@@ -4803,10 +4803,10 @@
       }
     },
     {
-      "id": "skills/README.md:57:doc_link:../docs/adr/0002-module-paths-relative-to-real-skill-folder.md",
+      "id": "skills/README.md:58:doc_link:../docs/adr/0002-module-paths-relative-to-real-skill-folder.md",
       "source": {
         "file": "skills/README.md",
-        "line": 57
+        "line": 58
       },
       "kind": "doc_link",
       "value": "../docs/adr/0002-module-paths-relative-to-real-skill-folder.md",
@@ -4818,10 +4818,10 @@
       }
     },
     {
-      "id": "skills/README.md:73:doc_link:_modules/project-profile.md",
+      "id": "skills/README.md:74:doc_link:_modules/project-profile.md",
       "source": {
         "file": "skills/README.md",
-        "line": 73
+        "line": 74
       },
       "kind": "doc_link",
       "value": "_modules/project-profile.md",
@@ -4833,10 +4833,10 @@
       }
     },
     {
-      "id": "skills/README.md:73:doc_link:_modules/pr-host.md",
+      "id": "skills/README.md:74:doc_link:_modules/pr-host.md",
       "source": {
         "file": "skills/README.md",
-        "line": 73
+        "line": 74
       },
       "kind": "doc_link",
       "value": "_modules/pr-host.md",
@@ -4848,10 +4848,10 @@
       }
     },
     {
-      "id": "skills/README.md:73:doc_link:_modules/core.md#precedence",
+      "id": "skills/README.md:74:doc_link:_modules/core.md#precedence",
       "source": {
         "file": "skills/README.md",
-        "line": 73
+        "line": 74
       },
       "kind": "doc_link",
       "value": "_modules/core.md#precedence",
@@ -4863,10 +4863,10 @@
       }
     },
     {
-      "id": "skills/README.md:73:doc_link:git-worktrees \u203a Workspace",
+      "id": "skills/README.md:74:doc_link:git-worktrees \u203a Workspace",
       "source": {
         "file": "skills/README.md",
-        "line": 73
+        "line": 74
       },
       "kind": "doc_link",
       "value": "git-worktrees \u203a Workspace",
@@ -4879,10 +4879,10 @@
       }
     },
     {
-      "id": "skills/README.md:73:doc_link:core \u203a Precedence",
+      "id": "skills/README.md:74:doc_link:core \u203a Precedence",
       "source": {
         "file": "skills/README.md",
-        "line": 73
+        "line": 74
       },
       "kind": "doc_link",
       "value": "core \u203a Precedence",
@@ -4895,10 +4895,10 @@
       }
     },
     {
-      "id": "skills/README.md:81:skill_ref:priis-prod-diagnose",
+      "id": "skills/README.md:82:skill_ref:priis-prod-diagnose",
       "source": {
         "file": "skills/README.md",
-        "line": 81
+        "line": 82
       },
       "kind": "skill_ref",
       "value": "priis-prod-diagnose",
@@ -4910,10 +4910,10 @@
       }
     },
     {
-      "id": "skills/README.md:100:doc_link:../claude.bash",
+      "id": "skills/README.md:101:doc_link:../claude.bash",
       "source": {
         "file": "skills/README.md",
-        "line": 100
+        "line": 101
       },
       "kind": "doc_link",
       "value": "../claude.bash",
@@ -4925,10 +4925,10 @@
       }
     },
     {
-      "id": "skills/README.md:100:doc_link:../code.bash",
+      "id": "skills/README.md:101:doc_link:../code.bash",
       "source": {
         "file": "skills/README.md",
-        "line": 100
+        "line": 101
       },
       "kind": "doc_link",
       "value": "../code.bash",
@@ -4940,10 +4940,10 @@
       }
     },
     {
-      "id": "skills/README.md:100:doc_link:sync-skills/SKILL.md",
+      "id": "skills/README.md:101:doc_link:sync-skills/SKILL.md",
       "source": {
         "file": "skills/README.md",
-        "line": 100
+        "line": 101
       },
       "kind": "doc_link",
       "value": "sync-skills/SKILL.md",
@@ -4955,10 +4955,10 @@
       }
     },
     {
-      "id": "skills/README.md:100:doc_link:sync-skills/references/manual-linking.md",
+      "id": "skills/README.md:101:doc_link:sync-skills/references/manual-linking.md",
       "source": {
         "file": "skills/README.md",
-        "line": 100
+        "line": 101
       },
       "kind": "doc_link",
       "value": "sync-skills/references/manual-linking.md",
@@ -4970,10 +4970,10 @@
       }
     },
     {
-      "id": "skills/README.md:100:path:claude.bash",
+      "id": "skills/README.md:101:path:claude.bash",
       "source": {
         "file": "skills/README.md",
-        "line": 100
+        "line": 101
       },
       "kind": "path",
       "value": "claude.bash",
@@ -4986,10 +4986,10 @@
       }
     },
     {
-      "id": "skills/README.md:100:path:code.bash",
+      "id": "skills/README.md:101:path:code.bash",
       "source": {
         "file": "skills/README.md",
-        "line": 100
+        "line": 101
       },
       "kind": "path",
       "value": "code.bash",
@@ -13030,10 +13030,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:9:skill_ref:implement-feature",
+      "id": "skills/plan/SKILL.md:10:skill_ref:implement-feature",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 9,
+        "line": 10,
         "also_lines": [
           70
         ]
@@ -13048,10 +13048,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:9:skill_ref:pr-fix-pipeline",
+      "id": "skills/plan/SKILL.md:10:skill_ref:pr-fix-pipeline",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 9
+        "line": 10
       },
       "kind": "skill_ref",
       "value": "pr-fix-pipeline",
@@ -13063,10 +13063,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:9:skill_ref:problem",
+      "id": "skills/plan/SKILL.md:10:skill_ref:problem",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 9
+        "line": 10
       },
       "kind": "skill_ref",
       "value": "problem",
@@ -13078,10 +13078,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:9:skill_ref:proceed",
+      "id": "skills/plan/SKILL.md:10:skill_ref:proceed",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 9,
+        "line": 10,
         "also_lines": [
           38,
           39,
@@ -13102,10 +13102,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:9:skill_ref:refine",
+      "id": "skills/plan/SKILL.md:10:skill_ref:refine",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 9
+        "line": 10
       },
       "kind": "skill_ref",
       "value": "refine",
@@ -13117,10 +13117,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:19:path:../_modules/core.md",
+      "id": "skills/plan/SKILL.md:20:path:../_modules/core.md",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 19
+        "line": 20
       },
       "kind": "path",
       "value": "../_modules/core.md",
@@ -13133,10 +13133,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:20:path:../_modules/artifact-protocol.md",
+      "id": "skills/plan/SKILL.md:21:path:../_modules/artifact-protocol.md",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 20
+        "line": 21
       },
       "kind": "path",
       "value": "../_modules/artifact-protocol.md",
@@ -13149,10 +13149,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:21:path:../_modules/project-profile.md",
+      "id": "skills/plan/SKILL.md:22:path:../_modules/project-profile.md",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 21
+        "line": 22
       },
       "kind": "path",
       "value": "../_modules/project-profile.md",
@@ -13165,10 +13165,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:25:doc_link:references/review.md",
+      "id": "skills/plan/SKILL.md:26:doc_link:references/review.md",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 25,
+        "line": 26,
         "also_lines": [
           117,
           161
@@ -13184,10 +13184,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:39:doc_link:core \u203a The ",
+      "id": "skills/plan/SKILL.md:40:doc_link:core \u203a The ",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 39,
+        "line": 40,
         "also_lines": [
           39,
           130,
@@ -13223,10 +13223,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:88:doc_link:artifact-protocol \u203a Chat link block",
+      "id": "skills/plan/SKILL.md:90:doc_link:artifact-protocol \u203a Chat link block",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 88
+        "line": 90
       },
       "kind": "doc_link",
       "value": "artifact-protocol \u203a Chat link block",
@@ -13239,10 +13239,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:105:doc_link:artifact-protocol \u203a Claim",
+      "id": "skills/plan/SKILL.md:118:doc_link:artifact-protocol \u203a Claim",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 105
+        "line": 118
       },
       "kind": "doc_link",
       "value": "artifact-protocol \u203a Claim",
@@ -13255,10 +13255,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:113:doc_link:../investigate/SKILL.md",
+      "id": "skills/plan/SKILL.md:126:doc_link:../investigate/SKILL.md",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 113,
+        "line": 126,
         "also_lines": [
           158
         ]
@@ -13273,10 +13273,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:113:skill_ref:investigate",
+      "id": "skills/plan/SKILL.md:126:skill_ref:investigate",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 113,
+        "line": 126,
         "also_lines": [
           158
         ]
@@ -13291,10 +13291,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:114:doc_link:core \u203a Precedence",
+      "id": "skills/plan/SKILL.md:128:doc_link:core \u203a Precedence",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 114
+        "line": 128
       },
       "kind": "doc_link",
       "value": "core \u203a Precedence",
@@ -13307,10 +13307,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:158:doc_link:../code-review/SKILL.md",
+      "id": "skills/plan/SKILL.md:180:doc_link:../code-review/SKILL.md",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 158
+        "line": 180
       },
       "kind": "doc_link",
       "value": "../code-review/SKILL.md",
@@ -13322,10 +13322,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:158:skill_ref:code-review",
+      "id": "skills/plan/SKILL.md:180:skill_ref:code-review",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 158
+        "line": 180
       },
       "kind": "skill_ref",
       "value": "code-review",
@@ -13337,10 +13337,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:159:doc_link:../pr-feedback-review/SKILL.md",
+      "id": "skills/plan/SKILL.md:181:doc_link:../pr-feedback-review/SKILL.md",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 159
+        "line": 181
       },
       "kind": "doc_link",
       "value": "../pr-feedback-review/SKILL.md",
@@ -13352,10 +13352,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:159:skill_ref:pr-feedback-review",
+      "id": "skills/plan/SKILL.md:181:skill_ref:pr-feedback-review",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 159
+        "line": 181
       },
       "kind": "skill_ref",
       "value": "pr-feedback-review",
@@ -13367,10 +13367,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:161:doc_link:../what-am-I-missing/SKILL.md",
+      "id": "skills/plan/SKILL.md:183:doc_link:../what-am-I-missing/SKILL.md",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 161
+        "line": 183
       },
       "kind": "doc_link",
       "value": "../what-am-I-missing/SKILL.md",
@@ -13382,10 +13382,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:161:skill_ref:what-am-I-missing",
+      "id": "skills/plan/SKILL.md:183:skill_ref:what-am-I-missing",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 161
+        "line": 183
       },
       "kind": "skill_ref",
       "value": "what-am-I-missing",
@@ -13397,10 +13397,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:22:path:../_modules/fan-out.md",
+      "id": "skills/plan/SKILL.md:23:path:../_modules/fan-out.md",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 22
+        "line": 23
       },
       "kind": "path",
       "value": "../_modules/fan-out.md",
@@ -13413,10 +13413,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:119:doc_link:fan-out \u203a Review lenses",
+      "id": "skills/plan/SKILL.md:135:doc_link:fan-out \u203a Review lenses",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 119
+        "line": 135
       },
       "kind": "doc_link",
       "value": "fan-out \u203a Review lenses",
@@ -23542,10 +23542,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:80:other:MAX_BULLET_WORDS = 25",
+      "id": "skills/plan/SKILL.md:81:other:MAX_BULLET_WORDS = 25",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 80
+        "line": 81
       },
       "kind": "other",
       "value": "MAX_BULLET_WORDS = 25",
@@ -23561,10 +23561,10 @@
       }
     },
     {
-      "id": "skills/plan/SKILL.md:80:other:MAX_PROSE_WORDS = 15",
+      "id": "skills/plan/SKILL.md:81:other:MAX_PROSE_WORDS = 15",
       "source": {
         "file": "skills/plan/SKILL.md",
-        "line": 80
+        "line": 81
       },
       "kind": "other",
       "value": "MAX_PROSE_WORDS = 15",
@@ -29932,9 +29932,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:19:path:skills/_modules/core.md",
+      "id": "skills/vc/SKILL.md:19:path:skills/_modules/core.md",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 19
       },
       "kind": "path",
@@ -29948,9 +29948,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:20:path:skills/_modules/artifact-protocol.md",
+      "id": "skills/vc/SKILL.md:20:path:skills/_modules/artifact-protocol.md",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 20
       },
       "kind": "path",
@@ -29964,9 +29964,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:62:other:install.sh links ~/.local/bin/vc",
+      "id": "skills/vc/SKILL.md:62:other:install.sh links ~/.local/bin/vc",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 62
       },
       "kind": "other",
@@ -29978,9 +29978,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:63:symbol:readBrief",
+      "id": "skills/vc/SKILL.md:63:symbol:readBrief",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 63
       },
       "kind": "symbol",
@@ -29992,9 +29992,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:64:env_var:CLAUDE_CODE_SESSION_ID",
+      "id": "skills/vc/SKILL.md:64:env_var:CLAUDE_CODE_SESSION_ID",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 64
       },
       "kind": "env_var",
@@ -30006,9 +30006,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:64:other:vc prints Visual Companion url",
+      "id": "skills/vc/SKILL.md:64:other:vc prints Visual Companion url",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 64
       },
       "kind": "other",
@@ -30020,9 +30020,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:72:symbol:isAllowedHost",
+      "id": "skills/vc/SKILL.md:72:symbol:isAllowedHost",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 72
       },
       "kind": "symbol",
@@ -30035,9 +30035,9 @@
       "context": " Host-header guard replaced the ?key= session key"
     },
     {
-      "id": "skills/visual-companion/SKILL.md:78:other:settings.api-key.json token guard",
+      "id": "skills/vc/SKILL.md:78:other:settings.api-key.json token guard",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 78
       },
       "kind": "other",
@@ -30049,9 +30049,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:79:cli_command:--permission-mode",
+      "id": "skills/vc/SKILL.md:79:cli_command:--permission-mode",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 79
       },
       "kind": "cli_command",
@@ -30063,9 +30063,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:83:path:prompt.md",
+      "id": "skills/vc/SKILL.md:83:path:prompt.md",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 83
       },
       "kind": "path",
@@ -30077,9 +30077,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:85:other:show_screen result fields",
+      "id": "skills/vc/SKILL.md:85:other:show_screen result fields",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 85
       },
       "kind": "other",
@@ -30091,9 +30091,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:109:other:result.json path",
+      "id": "skills/vc/SKILL.md:109:other:result.json path",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 109
       },
       "kind": "other",
@@ -30105,9 +30105,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/SKILL.md:110:other:IDLE_TIMEOUT_MS 4 hours",
+      "id": "skills/vc/SKILL.md:110:other:IDLE_TIMEOUT_MS 4 hours",
       "source": {
-        "file": "skills/visual-companion/SKILL.md",
+        "file": "skills/vc/SKILL.md",
         "line": 110
       },
       "kind": "other",
@@ -30119,9 +30119,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:7:symbol:screenDocument",
+      "id": "skills/vc/references/screens.md:7:symbol:screenDocument",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 7
       },
       "kind": "symbol",
@@ -30133,9 +30133,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:7:symbol:screenHeaders",
+      "id": "skills/vc/references/screens.md:7:symbol:screenHeaders",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 7
       },
       "kind": "symbol",
@@ -30147,9 +30147,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:29:other:runtime state",
+      "id": "skills/vc/references/screens.md:29:other:runtime state",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 29
       },
       "kind": "other",
@@ -30161,9 +30161,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:34:other:checkbox string booleans",
+      "id": "skills/vc/references/screens.md:34:other:checkbox string booleans",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 34
       },
       "kind": "other",
@@ -30175,9 +30175,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:39:symbol:cssName",
+      "id": "skills/vc/references/screens.md:39:symbol:cssName",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 39
       },
       "kind": "symbol",
@@ -30189,9 +30189,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:41:other:files route",
+      "id": "skills/vc/references/screens.md:41:other:files route",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 41
       },
       "kind": "other",
@@ -30203,9 +30203,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:45:other:frame.css classes",
+      "id": "skills/vc/references/screens.md:45:other:frame.css classes",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 45
       },
       "kind": "other",
@@ -30217,9 +30217,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:56:other:show_screen statuses",
+      "id": "skills/vc/references/screens.md:56:other:show_screen statuses",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 56
       },
       "kind": "other",
@@ -30231,9 +30231,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:61:other:result.json and events",
+      "id": "skills/vc/references/screens.md:61:other:result.json and events",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 61
       },
       "kind": "other",
@@ -30245,9 +30245,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:74:other:frame is light",
+      "id": "skills/vc/references/screens.md:74:other:frame is light",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 74
       },
       "kind": "other",
@@ -30259,9 +30259,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:76:other:vc-has-comments",
+      "id": "skills/vc/references/screens.md:76:other:vc-has-comments",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 76
       },
       "kind": "other",
@@ -30273,9 +30273,9 @@
       }
     },
     {
-      "id": "skills/visual-companion/references/screens.md:81:symbol:writeScreen",
+      "id": "skills/vc/references/screens.md:81:symbol:writeScreen",
       "source": {
-        "file": "skills/visual-companion/references/screens.md",
+        "file": "skills/vc/references/screens.md",
         "line": 81
       },
       "kind": "symbol",
@@ -30287,10 +30287,10 @@
       }
     },
     {
-      "id": "skills/brainstorming/SKILL.md:254:path:skills/brainstorming/builder-check-prompt.md",
+      "id": "skills/brainstorming/SKILL.md:255:path:skills/brainstorming/builder-check-prompt.md",
       "source": {
         "file": "skills/brainstorming/SKILL.md",
-        "line": 254
+        "line": 255
       },
       "kind": "path",
       "value": "skills/brainstorming/builder-check-prompt.md",
@@ -30303,31 +30303,31 @@
       }
     },
     {
-      "id": "skills/brainstorming/SKILL.md:309:skill_ref:visual-companion",
+      "id": "skills/brainstorming/SKILL.md:310:skill_ref:vc",
       "source": {
         "file": "skills/brainstorming/SKILL.md",
-        "line": 309
+        "line": 310
       },
       "kind": "skill_ref",
-      "value": "visual-companion",
-      "quote": "Make the offer per `visual-companion` \u203a *The offer*",
+      "value": "vc",
+      "quote": "Make the offer per `vc` \u203a *The offer* (open the app or decline).",
       "verify": {
         "method": "skill_exists",
-        "name": "visual-companion"
+        "name": "vc"
       }
     },
     {
-      "id": "skills/plan/SKILL.md:129:skill_ref:visual-companion",
+      "id": "skills/plan/SKILL.md:129:skill_ref:vc",
       "source": {
         "file": "skills/plan/SKILL.md",
         "line": 129
       },
       "kind": "skill_ref",
-      "value": "visual-companion",
-      "quote": "Every UI phase ends with `visual-companion` \u203a _Compare_",
+      "value": "vc",
+      "quote": "- **Agreed mockup in the inputs** (a `vc` pick, or a design that names mockup files): copy its build contract into _Proposed Changes_ word f",
       "verify": {
         "method": "skill_exists",
-        "name": "visual-companion"
+        "name": "vc"
       }
     },
     {

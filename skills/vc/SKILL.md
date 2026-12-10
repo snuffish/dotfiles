@@ -1,6 +1,6 @@
 ---
-name: visual-companion
-description: 'Shows mockups, diagrams and side-by-side options in the Visual Companion browser app, records the pick, and checks a built UI against the agreed mockup. Offer it, never start it unasked, during design or plan work when seeing an option beats reading it. Use for /visual-companion, "show me", "mock it up", "side by side". Not for the design conversation itself (use /brainstorming) or writing a plan (use /plan).'
+name: vc
+description: 'Shows mockups, diagrams and side-by-side options in the Visual Companion browser app, records the pick, and checks a built UI against the agreed mockup. Offer it, never start it unasked, during design or plan work when seeing an option beats reading it. Use for /vc, "show me", "mock it up", "side by side". Not for the design conversation itself (use /brainstorming) or writing a plan (use /plan).'
 argument-hint: "<what to show>"
 ---
 
@@ -29,7 +29,7 @@ On-demand references (`references/`):
 
 Never start the app unasked. Ask once with one AskUserQuestion: **open the app** or **decline**.
 
-- Skip the question when the user typed `/visual-companion …` or already said yes to a calling skill's offer.
+- Skip the question when the user typed `/vc …` or already said yes to a calling skill's offer.
 - Declined → don't offer again this session unless the user raises it.
 - A quick pick needs no app: one AskUserQuestion with 2–4 single-select options, each with an ASCII mockup in `preview`.
 
