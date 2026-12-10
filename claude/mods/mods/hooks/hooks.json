@@ -1,0 +1,4 @@
+{
+  "description": "The /mods pane: lists the mods, links and unlinks them in ~/.claude/skills, and runs claude plugin validate and test on them",
+  "modules": ["./register.ts"]
+}
