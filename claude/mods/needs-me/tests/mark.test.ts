@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { bare, endsOnQuestion, isAppTurn, MARKS, parseRow, titled } from '../hooks/mark'
+import { bare, endsOnQuestion, isAppTurn, MARKS, parseRow, PERMISSION_CHECK_MS, titled } from '../hooks/mark'
 
 type Body = Extract<Parameters<typeof test>[1], (...args: any[]) => unknown>
 type Kit = Parameters<Body>[0]
@@ -50,8 +50,9 @@ const start = ($: Kit, extra: Record<string, unknown> = {}) =>
 
 const writes = (calls: Call[]) => calls.filter(call => call.tool !== 'get_session').map(call => `${call.tool} ${JSON.stringify(call.args)}`)
 
-test('parseRow reads title and pinned, and rejects anything else', () => {
+test('parseRow reads title, pinned and state, and rejects anything else', () => {
   expect(parseRow('{"title":"T","pinned":true}')).toEqual({ title: 'T', isPinned: true })
+  expect(parseRow('{"title":"T","state":"needs_input"}')).toEqual({ title: 'T', isPinned: false, state: 'needs_input' })
   expect(parseRow('{"title":"T"}')).toEqual({ title: 'T', isPinned: false })
   expect(parseRow('not json')).toBe(null)
   expect(parseRow('{"pinned":true}')).toBe(null)
@@ -187,15 +188,47 @@ test('an app turn on a row the mod never pinned pins nothing', async ($, on) => 
   expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
 })
 
-test('a permission prompt is red and pinned until a tool call finishes', async ($, on) => {
-  const { row } = arrange(on)
-  on('classic.PermissionRequest', () => ({}) as never)
+/** A permission check that waits until `decide` is called, as one held by a prompt does. */
+function heldCheck(on: Stub) {
+  let decide: () => void = () => {}
+  on('tool.check', () => new Promise(resolve => (decide = () => resolve({ decision: 'allow' }))) as never)
+
+  return { decide: () => decide() }
+}
+
+const check = ($: Kit) => $.tool.check({ tool: 'Bash', tool_use_id: 'b', input: { command: 'rm x' } } as never)
+
+test('a permission check the app shows as needs_input is red and pinned until decided', async ($, on) => {
+  const { row, clock } = arrange(on, { title: 'Fix the login', pinned: false, state: 'needs_input' } as never)
+  const { decide } = heldCheck(on)
   await $.session.start({ source: 'startup', cwd: '/work' } as never)
-  await start($)
-  await $.classic.PermissionRequest({ tool_name: 'Bash', tool_input: { command: 'rm x' } } as never)
-  expect(row).toEqual({ title: `${RED}Fix the login`, pinned: true })
-  await $.tool.call({ tool: 'Bash', tool_use_id: 'b', command: 'rm x' } as unknown as ToolInput)
-  expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
+  const pending = check($)
+  await clock.advance(PERMISSION_CHECK_MS)
+  await clock.settle()
+  expect([row.title, row.pinned]).toEqual([`${RED}Fix the login`, true])
+  decide()
+  await pending
+  expect([row.title, row.pinned]).toEqual([`${YELLOW}Fix the login`, false])
+})
+
+test('a slow check the app does not show as waiting changes nothing', async ($, on) => {
+  const { calls, clock } = arrange(on, { title: 'Fix the login', pinned: false, state: 'working' } as never)
+  const { decide } = heldCheck(on)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  const pending = check($)
+  await clock.advance(PERMISSION_CHECK_MS)
+  await clock.settle()
+  decide()
+  await pending
+  expect(writes(calls)).toEqual([])
+})
+
+test('a quick check never asks the app', async ($, on) => {
+  const { calls } = arrange(on)
+  on('tool.check', () => ({ decision: 'allow' }) as never)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  await check($)
+  expect(calls).toEqual([])
 })
 
 test('outside the desktop app the calls fail quietly and /needs-me says why', async ($, on) => {
