@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { bare, endsOnQuestion, isAppTurn, MARKS, parseRow, PERMISSION_CHECK_MS, titled } from '../hooks/mark'
+import { bare, CHECK_LOG, CHECK_LOG_ON, endsOnQuestion, isAppTurn, MARKS, parseRow, titled } from '../hooks/mark'
 
 type Body = Extract<Parameters<typeof test>[1], (...args: any[]) => unknown>
 type Kit = Parameters<Body>[0]
@@ -188,47 +188,47 @@ test('an app turn on a row the mod never pinned pins nothing', async ($, on) => 
   expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
 })
 
-/** A permission check that waits until `decide` is called, as one held by a prompt does. */
-function heldCheck(on: Stub) {
-  let decide: () => void = () => {}
-  on('tool.check', () => new Promise(resolve => (decide = () => resolve({ decision: 'allow' }))) as never)
+/** A fake file system holding only the check log. */
+function arrangeLog(on: Stub) {
+  const files = new Map<string, string>()
+  on('fs.exists', (_$, e) => ({ value: files.has((e as { path: string }).path) }) as never)
+  on('fs.read', (_$, e) => ({ value: files.get((e as { path: string }).path) ?? '' }) as never)
+  on('fs.write', (_$, e) => {
+    const { path, text } = e as { path: string; text: string }
+    files.set(path, text)
 
-  return { decide: () => decide() }
+    return { value: undefined } as never
+  })
+
+  return files
 }
 
-const check = ($: Kit) => $.tool.check({ tool: 'Bash', tool_use_id: 'b', input: { command: 'rm x' } } as never)
-
-test('a permission check the app shows as needs_input is red and pinned until decided', async ($, on) => {
-  const { row, clock } = arrange(on, { title: 'Fix the login', pinned: false, state: 'needs_input' } as never)
-  const { decide } = heldCheck(on)
-  await $.session.start({ source: 'startup', cwd: '/work' } as never)
-  const pending = check($)
-  await clock.advance(PERMISSION_CHECK_MS)
-  await clock.settle()
-  expect([row.title, row.pinned]).toEqual([`${RED}Fix the login`, true])
-  decide()
-  await pending
-  expect([row.title, row.pinned]).toEqual([`${YELLOW}Fix the login`, false])
-})
-
-test('a slow check the app does not show as waiting changes nothing', async ($, on) => {
-  const { calls, clock } = arrange(on, { title: 'Fix the login', pinned: false, state: 'working' } as never)
-  const { decide } = heldCheck(on)
-  await $.session.start({ source: 'startup', cwd: '/work' } as never)
-  const pending = check($)
-  await clock.advance(PERMISSION_CHECK_MS)
-  await clock.settle()
-  decide()
-  await pending
-  expect(writes(calls)).toEqual([])
-})
-
-test('a quick check never asks the app', async ($, on) => {
+test('each permission check and tool call appends one log line, without the tool input', async ($, on) => {
   const { calls } = arrange(on)
-  on('tool.check', () => ({ decision: 'allow' }) as never)
+  const files = arrangeLog(on)
+  files.set(CHECK_LOG_ON, '')
+  on('tool.check', () => ({ decision: 'ask', reason: 'no rule' }) as never)
   await $.session.start({ source: 'startup', cwd: '/work' } as never)
-  await check($)
+  await $.tool.check({ tool: 'Bash', tool_use_id: 'b', input: { command: 'rm secret' }, isReadOnly: false } as never)
+  await $.tool.call({ tool: 'Bash', tool_use_id: 'b', command: 'rm secret' } as unknown as ToolInput)
+  const lines = (files.get(CHECK_LOG) ?? '').trim().split('\n').map(line => JSON.parse(line) as Record<string, unknown>)
+  // The kit's tool.call runs its own permission check inside the call: tool.call wraps tool.check.
+  expect(lines.map(line => [line.event, line.tool, line.decision, line.isReadOnly])).toEqual([
+    ['check', 'Bash', 'ask', false],
+    ['call', 'Bash', undefined, undefined],
+    ['check', 'Bash', 'ask', undefined],
+  ])
+  expect(files.get(CHECK_LOG)).not.toContain('secret')
   expect(calls).toEqual([])
+})
+
+test('without the switch file nothing is logged', async ($, on) => {
+  arrange(on)
+  const files = arrangeLog(on)
+  on('tool.check', () => ({ decision: 'ask' }) as never)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  await $.tool.check({ tool: 'Bash', tool_use_id: 'b', input: { command: 'ls' } } as never)
+  expect(files.has(CHECK_LOG)).toBe(false)
 })
 
 test('outside the desktop app the calls fail quietly and /needs-me says why', async ($, on) => {

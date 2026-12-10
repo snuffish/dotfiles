@@ -1,6 +1,6 @@
 import type { On } from 'claude-code'
 
-import { checked, endsOnQuestion, isAppTurn, show, status, WAITING_TOOLS } from './mark'
+import { endsOnQuestion, isAppTurn, logCheck, show, status, WAITING_TOOLS } from './mark'
 
 export function register(on: On) {
   on('session.start', async ($, e, next) => {
@@ -24,8 +24,28 @@ export function register(on: On) {
     return next(e)
   })
 
-  // A tool call that stops for your permission waits for you, whichever agent made it (`checked` in mark.ts).
-  on('tool.check', async ($, e, next) => checked($, next(e)))
+  // Temporary: log each permission check's values (`logCheck` in mark.ts) to learn which ones mean a prompt.
+  on('tool.check', async ($, e, next) => {
+    const startedAt = await $.clock.now()
+    const got = await next(e)
+    await logCheck($, {
+      event: 'check',
+      tool: e.tool,
+      op: e.op,
+      approver: e.approver,
+      isReadOnly: e.isReadOnly,
+      agentId: e.agentId,
+      ceiling: e.ceiling,
+      decision: got.decision,
+      reason: got.reason,
+      rule: got.rule,
+      hook: got.hook,
+      setting: got.setting,
+      ms: (await $.clock.now()) - startedAt,
+    })
+
+    return got
+  })
 
   // A turn that ends on a question waits for you; any other end, a stopped turn included, is done.
   on('turn.complete', async ($, e, next) => {
@@ -36,6 +56,7 @@ export function register(on: On) {
 
   // A question or a plan to approve waits for you inside the turn; the turn goes on working once you answer.
   on('tool.call', async ($, e, next) => {
+    await logCheck($, { event: 'call', tool: e.tool, agentId: e.agentId })
     if (e.agentId !== undefined || !WAITING_TOOLS.includes(e.tool)) return next(e)
     await show($, 'waiting')
     try {
