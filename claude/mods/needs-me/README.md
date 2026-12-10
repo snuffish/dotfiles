@@ -4,7 +4,7 @@ A Claude Code mod for the Claude desktop app's Code tab: each session's title st
 
 | Mark | Status | When |
 |---|---|---|
-| 🔴 | Waiting, pinned | A turn ends on a question (its last non-empty line ends with `?`), `AskUserQuestion` / `ExitPlanMode` waits for your answer, or a tool call waits for your permission (`classic.PermissionRequest`, any agent) |
+| 🔴 | Waiting, pinned | A turn ends on a question (its last non-empty line ends with `?`), `AskUserQuestion` / `ExitPlanMode` waits for your answer, or a tool call waits for your permission (any agent; see below) |
 | 🟡 | Working | A main-agent turn starts (`turn.start`). Your message unpins the row; a turn the app starts keeps the pin |
 | 🟢 | Done, pinned | A turn ends asking nothing, or you stopped it |
 
@@ -12,7 +12,7 @@ Acting on a session means sending it a message, answering its question or answer
 
 A turn the app starts is not you acting, so the row turns 🟡 but stays pinned. `isAppTurn` in `hooks/mark.ts` knows these by how their text opens, after any `<system-reminder>` blocks: `Another Claude session sent a message:`, `<cross-session-message`, `<side-sessions-event>`, `<agent-message`, `<task-notification>`, `<ci-monitor-event>` and `[SYSTEM NOTIFICATION - NOT USER INPUT]`. `turn.start` carries only `text`, `turnId` and `agentId`, so the text is all there is to go on. A scheduled task's prompt looks like your own message and unpins the row.
 
-No event fires when you answer a permission prompt: the next tool call to finish turns the row 🟡 again, so it stays 🔴 while an approved command runs. With sub-agents running in parallel, another agent's call can end the 🔴 early.
+No event fires when a permission prompt shows: `classic.PermissionRequest` does not fire in the desktop app (seen live on 2.1.341). So the mod wraps every tool's permission check (`tool.check`, `checked` in `hooks/mark.ts`): a check still pending after 1.5 s reads the row, and when the app's own `state` is `needs_input` the row turns 🔴 and is pinned. When the decision comes back, your answer, the row turns 🟡 and is unpinned. A check that decides at once (an allow rule, the auto-mode classifier within 1.5 s) costs no app call.
 
 A row you pinned yourself stays pinned; the mod unpins only what it pinned. Sub-agent turns change nothing.
 

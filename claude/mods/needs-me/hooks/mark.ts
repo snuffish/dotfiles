@@ -15,7 +15,8 @@ export const WAITING_TOOLS = ['AskUserQuestion', 'ExitPlanMode']
 const HELD = { plugin: 'needs-me', key: 'held' } as const
 const EMPTY: Held = { isPinnedByMe: false, last: 'nothing yet' }
 
-export type Row = { title: string; isPinned: boolean }
+/** `state` is the app's own mark for the row (`needs_input`, `working`, `unread`, `idle`, `failed`), when it knows one. */
+export type Row = { title: string; isPinned: boolean; state?: string }
 
 function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
@@ -33,13 +34,13 @@ export function mcpText(result: unknown): string {
     .join('\n')
 }
 
-/** `get_session` answers with JSON holding `title` and `pinned`; anything else is no row. */
+/** `get_session` answers with JSON holding `title`, `pinned` and maybe `state`; anything else is no row. */
 export function parseRow(text: string): Row | null {
   try {
     const got = asRecord(JSON.parse(text))
     if (typeof got.title !== 'string') return null
 
-    return { title: got.title, isPinned: got.pinned === true }
+    return { title: got.title, isPinned: got.pinned === true, ...(typeof got.state === 'string' ? { state: got.state } : {}) }
   } catch {
     return null
   }
@@ -95,9 +96,39 @@ export function isAppTurn(text: string): boolean {
 /** Why the status changed, beyond the status itself. */
 export type Cause = { isAppTurn?: boolean; isPermission?: boolean }
 
-/** A permission prompt turned the row 🔴, and no tool call has finished since. */
+/** A permission prompt turned the row 🔴, and its decision has not come back yet. */
 export async function isAskingPermission($: EngineInterface): Promise<boolean> {
   return (await heldOf($)).isAskingPermission === true
+}
+
+/** How long a permission check may run before the mod asks the app whether it is waiting on you. */
+export const PERMISSION_CHECK_MS = 1500
+
+/**
+ * Waits for a tool's permission decision. No event fires when a prompt shows (`classic.PermissionRequest` does not, in
+ * the desktop app), so a check still pending after `PERMISSION_CHECK_MS` reads the row: when the app says it
+ * `needs_input`, the row turns 🔴 and is pinned until the decision comes back, then turns 🟡.
+ */
+export async function checked<T>($: EngineInterface, decision: Promise<T>): Promise<T> {
+  const isSlow = await Promise.race([
+    decision.then(
+      () => false,
+      () => false,
+    ),
+    $.clock.sleep(PERMISSION_CHECK_MS).then(() => true),
+  ])
+  if (isSlow) {
+    try {
+      if ((await rowOf($))?.state === 'needs_input') await show($, 'waiting', { isPermission: true })
+    } catch {
+      // No app to ask (the terminal CLI): the row has no mark to change.
+    }
+  }
+  try {
+    return await decision
+  } finally {
+    if (await isAskingPermission($)) await show($, 'working')
+  }
 }
 
 /**

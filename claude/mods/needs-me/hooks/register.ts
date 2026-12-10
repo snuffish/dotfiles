@@ -1,6 +1,6 @@
 import type { On } from 'claude-code'
 
-import { endsOnQuestion, isAppTurn, isAskingPermission, show, status, WAITING_TOOLS } from './mark'
+import { checked, endsOnQuestion, isAppTurn, show, status, WAITING_TOOLS } from './mark'
 
 export function register(on: On) {
   on('session.start', async ($, e, next) => {
@@ -24,13 +24,8 @@ export function register(on: On) {
     return next(e)
   })
 
-  // A tool call that stops for your permission waits for you, whichever agent made it. No event fires when you answer:
-  // the next tool call to finish turns the row 🟡 again (`tool.call` below).
-  on('classic.PermissionRequest', async ($, e, next) => {
-    await show($, 'waiting', { isPermission: true })
-
-    return next(e)
-  })
+  // A tool call that stops for your permission waits for you, whichever agent made it (`checked` in mark.ts).
+  on('tool.check', async ($, e, next) => checked($, next(e)))
 
   // A turn that ends on a question waits for you; any other end, a stopped turn included, is done.
   on('turn.complete', async ($, e, next) => {
@@ -39,15 +34,14 @@ export function register(on: On) {
     return next(e)
   })
 
-  // A question or a plan to approve waits for you inside the turn; the turn goes on working once you answer. Any
-  // finished tool call also ends a permission prompt's 🔴.
+  // A question or a plan to approve waits for you inside the turn; the turn goes on working once you answer.
   on('tool.call', async ($, e, next) => {
-    const isQuestion = e.agentId === undefined && WAITING_TOOLS.includes(e.tool)
-    if (isQuestion) await show($, 'waiting')
+    if (e.agentId !== undefined || !WAITING_TOOLS.includes(e.tool)) return next(e)
+    await show($, 'waiting')
     try {
       return await next(e)
     } finally {
-      if (isQuestion || (await isAskingPermission($))) await show($, 'working')
+      await show($, 'working')
     }
   })
 }
