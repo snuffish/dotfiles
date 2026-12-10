@@ -1,17 +1,18 @@
 # needs-me
 
-A Claude Code mod for the Claude desktop app's Code tab: while a session waits for you, its sidebar row is pinned and its title starts with 🔴. The next turn puts both back.
+A Claude Code mod for the Claude desktop app's Code tab: each session's title starts with its status, and a session that waits for you is pinned.
 
-## When it marks a row
-
-- **A turn ends** (main agent, not stopped by you): pinned and 🔴 until the next turn starts (`turn.start`), from your message or one the app sends (another session's note, a scheduled check-in).
-- **`AskUserQuestion` or `ExitPlanMode` runs**: pinned and 🔴 while the question or plan waits, put back once you answer.
+| Mark | Status | When |
+|---|---|---|
+| 🔴 | Waiting, pinned | A turn ends on a question (its last non-empty line ends with `?`), or `AskUserQuestion` / `ExitPlanMode` waits for your answer |
+| 🟡 | Working | A main-agent turn starts (`turn.start`): your message, or one the app sends (another session's note, a scheduled check-in) |
+| 🟢 | Done | A turn ends asking nothing, or you stopped it |
 
 A row you pinned yourself stays pinned; the mod unpins only what it pinned. Sub-agent turns change nothing.
 
 `prompt.submit` is not used: the desktop app sends messages over `--input-format stream-json`, which skips it (seen live on 2.1.341).
 
-Not covered: a tool permission prompt. No mod event fires when a call stops to ask for permission.
+Not covered: a tool permission prompt. No mod event fires when a call stops to ask for permission, so the row stays 🟡.
 
 ## How
 

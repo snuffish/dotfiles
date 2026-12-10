@@ -1,7 +1,7 @@
 {
   "name": "needs-me",
   "version": "0.1.0",
-  "description": "In the Claude desktop app, pins a session and puts 🔴 in front of its title while it waits for you: after a turn ends, and during an AskUserQuestion or ExitPlanMode. The next turn puts both back.",
+  "description": "In the Claude desktop app, starts each session title with its status: 🔴 waiting for you (pinned), 🟡 working, 🟢 done. Red is a turn that ends on a question, or an AskUserQuestion or ExitPlanMode.",
   "author": {
     "name": "Snuffish"
   },

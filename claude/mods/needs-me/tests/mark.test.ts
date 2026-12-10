@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { MARK, marked, parseRow, unmarked } from '../hooks/mark'
+import { bare, endsOnQuestion, MARKS, parseRow, titled } from '../hooks/mark'
 
 type Body = Extract<Parameters<typeof test>[1], (...args: any[]) => unknown>
 type Kit = Parameters<Body>[0]
@@ -10,6 +10,8 @@ type TurnInput = Parameters<Kit['turn']['complete']>[0]
 type StartInput = Parameters<Kit['turn']['start']>[0]
 
 type Call = { server: string; tool: string; args?: Record<string, unknown> }
+
+const { waiting: RED, working: YELLOW, done: GREEN } = MARKS
 
 /** A fake sidebar row behind the desktop app's MCP servers; returns every call made. */
 function arrange(on: Stub, row = { title: 'Fix the login', pinned: false }, isDesktop = true) {
@@ -40,10 +42,11 @@ function arrange(on: Stub, row = { title: 'Fix the login', pinned: false }, isDe
   return { calls, row, clock, during }
 }
 
-const turn = ($: Kit, extra: Record<string, unknown> = {}) =>
-  $.turn.complete({ answer: 'done', durationMs: 1, isAborted: false, turnId: 'turn', ...extra } as unknown as TurnInput)
+const finish = ($: Kit, answer = 'Done: the tests pass.', extra: Record<string, unknown> = {}) =>
+  $.turn.complete({ answer, durationMs: 1, isAborted: false, turnId: 'turn', ...extra } as unknown as TurnInput)
 
-const start = ($: Kit, extra: Record<string, unknown> = {}) => $.turn.start({ text: 'next', turnId: 'next', ...extra } as unknown as StartInput)
+const start = ($: Kit, extra: Record<string, unknown> = {}) =>
+  $.turn.start({ text: 'next', turnId: 'next', ...extra } as unknown as StartInput)
 
 const writes = (calls: Call[]) => calls.filter(call => call.tool !== 'get_session').map(call => `${call.tool} ${JSON.stringify(call.args)}`)
 
@@ -54,56 +57,75 @@ test('parseRow reads title and pinned, and rejects anything else', () => {
   expect(parseRow('{"pinned":true}')).toBe(null)
 })
 
-test('marked and unmarked add and remove the mark once', () => {
-  expect(marked('T')).toBe(`${MARK}T`)
-  expect(marked(`${MARK}T`)).toBe(`${MARK}T`)
-  expect(unmarked(`${MARK}T`)).toBe('T')
-  expect(unmarked('T')).toBe('T')
+test('titled swaps whichever mark is in front, and bare takes it off', () => {
+  expect(titled('T', 'working')).toBe(`${YELLOW}T`)
+  expect(titled(`${YELLOW}T`, 'done')).toBe(`${GREEN}T`)
+  expect(titled(`${GREEN}T`, 'waiting')).toBe(`${RED}T`)
+  expect(bare(`${RED}T`)).toBe('T')
+  expect(bare('T')).toBe('T')
 })
 
-test('a finished turn pins the row and marks the title; your next message puts both back', async ($, on) => {
-  const { calls, row, clock } = arrange(on)
-  await $.session.start({ source: 'startup', cwd: '/work' } as never)
-  await turn($)
-  expect(row).toEqual({ title: `${MARK}Fix the login`, pinned: true })
+test('endsOnQuestion reads the last non-empty line, ignoring trailing emphasis', () => {
+  expect(endsOnQuestion('Done.\n\nMerge it?')).toBe(true)
+  expect(endsOnQuestion('Done.\n\n**Merge it?**\n\n')).toBe(true)
+  expect(endsOnQuestion('Is it done? Yes.\n\nAll green.')).toBe(false)
+  expect(endsOnQuestion('')).toBe(false)
+})
 
+test('working while a turn runs, green when it ends asking nothing', async ($, on) => {
+  const { calls, row } = arrange(on)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
   await start($)
-  await clock.settle()
-  expect(row).toEqual({ title: 'Fix the login', pinned: false })
+  expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
+  await finish($)
+  expect(row).toEqual({ title: `${GREEN}Fix the login`, pinned: false })
   expect(writes(calls)).toEqual([
-    'set_pinned {"session_id":"self","pinned":true}',
-    `set_session_title {"session_id":"self","title":"${MARK}Fix the login"}`,
-    'set_pinned {"session_id":"self","pinned":false}',
-    'set_session_title {"session_id":"self","title":"Fix the login"}',
+    `set_session_title {"session_id":"self","title":"${YELLOW}Fix the login"}`,
+    `set_session_title {"session_id":"self","title":"${GREEN}Fix the login"}`,
   ])
 })
 
-test('a row you pinned yourself stays pinned after your message', async ($, on) => {
-  const { row, clock } = arrange(on, { title: 'Mine', pinned: true })
+test('a turn that ends on a question goes red and pinned; the next turn unpins it and goes yellow', async ($, on) => {
+  const { row } = arrange(on)
   await $.session.start({ source: 'startup', cwd: '/work' } as never)
-  await turn($)
   await start($)
-  await clock.settle()
-  expect(row).toEqual({ title: 'Mine', pinned: true })
+  await finish($, 'Built it.\n\nMerge it into main?')
+  expect(row).toEqual({ title: `${RED}Fix the login`, pinned: true })
+  await start($)
+  expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
 })
 
-test("a stopped turn and a sub-agent's turns change nothing", async ($, on) => {
-  const { calls, clock } = arrange(on)
+test('a row you pinned yourself stays pinned through every color', async ($, on) => {
+  const { row } = arrange(on, { title: 'Mine', pinned: true })
   await $.session.start({ source: 'startup', cwd: '/work' } as never)
-  await turn($, { isAborted: true })
-  await turn($, { agentId: 'agent-1' })
+  await finish($, 'Ready?')
+  await start($)
+  await finish($)
+  expect(row).toEqual({ title: `${GREEN}Mine`, pinned: true })
+})
+
+test('a stopped turn ends green even when its text asks something', async ($, on) => {
+  const { row } = arrange(on)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  await finish($, 'Shall I go on?', { isAborted: true })
+  expect(row).toEqual({ title: `${GREEN}Fix the login`, pinned: false })
+})
+
+test("a sub-agent's turns change nothing", async ($, on) => {
+  const { calls } = arrange(on)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
   await start($, { agentId: 'agent-1' })
-  await clock.settle()
+  await finish($, 'Ready?', { agentId: 'agent-1' })
   expect(calls).toEqual([])
 })
 
-test('AskUserQuestion marks the row while it waits and puts it back once answered', async ($, on) => {
+test('AskUserQuestion is red and pinned while it waits, yellow again once answered', async ($, on) => {
   const { row, during } = arrange(on)
   await $.session.start({ source: 'startup', cwd: '/work' } as never)
   const ran = await $.tool.call({ tool: 'AskUserQuestion', tool_use_id: 'q', questions: [] } as unknown as ToolInput)
   expect('result' in ran ? ran.result : ran.text).toBe('answered')
-  expect(during).toEqual([{ title: `${MARK}Fix the login`, pinned: true }])
-  expect(row).toEqual({ title: 'Fix the login', pinned: false })
+  expect(during).toEqual([{ title: `${RED}Fix the login`, pinned: true }])
+  expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
 })
 
 test('other tools pass straight through', async ($, on) => {
@@ -116,7 +138,7 @@ test('other tools pass straight through', async ($, on) => {
 test('outside the desktop app the calls fail quietly and /needs-me says why', async ($, on) => {
   arrange(on, undefined, false)
   await $.session.start({ source: 'startup', cwd: '/work' } as never)
-  await turn($)
+  await finish($)
   const answer = await $.command.run({ command: 'needs-me', args: '' } as never)
-  expect(JSON.stringify(answer)).toContain('mark failed')
+  expect(JSON.stringify(answer)).toContain('done failed')
 })
