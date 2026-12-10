@@ -30119,6 +30119,90 @@
       }
     },
     {
+      "id": "skills/vc/SKILL.md:110:symbol:backToCli",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 110
+      },
+      "kind": "symbol",
+      "value": "backToCli",
+      "quote": "`src/server/session/hub.ts` `backToCli`",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/session/hub.ts:373 backToCli cancels pending cards and screens, interrupts and closes the agent; checked in ~/Projects/visual-companion at 78f515f on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:110:symbol:returnTargetOf",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 110
+      },
+      "kind": "symbol",
+      "value": "returnTargetOf",
+      "quote": "`src/server/cli/args.ts` `returnTargetOf`",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/cli/args.ts:318 returnTargetOf returns the --return-to flag, else desktop when CLAUDE_CODE_ENTRYPOINT is claude-desktop, else cli; checked in ~/Projects/visual-companion at 78f515f on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:111:other:Back button labels",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 111
+      },
+      "kind": "other",
+      "value": "Back button labels",
+      "quote": "**\u27f2 Back to CLI** (the default)",
+      "verify": {
+        "method": "manual",
+        "reason": "src/web/chrome/TopBar.tsx:92 renders \"\u27f2 Back to {returnLabel(returnTo)}\", CLI or Claude app; the label \"\u27f2 Back to Claude app\" was seen live on 2026-12-10; checked in ~/Projects/visual-companion at 78f515f on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:112:env_var:CLAUDE_CODE_ENTRYPOINT",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 112
+      },
+      "kind": "env_var",
+      "value": "CLAUDE_CODE_ENTRYPOINT",
+      "quote": "`CLAUDE_CODE_ENTRYPOINT=claude-desktop`",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/cli/args.ts:319 compares env.CLAUDE_CODE_ENTRYPOINT with \"claude-desktop\"; checked in ~/Projects/visual-companion at 78f515f on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:112:other:claude://resume link",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 112
+      },
+      "kind": "other",
+      "value": "claude://resume link",
+      "quote": "opens `claude://resume?session=<id>` so the app imports the conversation, and prints the command as a fallback",
+      "verify": {
+        "method": "manual",
+        "reason": "src/shared/protocol.ts:162 appResumeUrl builds the link; src/server/cli/main.ts:247 onHandover prints the app link and the terminal command; checked in ~/Projects/visual-companion at 78f515f on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:113:cli_command:--return-to",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 113
+      },
+      "kind": "cli_command",
+      "value": "--return-to",
+      "quote": "`vc --return-to cli|desktop` overrides the detection",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/cli/args.ts:167 parses --return-to, accepting only cli or desktop; checked in ~/Projects/visual-companion at 78f515f on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
       "id": "skills/vc/references/screens.md:7:symbol:screenDocument",
       "source": {
         "file": "skills/vc/references/screens.md",
