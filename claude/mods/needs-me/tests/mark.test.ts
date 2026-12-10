@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { bare, endsOnQuestion, MARKS, parseRow, titled } from '../hooks/mark'
+import { bare, endsOnQuestion, isAppTurn, MARKS, parseRow, titled } from '../hooks/mark'
 
 type Body = Extract<Parameters<typeof test>[1], (...args: any[]) => unknown>
 type Kit = Parameters<Body>[0]
@@ -152,6 +152,50 @@ test('other tools pass straight through', async ($, on) => {
   await $.session.start({ source: 'startup', cwd: '/work' } as never)
   await $.tool.call({ tool: 'Bash', tool_use_id: 'b', command: 'ls' } as unknown as ToolInput)
   expect(calls).toEqual([])
+})
+
+const PEER_NOTE =
+  'Another Claude session sent a message:\n<cross-session-message from="local_1" from-name="Other">Step 2</cross-session-message>'
+
+test('isAppTurn knows the turns the app starts, behind any system reminders', () => {
+  expect(isAppTurn(PEER_NOTE)).toBe(true)
+  expect(isAppTurn('<system-reminder>\nnote\n</system-reminder>\n\n<side-sessions-event>None working.</side-sessions-event>')).toBe(true)
+  expect(isAppTurn('<agent-message from="a1">report</agent-message>')).toBe(true)
+  expect(isAppTurn('[SYSTEM NOTIFICATION - NOT USER INPUT]\n<task-notification>…')).toBe(true)
+  expect(isAppTurn('Merge and probe')).toBe(false)
+  expect(isAppTurn('Why did <side-sessions-event> fire?')).toBe(false)
+  expect(isAppTurn('<system-reminder>x</system-reminder>\nStart the probe')).toBe(false)
+})
+
+test("another session's message keeps the pin; your next message drops it", async ($, on) => {
+  const { row } = arrange(on)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  await start($)
+  await finish($)
+  await start($, { text: PEER_NOTE })
+  expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: true })
+  await finish($)
+  expect(row).toEqual({ title: `${GREEN}Fix the login`, pinned: true })
+  await start($)
+  expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
+})
+
+test('an app turn on a row the mod never pinned pins nothing', async ($, on) => {
+  const { row } = arrange(on)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  await start($, { text: PEER_NOTE })
+  expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
+})
+
+test('a permission prompt is red and pinned until a tool call finishes', async ($, on) => {
+  const { row } = arrange(on)
+  on('classic.PermissionRequest', () => ({}) as never)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  await start($)
+  await $.classic.PermissionRequest({ tool_name: 'Bash', tool_input: { command: 'rm x' } } as never)
+  expect(row).toEqual({ title: `${RED}Fix the login`, pinned: true })
+  await $.tool.call({ tool: 'Bash', tool_use_id: 'b', command: 'rm x' } as unknown as ToolInput)
+  expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
 })
 
 test('outside the desktop app the calls fail quietly and /needs-me says why', async ($, on) => {

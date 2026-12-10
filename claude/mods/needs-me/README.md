@@ -4,17 +4,19 @@ A Claude Code mod for the Claude desktop app's Code tab: each session's title st
 
 | Mark | Status | When |
 |---|---|---|
-| 🔴 | Waiting, pinned | A turn ends on a question (its last non-empty line ends with `?`), or `AskUserQuestion` / `ExitPlanMode` waits for your answer |
-| 🟡 | Working, unpinned | A main-agent turn starts (`turn.start`): your message, or one the app sends (another session's note, a scheduled check-in) |
+| 🔴 | Waiting, pinned | A turn ends on a question (its last non-empty line ends with `?`), `AskUserQuestion` / `ExitPlanMode` waits for your answer, or a tool call waits for your permission (`classic.PermissionRequest`, any agent) |
+| 🟡 | Working | A main-agent turn starts (`turn.start`). Your message unpins the row; a turn the app starts keeps the pin |
 | 🟢 | Done, pinned | A turn ends asking nothing, or you stopped it |
 
-Acting on a session means sending it a message (or answering its question): the turn that starts turns it 🟡 and unpins it, so the row goes back to its group. Only opening or reading a session fires no mod event, so a 🟢 row stays pinned until you reply or unpin it yourself. A message the app sends (another session's note) also unpins it for that turn; the row is pinned again when that turn ends.
+Acting on a session means sending it a message, answering its question or answering a permission prompt: the row turns 🟡 and is unpinned, so it goes back to its group. Only opening or reading a session fires no mod event, so a 🟢 row stays pinned until you reply or unpin it yourself.
+
+A turn the app starts is not you acting, so the row turns 🟡 but stays pinned. `isAppTurn` in `hooks/mark.ts` knows these by how their text opens, after any `<system-reminder>` blocks: `Another Claude session sent a message:`, `<cross-session-message`, `<side-sessions-event>`, `<agent-message`, `<task-notification>`, `<ci-monitor-event>` and `[SYSTEM NOTIFICATION - NOT USER INPUT]`. `turn.start` carries only `text`, `turnId` and `agentId`, so the text is all there is to go on. A scheduled task's prompt looks like your own message and unpins the row.
+
+No event fires when you answer a permission prompt: the next tool call to finish turns the row 🟡 again, so it stays 🔴 while an approved command runs. With sub-agents running in parallel, another agent's call can end the 🔴 early.
 
 A row you pinned yourself stays pinned; the mod unpins only what it pinned. Sub-agent turns change nothing.
 
 `prompt.submit` is not used: the desktop app sends messages over `--input-format stream-json`, which skips it (seen live on 2.1.341).
-
-Not covered: a tool permission prompt. No mod event fires when a call stops to ask for permission, so the row stays 🟡.
 
 ## How
 

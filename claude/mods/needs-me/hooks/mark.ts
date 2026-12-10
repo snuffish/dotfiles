@@ -81,27 +81,50 @@ async function note($: EngineInterface, held: Held, last: string) {
 export const needsYou = (status: Status) => status !== 'working'
 
 /**
- * Puts the status's mark in front of the title. A status that needs you also pins the row (unless you already did);
- * working unpins it, but only when the mod pinned it, so it goes back to its group.
+ * How the desktop app opens a turn it starts itself: another session's message, a note on the sessions this one
+ * started, a sub-agent's report, a background task's notice, a CI event (seen in transcripts on 2.1.341).
  */
-export async function show($: EngineInterface, status: Status): Promise<void> {
+const APP_TURN =
+  /^(?:Another Claude session sent a message:|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<(?:cross-session-message|side-sessions-event|agent-message|task-notification|ci-monitor-event)[\s>])/
+
+/** A turn the app started rather than you: its text, after any leading `<system-reminder>` blocks, opens like one. */
+export function isAppTurn(text: string): boolean {
+  return APP_TURN.test(text.replace(/^(?:\s*<system-reminder>[\s\S]*?<\/system-reminder>)*\s*/, ''))
+}
+
+/** Why the status changed, beyond the status itself. */
+export type Cause = { isAppTurn?: boolean; isPermission?: boolean }
+
+/** A permission prompt turned the row 🔴, and no tool call has finished since. */
+export async function isAskingPermission($: EngineInterface): Promise<boolean> {
+  return (await heldOf($)).isAskingPermission === true
+}
+
+/**
+ * Puts the status's mark in front of the title. A status that needs you also pins the row (unless you already did);
+ * working unpins it, but only when the mod pinned it and you started the turn, so it goes back to its group. A turn
+ * the app started keeps the pin: you have not acted yet.
+ */
+export async function show($: EngineInterface, status: Status, cause: Cause = {}): Promise<void> {
   const held = await heldOf($)
+  const label = `${status}${cause.isAppTurn ? ' (app turn, pin kept)' : ''}${cause.isPermission ? ' (permission prompt)' : ''}`
+  const isAsking = status === 'waiting' && cause.isPermission === true
   try {
     const row = await rowOf($)
-    if (row === null) return await note($, held, `${status}: get_session gave no row`)
+    if (row === null) return await note($, { ...held, isAskingPermission: isAsking }, `${label}: get_session gave no row`)
     let isPinnedByMe = held.isPinnedByMe
     if (needsYou(status) && !row.isPinned) {
       await $.mcp.call(SIDEBAR, 'set_pinned', { session_id: 'self', pinned: true })
       isPinnedByMe = true
-    } else if (!needsYou(status) && isPinnedByMe) {
+    } else if (!needsYou(status) && !cause.isAppTurn && isPinnedByMe) {
       if (row.isPinned) await $.mcp.call(SIDEBAR, 'set_pinned', { session_id: 'self', pinned: false })
       isPinnedByMe = false
     }
     const title = titled(row.title, status)
     if (title !== row.title) await $.mcp.call(SESSIONS, 'set_session_title', { session_id: 'self', title })
-    await note($, { ...held, isPinnedByMe }, status)
+    await note($, { ...held, isPinnedByMe, isAskingPermission: isAsking }, label)
   } catch (error) {
-    await note($, held, `${status} failed: ${String(error)}`)
+    await note($, { ...held, isAskingPermission: isAsking }, `${label} failed: ${String(error)}`)
   }
 }
 
