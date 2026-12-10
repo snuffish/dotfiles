@@ -211,7 +211,7 @@ export async function setLink($: EngineInterface, name: string, dir: string | nu
       const run = await $.process.run(['rm', '--', path], { timeoutMs: GIT_MS })
       if (run.exitCode !== 0) return fail((run.stderr ?? '').trim() || `rm exited ${run.exitCode}`)
 
-      return { value: `Unlinked ${name}: new sessions do not load it`, error: null }
+      return { value: `Unlinked ${name}: running sessions drop it and new sessions do not load it`, error: null }
     }
     if ((await manifestOf($, dir)) === null) return fail(`${shortOf(home, dir)} is not a mod folder`)
     // -n replaces an existing link to a folder instead of creating a link inside it.
@@ -220,7 +220,7 @@ export async function setLink($: EngineInterface, name: string, dir: string | nu
     const after = await linkOf($, path)
     if (after.kind !== 'link' || after.target !== (await realOf($, dir))) return fail(`${shortOf(home, path)} did not end up pointing at ${shortOf(home, dir)}`)
 
-    return { value: `Linked ${name} → ${shortOf(home, dir)}: new sessions load it`, error: null }
+    return { value: `Linked ${name} → ${shortOf(home, dir)}: new sessions load it, running ones do not`, error: null }
   } catch (error) {
     return fail(messageOf(error))
   }

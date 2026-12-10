@@ -84,7 +84,7 @@ async function askLink($: EngineInterface, isUnlink: boolean) {
   if (isUnlink) {
     if (row.link.kind !== 'link') return
     await patch($, () => ({
-      confirm: { mod: row.name, dir: null, label: `Remove the link ${path}? The folder stays; new sessions stop loading it.` },
+      confirm: { mod: row.name, dir: null, label: `Remove the link ${path}? The folder stays; running sessions drop it too, and new ones stop loading it.` },
       notice: null,
     }))
   } else {
@@ -93,7 +93,7 @@ async function askLink($: EngineInterface, isUnlink: boolean) {
     const from = linkedSource(row)
     const label =
       row.link.kind === 'link'
-        ? `Point ${path} at ${source.label} instead of ${from?.label ?? shortOf(view.home, row.link.target)}? New sessions load that copy.`
+        ? `Point ${path} at ${source.label} instead of ${from?.label ?? shortOf(view.home, row.link.target)}? New sessions load that copy; running sessions may drop the old one.`
         : `Link ${path} → ${source.label}? New sessions load it.`
     await patch($, () => ({ confirm: { mod: row.name, dir: source.dir, label }, notice: null }))
   }
