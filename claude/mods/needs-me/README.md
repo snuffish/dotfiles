@@ -1,12 +1,14 @@
 # needs-me
 
-A Claude Code mod for the Claude desktop app's Code tab: each session's title starts with its status, and a session that waits for you is pinned.
+A Claude Code mod for the Claude desktop app's Code tab: each session's title starts with its status, and a session that needs you (🔴 or 🟢) is pinned until you act on it.
 
 | Mark | Status | When |
 |---|---|---|
 | 🔴 | Waiting, pinned | A turn ends on a question (its last non-empty line ends with `?`), or `AskUserQuestion` / `ExitPlanMode` waits for your answer |
-| 🟡 | Working | A main-agent turn starts (`turn.start`): your message, or one the app sends (another session's note, a scheduled check-in) |
-| 🟢 | Done | A turn ends asking nothing, or you stopped it |
+| 🟡 | Working, unpinned | A main-agent turn starts (`turn.start`): your message, or one the app sends (another session's note, a scheduled check-in) |
+| 🟢 | Done, pinned | A turn ends asking nothing, or you stopped it |
+
+Acting on a session means sending it a message (or answering its question): the turn that starts turns it 🟡 and unpins it, so the row goes back to its group. Only opening or reading a session fires no mod event, so a 🟢 row stays pinned until you reply or unpin it yourself. A message the app sends (another session's note) also unpins it for that turn; the row is pinned again when that turn ends.
 
 A row you pinned yourself stays pinned; the mod unpins only what it pinned. Sub-agent turns change nothing.
 
