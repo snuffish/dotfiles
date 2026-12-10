@@ -56,7 +56,7 @@ Defined in `src/runtime/frame.css`:
 `show_screen` returns `{status, file, result}` (`src/server/screens/show-screen.ts`):
 
 - `sent`: `result` is `{choices, fields, ranks, sliders, comments, message}`. `message` is the text the user typed in the composer; it binds like a chat message.
-- `superseded`: you showed another screen first. `cancelled`: the user left (tab closed past the grace period, or Back to CLI).
+- `superseded`: you showed another screen first. `cancelled`: the user left (tab closed past the grace period, or ⟲ Back).
 
 Each send is also written to `<artifact-dir>/.visual-companion/<app-session>/result.json`, and each click and comment to `events` in the same folder, one JSON line each (`src/server/session/session-files.ts`). The events show how the user got to the pick: clicks on other options first can reveal hesitation worth asking about.
 

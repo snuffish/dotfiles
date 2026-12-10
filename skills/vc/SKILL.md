@@ -70,7 +70,7 @@ The app forks this CLI session (`vc --fork`), so the conversation, the plan and 
 
    - Outside tmux, run `vc --fork "$CLAUDE_CODE_SESSION_ID" --brief <brief-file>` with `run_in_background: true` and read the URL from its output. The app then lives only as long as this CLI session and its background jobs: say so to the user.
 4. Give the user the URL exactly as vc printed it. The server answers 403 to a request whose Host is not `127.0.0.1` or `localhost` on its port (`src/server/http/auth.ts` `isAllowedHost`), so don't rewrite the host.
-5. Tell the user the conversation continues in the browser and this terminal session is now the older copy: continue there, not here. **⟲ Back to CLI** in the app ends it and shows the `claude --resume <id>` command that picks up the app's conversation. End your turn.
+5. Tell the user the conversation continues in the browser and this terminal session is now the older copy: continue there, not here. **⟲ Back** in the app ends it and hands the conversation back (*Ending*, step 2). End your turn.
 
 Gotchas:
 
@@ -107,6 +107,10 @@ Run this at the end of any UI phase whose plan or design names an agreed mockup,
 ## Ending
 
 1. State the pick in chat with the screen's file name and the path of `result.json` (`<artifact-dir>/.visual-companion/<app-session>/`, `src/server/session/session-files.ts`). If the pick will be built, write the build contract too (*Mockups that will be built*, step 2).
-2. The user leaves with **⟲ Back to CLI**, which denies waiting approvals, cancels a waiting screen and shows the resume command; the server then exits. An unused app exits after 4 hours idle (`src/server/cli/lifecycle.ts`).
+2. The user leaves with **⟲ Back**, which denies waiting approvals, cancels a waiting screen and closes Claude Code (`src/server/session/hub.ts` `backToCli`); the server then exits. Where it hands the conversation back (`src/server/cli/args.ts` `returnTargetOf`):
+   - **⟲ Back to CLI** (the default): prints the `claude --resume <id>` command.
+   - **⟲ Back to Claude app**, when vc was started from a Claude desktop app session (`CLAUDE_CODE_ENTRYPOINT=claude-desktop`): opens `claude://resume?session=<id>` so the app imports the conversation, and prints the command as a fallback.
+   - `vc --return-to cli|desktop` overrides the detection.
+3. An unused app exits after 4 hours idle (`src/server/cli/lifecycle.ts`).
 
 Mockups stay in `<artifact-dir>/.visual-companion/` for later reference. This skill writes no artifact; a calling skill records the decision.
