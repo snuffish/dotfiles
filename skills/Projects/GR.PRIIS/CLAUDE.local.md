@@ -9,7 +9,6 @@ Detailed patterns and personal orchestrator skills live in the registered skills
 ## Team review overrides
 
 - `/priis-review`, review worktree: lock with `--reason "review <slug>: in progress session:<session-id>"`, with the session id taken from this session's scratchpad path. Without `session:`, `wt-sweep` (the SessionEnd hook) removes a clean tree when no session's cwd is inside it.
-- `/priis-review --comment`: post threads in the PR's language (new threads in the description's, replies in their thread's), even when I write Swedish; this overrides its Swedish switch (`priis-review/SKILL.md:162`).
 
 ## Every PR has a work item
 
