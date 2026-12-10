@@ -1,6 +1,6 @@
 import type { On } from 'claude-code'
 
-import { endsOnQuestion, isAppTurn, logCheck, show, status, WAITING_TOOLS } from './mark'
+import { endsOnQuestion, isAppTurn, noteAsk, show, status, WAITING_TOOLS, watched } from './mark'
 
 export function register(on: On) {
   on('session.start', async ($, e, next) => {
@@ -24,25 +24,10 @@ export function register(on: On) {
     return next(e)
   })
 
-  // Temporary: log each permission check's values (`logCheck` in mark.ts) to learn which ones mean a prompt.
-  on('tool.check', async ($, e, next) => {
-    const startedAt = await $.clock.now()
+  // A check that answers `ask` may become a permission prompt; `watched` below finds out.
+  on('tool.check', async (_$, e, next) => {
     const got = await next(e)
-    await logCheck($, {
-      event: 'check',
-      tool: e.tool,
-      op: e.op,
-      approver: e.approver,
-      isReadOnly: e.isReadOnly,
-      agentId: e.agentId,
-      ceiling: e.ceiling,
-      decision: got.decision,
-      reason: got.reason,
-      rule: got.rule,
-      hook: got.hook,
-      setting: got.setting,
-      ms: (await $.clock.now()) - startedAt,
-    })
+    noteAsk(e.tool_use_id, got.decision)
 
     return got
   })
@@ -54,10 +39,10 @@ export function register(on: On) {
     return next(e)
   })
 
-  // A question or a plan to approve waits for you inside the turn; the turn goes on working once you answer.
+  // A question or a plan to approve waits for you inside the turn; the turn goes on working once you answer. Any other
+  // call, whichever agent made it, may stop at a permission prompt (`watched` in mark.ts).
   on('tool.call', async ($, e, next) => {
-    await logCheck($, { event: 'call', tool: e.tool, agentId: e.agentId })
-    if (e.agentId !== undefined || !WAITING_TOOLS.includes(e.tool)) return next(e)
+    if (e.agentId !== undefined || !WAITING_TOOLS.includes(e.tool)) return watched($, e.tool_use_id, next(e))
     await show($, 'waiting')
     try {
       return await next(e)

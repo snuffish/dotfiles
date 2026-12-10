@@ -4,7 +4,7 @@ A Claude Code mod for the Claude desktop app's Code tab: each session's title st
 
 | Mark | Status | When |
 |---|---|---|
-| 🔴 | Waiting, pinned | A turn ends on a question (its last non-empty line ends with `?`), `AskUserQuestion` / `ExitPlanMode` waits for your answer (a permission prompt is not covered yet; see below) |
+| 🔴 | Waiting, pinned | A turn ends on a question (its last non-empty line ends with `?`), `AskUserQuestion` / `ExitPlanMode` waits for your answer, or a tool call waits for your permission (any agent; see below) |
 | 🟡 | Working | A main-agent turn starts (`turn.start`). Your message unpins the row; a turn the app starts keeps the pin |
 | 🟢 | Done, pinned | A turn ends asking nothing, or you stopped it |
 
@@ -12,7 +12,7 @@ Acting on a session means sending it a message, answering its question or answer
 
 A turn the app starts is not you acting, so the row turns 🟡 but stays pinned. `isAppTurn` in `hooks/mark.ts` knows these by how their text opens, after any `<system-reminder>` blocks: `Another Claude session sent a message:`, `<cross-session-message`, `<side-sessions-event>`, `<agent-message`, `<task-notification>`, `<ci-monitor-event>` and `[SYSTEM NOTIFICATION - NOT USER INPUT]`. `turn.start` carries only `text`, `turnId` and `agentId`, so the text is all there is to go on. A scheduled task's prompt looks like your own message and unpins the row.
 
-Not covered yet: a permission prompt. No event fires when one shows: `classic.PermissionRequest` does not fire in the desktop app, and `tool.check` returns its decision before the prompt appears (both seen live on 2.1.341). Temporarily, while the switch file `/tmp/needs-me-checks.on` exists, each `tool.check` and `tool.call` appends one JSON line (tool name, check fields, decision, timing; never the tool input) to `/tmp/needs-me-checks.jsonl`, to learn which values mean the app will ask you.
+No event fires when a permission prompt shows: `classic.PermissionRequest` does not fire in the desktop app, and `tool.check` returns its decision before the prompt appears. But `tool.call` runs the check, the prompt and the tool inside its `next(e)` (all seen live on 2.1.341). So `watched` in `hooks/mark.ts` reads the row once for a call whose check answered `ask` and that is still running after 1.5 s: when the app's own `state` is `needs_input`, the row turns 🔴 and is pinned until the call ends, then turns 🟡 and is unpinned. Auto mode also answers `ask` for calls it then decides itself; those never reach `needs_input`, so they change nothing. A call allowed by a rule never asks the app.
 
 A row you pinned yourself stays pinned; the mod unpins only what it pinned. Sub-agent turns change nothing.
 

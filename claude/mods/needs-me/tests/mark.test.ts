@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { bare, CHECK_LOG, CHECK_LOG_ON, endsOnQuestion, isAppTurn, MARKS, parseRow, titled } from '../hooks/mark'
+import { bare, endsOnQuestion, isAppTurn, MARKS, parseRow, PERMISSION_CHECK_MS, titled } from '../hooks/mark'
 
 type Body = Extract<Parameters<typeof test>[1], (...args: any[]) => unknown>
 type Kit = Parameters<Body>[0]
@@ -14,15 +14,18 @@ type Call = { server: string; tool: string; args?: Record<string, unknown> }
 const { waiting: RED, working: YELLOW, done: GREEN } = MARKS
 
 /** A fake sidebar row behind the desktop app's MCP servers; returns every call made. */
-function arrange(on: Stub, row = { title: 'Fix the login', pinned: false }, isDesktop = true) {
+function arrange(on: Stub, row: { title: string; pinned: boolean; state?: string } = { title: 'Fix the login', pinned: false }, isDesktop = true) {
   const calls: Call[] = []
   /** The row as each tool call saw it while it ran. */
   const during: (typeof row)[] = []
+  /** While set, every tool call waits for it, as a call held at a permission prompt does. */
+  const gate: { open?: Promise<void> } = {}
   on('session.start', () => ({ cwd: '/work' }))
   const clock = mock.clock(on)
   on('command.register', ($, e) => ({ value: { command: e.name } }))
-  on('tool.call', () => {
+  on('tool.call', async () => {
     during.push({ ...row })
+    await gate.open
 
     return { result: 'answered' }
   })
@@ -39,7 +42,7 @@ function arrange(on: Stub, row = { title: 'Fix the login', pinned: false }, isDe
     return { value: { content: [{ type: 'text', text: 'ok' }] } as never }
   })
 
-  return { calls, row, clock, during }
+  return { calls, row, clock, during, gate }
 }
 
 const finish = ($: Kit, answer = 'Done: the tests pass.', extra: Record<string, unknown> = {}) =>
@@ -188,47 +191,44 @@ test('an app turn on a row the mod never pinned pins nothing', async ($, on) => 
   expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
 })
 
-/** A fake file system holding only the check log. */
-function arrangeLog(on: Stub) {
-  const files = new Map<string, string>()
-  on('fs.exists', (_$, e) => ({ value: files.has((e as { path: string }).path) }) as never)
-  on('fs.read', (_$, e) => ({ value: files.get((e as { path: string }).path) ?? '' }) as never)
-  on('fs.write', (_$, e) => {
-    const { path, text } = e as { path: string; text: string }
-    files.set(path, text)
+/**
+ * Runs a Bash call whose check answers `decision` and holds it open past `PERMISSION_CHECK_MS`, as a prompt does; returns
+ * the row as it was while held, and lets the call end. The kit cannot hold a call at a prompt (an `ask` goes to
+ * `ui.ask`, which tests cannot mock), so the engine's check is run first with `decision`, and the kit's own check inside
+ * the call answers `allow`; the gate then holds the call where the prompt would.
+ */
+async function heldCall($: Kit, on: Stub, decision: string, state: string) {
+  const arranged = arrange(on, { title: 'Fix the login', pinned: false, state })
+  const answers = [decision, 'allow']
+  on('tool.check', () => ({ decision: answers.shift() ?? 'allow' }) as never)
+  let open: () => void = () => {}
+  arranged.gate.open = new Promise(resolve => (open = resolve))
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  await $.tool.check({ tool: 'Bash', tool_use_id: 'b', input: { command: 'rm x' } } as never)
+  const pending = $.tool.call({ tool: 'Bash', tool_use_id: 'b', command: 'rm x' } as unknown as ToolInput)
+  await arranged.clock.advance(PERMISSION_CHECK_MS)
+  await arranged.clock.settle()
+  const held = { title: arranged.row.title, pinned: arranged.row.pinned }
+  open()
+  await pending
 
-    return { value: undefined } as never
-  })
-
-  return files
+  return { ...arranged, held }
 }
 
-test('each permission check and tool call appends one log line, without the tool input', async ($, on) => {
-  const { calls } = arrange(on)
-  const files = arrangeLog(on)
-  files.set(CHECK_LOG_ON, '')
-  on('tool.check', () => ({ decision: 'ask', reason: 'no rule' }) as never)
-  await $.session.start({ source: 'startup', cwd: '/work' } as never)
-  await $.tool.check({ tool: 'Bash', tool_use_id: 'b', input: { command: 'rm secret' }, isReadOnly: false } as never)
-  await $.tool.call({ tool: 'Bash', tool_use_id: 'b', command: 'rm secret' } as unknown as ToolInput)
-  const lines = (files.get(CHECK_LOG) ?? '').trim().split('\n').map(line => JSON.parse(line) as Record<string, unknown>)
-  // The kit's tool.call runs its own permission check inside the call: tool.call wraps tool.check.
-  expect(lines.map(line => [line.event, line.tool, line.decision, line.isReadOnly])).toEqual([
-    ['check', 'Bash', 'ask', false],
-    ['call', 'Bash', undefined, undefined],
-    ['check', 'Bash', 'ask', undefined],
-  ])
-  expect(files.get(CHECK_LOG)).not.toContain('secret')
+test('a call held at a prompt the app shows is red and pinned until it ends', async ($, on) => {
+  const { held, row } = await heldCall($, on, 'ask', 'needs_input')
+  expect(held).toEqual({ title: `${RED}Fix the login`, pinned: true })
+  expect([row.title, row.pinned]).toEqual([`${YELLOW}Fix the login`, false])
+})
+
+test('a slow call whose check allowed it never asks the app', async ($, on) => {
+  const { calls } = await heldCall($, on, 'allow', 'needs_input')
   expect(calls).toEqual([])
 })
 
-test('without the switch file nothing is logged', async ($, on) => {
-  arrange(on)
-  const files = arrangeLog(on)
-  on('tool.check', () => ({ decision: 'ask' }) as never)
-  await $.session.start({ source: 'startup', cwd: '/work' } as never)
-  await $.tool.check({ tool: 'Bash', tool_use_id: 'b', input: { command: 'ls' } } as never)
-  expect(files.has(CHECK_LOG)).toBe(false)
+test('a slow ask the app does not show as waiting (auto mode deciding) changes nothing', async ($, on) => {
+  const { calls } = await heldCall($, on, 'ask', 'working')
+  expect(writes(calls)).toEqual([])
 })
 
 test('outside the desktop app the calls fail quietly and /needs-me says why', async ($, on) => {
