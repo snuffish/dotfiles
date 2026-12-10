@@ -1,0 +1,4 @@
+{
+  "description": "Pins the desktop session and marks its title with 🔴 while it waits for you; the next turn puts both back",
+  "modules": ["./register.ts"]
+}
