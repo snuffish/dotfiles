@@ -30091,6 +30091,34 @@
       }
     },
     {
+      "id": "skills/vc/SKILL.md:95:symbol:submitContract",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 95
+      },
+      "kind": "symbol",
+      "value": "submitContract",
+      "quote": "`mcp__vc__submit_contract({screen, rows})` with its element inventory (`src/server/decisions/contract.ts` `submitContract`)",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/decisions/contract.ts:216 submitContract checks the rows, shows them as a screen and stores what the user agreed; prompt.md:75 names the tool mcp__vc__submit_contract and the agreed state; checked in ~/Projects/visual-companion at d1aa953 on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:95:symbol:ContractStore.save",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 95
+      },
+      "kind": "symbol",
+      "value": "ContractStore.save",
+      "quote": "vc keeps it as `contract-<mockup>.json` in the session folder (`ContractStore.save`)",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/decisions/contract.ts:109 writes contract-<screen without .html>.json through SessionFiles.writeJson, which writes into the session dir, not content/ (src/server/session/session-files.ts:80-83); checked in ~/Projects/visual-companion at d1aa953 on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
       "id": "skills/vc/SKILL.md:103:symbol:compareScreen",
       "source": {
         "file": "skills/vc/SKILL.md",
@@ -30242,6 +30270,20 @@
       "verify": {
         "method": "manual",
         "reason": "src/server/cli/args.ts:167 parses --return-to, accepting only cli or desktop; checked in ~/Projects/visual-companion at 78f515f on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:116:symbol:saveDecision",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 116
+      },
+      "kind": "symbol",
+      "value": "saveDecision",
+      "quote": "`docs/decisions/NNNN-<mockup>.json` and `.md` in the repository, uncommitted (`src/server/decisions/decision-record.ts` `saveDecision`)",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/decisions/decision-record.ts:239-243 saveDecision ('Save to repo') writes docs/decisions/NNNN-<mockup>.json and .md plus the mockup copy in the session's repository; nothing is committed; checked in ~/Projects/visual-companion at d1aa953 on 2026-12-10 (app repo outside ~/.terminal)"
       }
     },
     {
