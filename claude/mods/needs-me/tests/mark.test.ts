@@ -72,17 +72,36 @@ test('endsOnQuestion reads the last non-empty line, ignoring trailing emphasis',
   expect(endsOnQuestion('')).toBe(false)
 })
 
-test('working while a turn runs, green when it ends asking nothing', async ($, on) => {
+test('working while a turn runs, green and pinned when it ends asking nothing', async ($, on) => {
   const { calls, row } = arrange(on)
   await $.session.start({ source: 'startup', cwd: '/work' } as never)
   await start($)
   expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
   await finish($)
-  expect(row).toEqual({ title: `${GREEN}Fix the login`, pinned: false })
+  expect(row).toEqual({ title: `${GREEN}Fix the login`, pinned: true })
   expect(writes(calls)).toEqual([
     `set_session_title {"session_id":"self","title":"${YELLOW}Fix the login"}`,
+    `set_pinned {"session_id":"self","pinned":true}`,
     `set_session_title {"session_id":"self","title":"${GREEN}Fix the login"}`,
   ])
+})
+
+test('a green row is unpinned once your next message starts a turn', async ($, on) => {
+  const { row } = arrange(on)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  await start($)
+  await finish($)
+  expect(row.pinned).toBe(true)
+  await start($)
+  expect(row).toEqual({ title: `${YELLOW}Fix the login`, pinned: false })
+})
+
+test('a red turn that ends green keeps the pin it already has', async ($, on) => {
+  const { calls } = arrange(on)
+  await $.session.start({ source: 'startup', cwd: '/work' } as never)
+  await finish($, 'Ready?')
+  await finish($)
+  expect(writes(calls).filter(call => call.startsWith('set_pinned'))).toEqual([`set_pinned {"session_id":"self","pinned":true}`])
 })
 
 test('a turn that ends on a question goes red and pinned; the next turn unpins it and goes yellow', async ($, on) => {
@@ -108,7 +127,7 @@ test('a stopped turn ends green even when its text asks something', async ($, on
   const { row } = arrange(on)
   await $.session.start({ source: 'startup', cwd: '/work' } as never)
   await finish($, 'Shall I go on?', { isAborted: true })
-  expect(row).toEqual({ title: `${GREEN}Fix the login`, pinned: false })
+  expect(row).toEqual({ title: `${GREEN}Fix the login`, pinned: true })
 })
 
 test("a sub-agent's turns change nothing", async ($, on) => {

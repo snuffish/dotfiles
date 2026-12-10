@@ -77,9 +77,12 @@ async function note($: EngineInterface, held: Held, last: string) {
   await $.state.set(HELD, { ...held, last: `${last} (${new Date(await $.clock.now()).toISOString()})` })
 }
 
+/** 🔴 and 🟢 wait for you to act (answer, or read the result and reply); 🟡 means you acted, or the app did. */
+export const needsYou = (status: Status) => status !== 'working'
+
 /**
- * Puts the status's mark in front of the title. Waiting also pins the row (unless you already did); any other status
- * unpins it, but only when the mod pinned it.
+ * Puts the status's mark in front of the title. A status that needs you also pins the row (unless you already did);
+ * working unpins it, but only when the mod pinned it, so it goes back to its group.
  */
 export async function show($: EngineInterface, status: Status): Promise<void> {
   const held = await heldOf($)
@@ -87,10 +90,10 @@ export async function show($: EngineInterface, status: Status): Promise<void> {
     const row = await rowOf($)
     if (row === null) return await note($, held, `${status}: get_session gave no row`)
     let isPinnedByMe = held.isPinnedByMe
-    if (status === 'waiting' && !row.isPinned) {
+    if (needsYou(status) && !row.isPinned) {
       await $.mcp.call(SIDEBAR, 'set_pinned', { session_id: 'self', pinned: true })
       isPinnedByMe = true
-    } else if (status !== 'waiting' && isPinnedByMe) {
+    } else if (!needsYou(status) && isPinnedByMe) {
       if (row.isPinned) await $.mcp.call(SIDEBAR, 'set_pinned', { session_id: 'self', pinned: false })
       isPinnedByMe = false
     }

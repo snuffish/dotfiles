@@ -6,7 +6,7 @@ export function register(on: On) {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'needs-me',
-      description: "Show what the needs-me mod did last to this session's sidebar row (🔴🟡🟢 title, pin on 🔴)",
+      description: "Show what the needs-me mod did last to this session's sidebar row (🔴🟡🟢 title, pin on 🔴🟢)",
       immediate: true,
     })
 
