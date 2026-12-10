@@ -179,20 +179,55 @@ test('/mods opens the pane and answers with nothing for the model', async ($, on
   expect(opened).toEqual(['mods'])
 })
 
-test('the list shows each mod, where its link points and whether it is loaded here', async ($, on) => {
+test('the list groups the mods and names where each link points, with no HERE column', async ($, on) => {
   const { clock } = arrange(on)
   await open($, clock)
   const drawn = await pane($)
   const text = await textOf(drawn)
   expect(text).toContain('4 mods · 3 linked · 1 loaded here')
-  expect(await rowOf(drawn, 'extra')).toContain('● other')
-  expect(await rowOf(drawn, 'tail')).toContain('● main')
-  expect(await rowOf(drawn, 'tail')).toContain('loaded')
-  expect(await rowOf(drawn, 'needs-me')).toContain('● wt wt1')
-  expect(await rowOf(drawn, 'needs-me')).not.toContain('loaded')
-  expect(await rowOf(drawn, 'thread-state')).toContain('✗ not a link')
+  expect(text).toContain('MOD           LINK        VER    DESCRIPTION')
+  expect(text).not.toMatch(/\bHERE\b/)
+  expect(text).toContain('Loaded here · 1')
+  expect(text).toContain('Linked, not loaded here · 3  loads in new sessions')
+  expect(text).toContain('Off · 0')
+  // Empty middle groups are left out.
+  expect(text).not.toContain('Loaded here, not linked')
+  expect(text.indexOf('Loaded here · 1')).toBeLessThan(text.indexOf('tail'))
+  expect(text.indexOf('Linked, not loaded here')).toBeLessThan(text.indexOf('needs-me'))
+  expect(await rowOf(drawn, 'tail')).toContain('MAIN')
+  expect(await rowOf(drawn, 'tail')).not.toContain('loaded')
+  expect(await rowOf(drawn, 'needs-me')).toContain('WT')
+  expect(await rowOf(drawn, 'extra')).toContain('ELSEWHERE')
+  expect(await rowOf(drawn, 'thread-state')).toContain('NOT A LINK')
+  expect(await rowOf(drawn, 'tail')).toContain('› ')
   // A skill link is not a mod.
   expect(text).not.toContain('commit')
+})
+
+test('a row opens in place under itself and closes on a second press', async ($, on) => {
+  const { clock } = arrange(on)
+  await open($, clock)
+  const drawn = await pane($)
+  await drawn.press({ key: 'mods:open:tail' })
+  expect(await rowOf(drawn, 'tail')).toContain('▾ ')
+  let text = await textOf(drawn)
+  expect(text).toContain('│ The tail mod')
+  expect(text.indexOf('The tail mod')).toBeLessThan(text.indexOf('needs-me'))
+  expect(await drawn.find({ key: 'mods:back' })).toBeFalsy()
+  expect((await drawn.find({ key: 'mods:unlink' }))?.props).toMatchObject({ hotkey: 'l' })
+  expect((await drawn.find({ key: 'mods:validate' }))?.props).toMatchObject({ hotkey: 'v' })
+  expect((await drawn.find({ key: 'mods:test' }))?.props).toMatchObject({ hotkey: 't' })
+  // The link and folder path lines are gone from the open mod.
+  expect(text).not.toContain('~/.claude/skills/tail →')
+
+  await drawn.press({ key: 'mods:open:needs-me' })
+  text = await textOf(drawn)
+  expect(text).not.toContain('Loaded here: /tail')
+  expect(await rowOf(drawn, 'needs-me')).toContain('▾ ')
+
+  await drawn.press({ key: 'mods:open:needs-me' })
+  expect(await drawn.find({ key: 'mods:validate' })).toBeFalsy()
+  expect(await rowOf(drawn, 'needs-me')).toContain('› ')
 })
 
 test('a worktree copy is a source only when the worktree changed it', async ($, on) => {
@@ -205,7 +240,6 @@ test('a worktree copy is a source only when the worktree changed it', async ($, 
   expect(text).toContain('wt wt1')
   expect(text).toContain('Loaded here: /tail')
 
-  await drawn.press({ key: 'mods:back' })
   await drawn.press({ key: 'mods:open:thread-state' })
   text = await textOf(drawn)
   expect(text).not.toContain('wt wt1')
@@ -236,7 +270,7 @@ test('unlink asks first; Cancel runs nothing and Yes removes only the link', asy
   const drawn = await pane($)
   await drawn.press({ key: 'mods:open:tail' })
   await drawn.press({ key: 'mods:unlink' })
-  expect(await textOf(drawn)).toContain("Remove the link ~/.claude/skills/tail? The mod's folder stays")
+  expect(await textOf(drawn)).toContain('Remove the link ~/.claude/skills/tail? The folder stays')
   await drawn.press({ key: 'mods:no' })
   expect(ran.some(argv => argv[0] === 'rm')).toBe(false)
 
@@ -247,7 +281,8 @@ test('unlink asks first; Cancel runs nothing and Yes removes only the link', asy
   expect(d.dirs.has(`${MAIN}/tail`)).toBe(true)
   const text = await textOf(drawn)
   expect(text).toContain('Unlinked tail')
-  expect(text).toContain('no link, so new sessions do not load it')
+  expect(await rowOf(drawn, 'tail')).toContain('OFF')
+  expect(text).toContain('Loaded here, not linked · 1  gone in new sessions')
   expect(await drawn.find({ key: 'mods:link' })).toBeTruthy()
 })
 
@@ -256,13 +291,13 @@ test('a real folder in the skills folder gets no link buttons', async ($, on) =>
   await open($, clock)
   const drawn = await pane($)
   await drawn.press({ key: 'mods:open:thread-state' })
-  expect(await textOf(drawn)).toContain('is a real folder, not a link')
+  expect(await rowOf(drawn, 'thread-state')).toContain('NOT A LINK')
   expect(await drawn.find({ key: 'mods:link' })).toBeFalsy()
   expect(await drawn.find({ key: 'mods:unlink' })).toBeFalsy()
   expect(await drawn.find({ key: 'mods:validate' })).toBeTruthy()
 })
 
-test('Validate runs claude plugin validate on the chosen source and shows its errors', async ($, on) => {
+test('Validate runs claude plugin validate on the chosen source; its errors open from the result line', async ($, on) => {
   const validate = JSON.stringify({
     success: true,
     manifest: { file: '/x/plugin.json', errors: [], warnings: [] },
@@ -275,10 +310,17 @@ test('Validate runs claude plugin validate on the chosen source and shows its er
   await drawn.press({ key: 'mods:validate' })
   await clock.settle()
   expect(ran.find(argv => argv[0] === BIN)).toEqual([BIN, 'plugin', 'validate', '--json', `${WT}/claude/mods/needs-me`])
-  const text = await textOf(drawn)
-  expect(text).toContain('validate wt wt1')
-  expect(text).toContain('✗ not valid: 1 error, 0 warnings')
+  let text = await textOf(drawn)
+  expect(text).toContain('✗ validate wt wt1: 1 error, 0 warnings  ›')
+  expect(text).not.toContain('TS2322')
+
+  await drawn.press({ key: 'mods:check' })
+  text = await textOf(drawn)
+  expect(text).toContain('✗ validate wt wt1: 1 error, 0 warnings  ▾')
   expect(text).toContain("register.ts: error TS2322: Type 'x' is wrong.")
+
+  await drawn.press({ key: 'mods:check' })
+  expect(await textOf(drawn)).not.toContain('TS2322')
 })
 
 test('Test reports a mod without tests/ and runs claude plugin test on one with them', async ($, on) => {
@@ -288,14 +330,13 @@ test('Test reports a mod without tests/ and runs claude plugin test on one with 
   await drawn.press({ key: 'mods:open:needs-me' })
   await drawn.press({ key: 'mods:test' })
   await clock.settle()
-  expect(await textOf(drawn)).toContain('no tests/ folder')
+  expect(await textOf(drawn)).toContain('✓ test wt wt1: no tests/ folder')
 
-  await drawn.press({ key: 'mods:back' })
   await drawn.press({ key: 'mods:open:tail' })
   await drawn.press({ key: 'mods:test' })
   await clock.settle()
   expect(ran.find(argv => argv[0] === BIN && argv[2] === 'test')).toEqual([BIN, 'plugin', 'test', `${MAIN}/tail`])
-  expect(await textOf(drawn)).toContain('✗ tests failed (exit 1)')
+  expect(await textOf(drawn)).toContain('✗ test main: tests failed (exit 1)')
 })
 
 test('/mods <name> opens that mod; a bad name is refused before anything runs', async ($, on) => {

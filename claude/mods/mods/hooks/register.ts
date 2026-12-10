@@ -14,6 +14,7 @@ const EMPTY: ModsView = {
   source: null,
   confirm: null,
   check: null,
+  isCheckOpen: false,
   notice: null,
   readAt: 0,
   home: '',
@@ -66,7 +67,7 @@ async function check($: EngineInterface, kind: CheckKind) {
   if (row === undefined || source === null) return
   isChecking = true
   try {
-    await patch($, () => ({ check: { kind, mod: row.name, source: source.label, state: 'running', lines: [] } }))
+    await patch($, () => ({ check: { kind, mod: row.name, source: source.label, state: 'running', lines: [] }, isCheckOpen: false }))
     const got = await runCheck($, kind, source.dir)
     await patch($, () => ({ check: { kind, mod: row.name, source: source.label, state: got.isPass ? 'pass' : 'fail', lines: got.lines } }))
   } finally {
@@ -83,7 +84,7 @@ async function askLink($: EngineInterface, isUnlink: boolean) {
   if (isUnlink) {
     if (row.link.kind !== 'link') return
     await patch($, () => ({
-      confirm: { mod: row.name, dir: null, label: `Remove the link ${path}? The mod's folder stays; new sessions stop loading it.` },
+      confirm: { mod: row.name, dir: null, label: `Remove the link ${path}? The folder stays; new sessions stop loading it.` },
       notice: null,
     }))
   } else {
@@ -107,7 +108,7 @@ async function applyLink($: EngineInterface) {
   const got = await setLink($, confirm.mod, confirm.dir)
   await patch($, () => ({ notice: got.error === null ? { text: got.value, isError: false } : { text: `✗ ${got.error}`, isError: true } }))
   await refresh($)
-  await focusOn($, 'mods:back')
+  await focusOn($, rowKeyOf(confirm.mod))
 }
 
 async function press($: EngineInterface, element: string) {
@@ -122,15 +123,13 @@ async function press($: EngineInterface, element: string) {
     return
   }
   const view = await viewOf($)
-  if (element === 'mods:back') {
-    const from = view.selected
-    await patch($, () => ({ selected: null, source: null, confirm: null, notice: null }))
-    if (from !== null) await focusOn($, rowKeyOf(from))
-  } else if (element.startsWith('mods:open:')) {
+  if (element.startsWith('mods:open:')) {
+    // A row opens in place under itself; pressing the open row closes it. The focus stays on the row.
     const name = element.slice('mods:open:'.length)
     if (!(view.rows ?? []).some(one => one.name === name)) return
-    await patch($, () => ({ selected: name, source: null, confirm: null, notice: null }))
-    await focusOn($, 'mods:back')
+    await patch($, held => ({ selected: held.selected === name ? null : name, source: null, confirm: null, notice: null }))
+  } else if (element === 'mods:check') {
+    await patch($, held => ({ isCheckOpen: !held.isCheckOpen }))
   } else if (element.startsWith('mods:source:')) {
     const row = (view.rows ?? []).find(one => one.name === view.selected)
     const source = row?.sources[Number(element.slice('mods:source:'.length))]
@@ -141,7 +140,7 @@ async function press($: EngineInterface, element: string) {
     await applyLink($)
   } else if (element === 'mods:no') {
     await patch($, () => ({ confirm: null }))
-    await focusOn($, 'mods:back')
+    if (view.selected !== null) await focusOn($, rowKeyOf(view.selected))
   } else if (element === 'mods:validate' || element === 'mods:test') {
     // Answers the press at once; the result fills in as it lands.
     void check($, element === 'mods:validate' ? 'validate' : 'test').catch(() => undefined)
@@ -158,7 +157,7 @@ export function register(on: On) {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'mods',
-      description: 'Open the Mods pane: every Claude Code mod, whether it is linked and loaded, and buttons to link, unlink, switch to a worktree copy, validate and test it (no model context)',
+      description: 'Open the Mods pane: every Claude Code mod grouped by whether it is loaded here and linked, opening in place with keys to link, unlink, switch to a worktree copy, validate and test it (no model context)',
       argumentHint: '[<mod>]',
     })
 

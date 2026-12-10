@@ -38,12 +38,14 @@ export type ModsView = {
   rows: ModRow[] | null
   /** The scan's failure, shown until the next scan succeeds. */
   error: string | null
-  /** The open mod, or null for the list. */
+  /** The mod open under its row, or null when every row is closed. */
   selected: string | null
   /** The source the open mod's buttons act on, by label. */
   source: string | null
   confirm: Confirm | null
   check: Check | null
+  /** The check's full output shows under its one-line result. */
+  isCheckOpen: boolean
   /** The last link change's outcome, shown once. */
   notice: { text: string; isError: boolean } | null
   readAt: number
