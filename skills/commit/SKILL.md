@@ -121,7 +121,7 @@ From the Step 1 `status` and `diff --stat`:
 
 - **Find the gates** in the repo's rulebooks: the root `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or workflow skill, plus the `AGENTS.md` of each changed part below the root (e.g. `frontend/AGENTS.md`). Run only commands they document. None documented → state `"no gates documented"` and continue.
 - **Pre-commit gates** (formatter, import organiser): run them, scoped to changed files when supported.
-- **Pre-push gates**, unless `no-push`: run what a rulebook asks for before a push (e.g. "`npm run lint` before every push"). When a changed part documents a build or type-check command and the commit changes its typed source (tests and e2e files included), run that too, even where the rulebook asks for it only for some changes: lint and test runs do not type-check, so a type error would first show in CI. Test suites (unit, e2e) are not push gates here; they belong to the repo's verify skill.
+- **Pre-push gates**, unless `no-push`: run what a rulebook asks for before a push (e.g. "`npm run lint` before every push"). When a changed part documents a type-check or build that takes about a minute or less (e.g. `npm run build`) and the commit changes its typed source (tests and e2e files included), run that too, even where the rulebook asks for it only for some changes: lint and test runs do not type-check, so a type error would first show in CI. A full solution build (e.g. `dotnet build <solution>`) runs only when a rulebook asks for it before a push; otherwise the `gates:` field names it as skipped. Test suites (unit, e2e) are not push gates here; they belong to the repo's verify skill.
 - **Run independent gates at the same time**: when gates cover separate parts (backend and frontend, two repos), start the slowest with `run_in_background` and run the others meanwhile, keeping each part's own order (formatter before build or lint). Draft the Step 5 message while they run.
 - Re-stage only files already in the commit if a formatter modifies them; report any untouched files it modified.
 - **A failing gate or git hook stops the commit.** Fix mechanical formatting/lint issues inside the staged change; otherwise report the failure output and stop. Never `--no-verify`.
@@ -190,7 +190,7 @@ A `references/` file that ran adds the line it names (`Rebased onto …`, `Chang
 ## 4. Verification & Validation
 
 - The Step 5 read-back matches the intended files and convention.
-- Before the push, the Step 4 gates ran: each changed part's documented pre-push checks and, when its typed source changed, its build or type-check; the output's `gates:` field names each one (or `no gates documented`).
+- Before the push, the Step 4 gates ran: each changed part's documented pre-push checks and, when its typed source changed, its quick type-check or build; the output's `gates:` field names each one and any full solution build it skipped (or `no gates documented`).
 - After pushing, the Step 6 read-back opens with `## <branch>...origin/<branch>` and no `ahead`, and lists only the excluded files named in chat.
 - No amend, force-push, `--no-verify`, reset, or stash ran, and no rebase except Step 6 › *Behind upstream* (named in the output with the incoming commits).
 - A PR description update and a worktree removal are verified in their `references/` files.
