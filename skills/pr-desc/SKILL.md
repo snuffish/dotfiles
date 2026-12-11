@@ -64,7 +64,7 @@ git -C <repo-root> rev-list --count @{u}..HEAD 2>/dev/null
 ```
 
 - **`--dry-run`**: never commit or push; note in chat that uncommitted or unpushed changes are included in the draft but not on the PR.
-- **Bare and `--draft`**: if uncommitted or unpushed work exists, list the files, a proposed commit subject and the unpushed commits per repo, and **ask once** with AskUserQuestion whether to commit and push before the description is written. On yes, follow [`/commit`](../commit/SKILL.md) Steps 2–5 (selective staging, repo commit convention + trailer rule, pre-commit gates, `git -C <repo-root> push` / `push -u origin HEAD`). On no, say the pending work is left out of the description. Never amend, rebase, or force-push.
+- **Bare and `--draft`**: if uncommitted or unpushed work exists, list the files, a proposed commit subject and the unpushed commits per repo, and **ask once** with AskUserQuestion whether to commit and push before the description is written. On yes, follow [`/commit`](../commit/SKILL.md) Steps 2–5 (selective staging, repo commit convention + trailer rule, pre-commit and pre-push gates, `git -C <repo-root> push` / `push -u origin HEAD`). On no, say the pending work is left out of the description. Never amend, rebase, or force-push.
 - **Overlap with the gates:** once the commit's files are staged, start its pre-commit gates with `run_in_background` and run Steps 2–3 meanwhile on `git -C <repo-root> diff --staged "$BASE"` plus the committed `"$BASE...HEAD"` range. After the push, compare `git -C <repo-root> diff --stat "$BASE...HEAD"` with what was read; re-read only the files that differ (a formatter changed them).
 
 ---
