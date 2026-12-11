@@ -93,6 +93,7 @@ Every Command that writes or updates an artifact emits a compact link block in c
 ```
 
 - **Plain path line**: always print the artifact's absolute filesystem path in backticks on the line under the link, with no scheme and no `#L`/`:<line>`. A host link can fail to open or be mangled, but the user can always copy the plain path.
+- **Claude desktop app** (`$CLAUDE_CODE_ENTRYPOINT = claude-desktop`): its file pane opens only the session's own folders and refuses any other path ("This file is outside this session's folders"). It ignores `permissions.additionalDirectories` in `settings.json`. Before the first link block of a session, call `mcp__ccd_directory__request_directory` with `<artifact-dir>` (a deferred tool: load it with `ToolSearch` first). Call it once per session; when the tool is missing, emit the block as usual.
 
 ---
 

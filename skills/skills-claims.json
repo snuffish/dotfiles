@@ -30899,6 +30899,56 @@
         "base": "repo",
         "expect": "present"
       }
+    },
+    {
+      "id": "skills/_modules/artifact-protocol.md:96:config_key:permissions.additionalDirectories",
+      "source": {
+        "file": "skills/_modules/artifact-protocol.md",
+        "line": 96
+      },
+      "kind": "config_key",
+      "value": "permissions.additionalDirectories",
+      "quote": "It ignores `permissions.additionalDirectories` in `settings.json`.",
+      "context": " the settings key the desktop file pane does not read",
+      "verify": {
+        "method": "grep",
+        "pattern": "\\\"additionalDirectories\\\"",
+        "paths": [
+          "claude/settings.json"
+        ],
+        "base": "repo",
+        "expect": "present"
+      }
+    },
+    {
+      "id": "skills/_modules/artifact-protocol.md:96:env_var:CLAUDE_CODE_ENTRYPOINT=claude-desktop",
+      "source": {
+        "file": "skills/_modules/artifact-protocol.md",
+        "line": 96
+      },
+      "kind": "env_var",
+      "value": "CLAUDE_CODE_ENTRYPOINT=claude-desktop",
+      "quote": "**Claude desktop app** (`$CLAUDE_CODE_ENTRYPOINT = claude-desktop`)",
+      "context": " entrypoint value set by the Claude desktop app",
+      "verify": {
+        "method": "manual",
+        "reason": "Set by the Claude desktop app at runtime; observed via printenv on 2026-12-11."
+      }
+    },
+    {
+      "id": "skills/_modules/artifact-protocol.md:96:mcp_tool:mcp__ccd_directory__request_directory",
+      "source": {
+        "file": "skills/_modules/artifact-protocol.md",
+        "line": 96
+      },
+      "kind": "mcp_tool",
+      "value": "mcp__ccd_directory__request_directory",
+      "quote": "call `mcp__ccd_directory__request_directory` with `<artifact-dir>`",
+      "context": " desktop app tool that grants a folder to the session",
+      "verify": {
+        "method": "manual",
+        "reason": "Built into the Claude desktop app, not a configured MCP server; granted /home/snuffish/.cache/agent-artifacts to a session on 2026-12-11."
+      }
     }
   ]
 }
