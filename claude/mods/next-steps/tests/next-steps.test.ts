@@ -12,7 +12,12 @@ const wait = () => new Promise(done => (globalThis as any).setTimeout(done, 10))
 function engine(on: any, reply: () => Promise<string> | string, agents: unknown[] = [], files: Record<string, string> = {}) {
   let calls = 0
   let system = ''
+  let redraws = 0
   resetBandOrder()
+  on('ui.invalidate', () => {
+    redraws++
+    return { value: undefined }
+  })
   on('env.get', (_$: any, e: any) => ({ value: e.name === 'HOME' ? '/home/me' : undefined }))
   on('fs.exists', (_$: any, e: any) => ({ value: e.path in files }))
   on('fs.read', (_$: any, e: any) => ({ value: files[e.path] ?? '' }))
@@ -36,7 +41,7 @@ function engine(on: any, reply: () => Promise<string> | string, agents: unknown[
     const { Text } = $.ui.resolve(e)
     return Text({ children: 'band below' }) // stands for another mod's row (plugin 'test')
   })
-  return { calls: () => calls, system: () => system }
+  return { calls: () => calls, system: () => system, redraws: () => redraws }
 }
 
 async function finishTurn($: any, turnId = 't1', answer = ANSWER) {
@@ -180,6 +185,12 @@ describe('next-steps', () => {
     expect(eng.calls()).toBe(0)
   })
 
+  test('redraws when the suggestions arrive', async ($, on) => {
+    const eng = engine(on, () => REPLY)
+    await finishTurn($)
+    expect(eng.redraws()).toBeGreaterThan(0)
+  })
+
   test('a digit with no suggestion for it types as usual', async ($, on) => {
     engine(on, () => REPLY)
     await finishTurn($)
@@ -187,10 +198,13 @@ describe('next-steps', () => {
   })
 
   test('0 dismisses the list and types nothing', async ($, on) => {
-    engine(on, () => REPLY)
+    const eng = engine(on, () => REPLY)
     await finishTurn($)
+    const before = eng.redraws()
     const r = await $.prompt.edit(key('', '0') as any)
     expect(r.text).toBe('')
+    // The prompt stays empty, so nothing else redraws the band already on screen.
+    expect(eng.redraws()).toBeGreaterThan(before)
     const ui = await band($)
     expect(await ui.find({ type: 'Text', text: /Run the tests/ })).toBeUndefined()
     await ui.unmount()

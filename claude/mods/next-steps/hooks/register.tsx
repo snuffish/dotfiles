@@ -125,11 +125,19 @@ export function resetBandOrder() {
   bandOrder = undefined
 }
 
-// Writes the list, then whether it shows, for where-am-i.
+// Writes the list, then whether it shows, for where-am-i, and redraws the band when the list changed.
 async function setSteps($: EngineInterface, fn: (before: NextSteps | null) => NextSteps | null) {
-  const after = await update($, steps, fn)
+  let old: NextSteps | null = null
+  const after = await update($, steps, before => ((old = before), fn(before)))
   const showing = after !== null && after.items.length > 0
   if ((await read($, active)) !== showing) await update($, active, () => showing)
+  // A state write does not redraw: without this, 0 leaves the band on screen until a keystroke or another mod's redraw.
+  if (after === old) return
+  try {
+    await $.ui.invalidate('ui.render')
+  } catch {
+    // a failed redraw must not cost the dismiss or the pick
+  }
 }
 
 // The whole list on one row, or one suggestion per row when it would not fit.
