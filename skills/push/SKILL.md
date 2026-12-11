@@ -45,7 +45,7 @@ Apply `commit` › *Step 1* in full: repo root, then stop on detached HEAD, an o
 
 Apply `commit` › *Step 3*: stage all changes including untracked files, minus the always-exclude list (named in chat). Unrelated concerns become separate commits, split without asking. Run the secret check on each staged set; a hit stops the push (mask the value and ask).
 
-**Skipped on purpose:** `commit` › *Step 2* (drift gate) and *Step 4* (pre-commit gates).
+**Skipped on purpose:** `commit` › *Step 2* (drift gate) and *Step 4* (pre-commit and pre-push gates).
 
 ### Step 3: Message and commit
 
