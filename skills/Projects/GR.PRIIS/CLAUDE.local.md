@@ -18,9 +18,9 @@ Applies to every PR I create or draft from a session in this repo, however it wa
 2. None linked → ask me for the parent work item ID. Never guess it; that is the only question. If I answer that there is no work item (e.g. "no ado item, just /commit and /pr-desc"), skip steps 3–6 and do not ask again this session. `/pr-summary` is not a skill; it means `/pr-desc`.
    - **Skill-gap PRs** (a `skill-gaps.md` *Fix it* PR, `priis-skill-gap`, any `Chore:` fixing a skill): don't ask. The parent is the active sprint's skill-gaps User Story:
      ```bash
-     az boards query --org <ado-org-url> --project PRIIS --wiql "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] = 'User Story' AND [System.Title] CONTAINS 'skill-gaps' AND [System.IterationPath] = @CurrentIteration('[PRIIS]\\PRIIS Team')" -o json
+     az boards query --org <ado-org-url> --project PRIIS --wiql "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] = 'User Story' AND [System.Title] CONTAINS 'skill-gaps' AND [System.State] NOT IN ('Closed', 'Resolved', 'Removed')" -o json
      ```
-     Exactly one hit → use it. None or several → ask.
+     Exactly one hit → use it. None or several → ask. Don't filter on `@CurrentIteration('[PRIIS]\\PRIIS Team')`: on 2026-12-11 it still resolved to Sprint 52 and returned the closed story 31912 instead of Sprint 53's 32259.
 3. Then create the ticket without asking further and report it: `az boards work-item create`, type Task, area `PRIIS`, iteration = the current sprint (the parent's iteration), assigned to me, title in English, description in plain Swedish written through `/unslop rewrite` (never mimic), summarising the PR and naming it (`!<pr>`).
 4. Link it to the parent (`az boards work-item relation add --relation-type parent`) and to the PR (`az repos pr work-item add`).
 5. Set its state to match the PR: `Active` for a draft, `Pull Request` once published, `Resolved` once merged (not `Closed`); "close the task" after a merge means `Resolved`.
