@@ -9,7 +9,7 @@ const REPLY = 'Run the tests you just wrote\nDo the same for settings\nOpen a dr
 const wait = () => new Promise(done => (globalThis as any).setTimeout(done, 10))
 
 // Stands for the engine beneath the mod. `reply` may hold the model call until the test lets it go.
-function engine(on: any, reply: () => Promise<string> | string, agents: unknown[] = [], files: Record<string, string> = {}, beneath?: unknown) {
+function engine(on: any, reply: () => Promise<string> | string, agents: unknown[] = [], files: Record<string, string> = {}) {
   let calls = 0
   let system = ''
   resetBandOrder()
@@ -34,7 +34,7 @@ function engine(on: any, reply: () => Promise<string> | string, agents: unknown[
   })
   on('ui.render', ($: any, e: any) => {
     const { Text } = $.ui.resolve(e)
-    return beneath ?? Text({ children: 'band below' }) // stands for other mods' bands
+    return Text({ children: 'band below' }) // stands for another mod's row (plugin 'test')
   })
   return { calls: () => calls, system: () => system }
 }
@@ -45,6 +45,9 @@ async function finishTurn($: any, turnId = 't1', answer = ANSWER) {
   await $.turn.complete({ reason: 'answer', answer, durationMs: 1, isAborted: false, turnId })
   await wait()
 }
+
+// The plugin behind each row the engine stacked, top to bottom.
+const rowPlugins = (root: any) => root.children.map((c: any) => c.part?.plugin)
 
 const band = ($: any, columns = 160) =>
   $.ui.mount({ plugin: 'next-steps', surface: 'terminal', ...BAND, props: { ...BAND.props, bodyColumns: columns } })
@@ -69,25 +72,22 @@ describe('next-steps', () => {
     expect(await ui.find({ type: 'Text', text: /^Open a draft PR$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /^dismiss$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /band below/ })).toBeDefined()
-    // its band is keyed for the band order, above what other mods draw
+    // Claude Code 2.1.323+ draws one row per plugin; the stub above draws as plugin 'test'.
+    // Its own row is a column keyed for the band order, above the engine's own part and the other row.
     const root: any = await ui.drawn()
-    expect(root.props.key).toBe('bands')
-    expect(root.children.map((c: any) => c.props?.key)).toEqual(['band:next-steps', undefined])
+    expect(rowPlugins(root)).toEqual(['next-steps', 'test'])
+    const mine = root.children[0]
+    expect(mine.props.key).toBe('bands')
+    expect(mine.children.map((c: any) => c.props?.key)).toEqual(['band:next-steps', undefined])
     await ui.unmount()
   })
 
   test('follows the band order file', async ($, on) => {
-    // another band mod drew its column beneath
-    const beneath = {
-      type: 'Box',
-      props: { key: 'bands', flexDirection: 'column' },
-      children: [{ type: 'Box', props: { key: 'band:where-am-i' }, children: [{ type: 'Text', children: ['here'] }] }],
-    }
-    engine(on, () => REPLY, [], { '/home/me/.claude/claude-code-mods/bands.json': '{"order":["where-am-i","next-steps"]}' }, beneath)
+    // the AbovePromptList hook sorts the plugins' rows by the order file
+    engine(on, () => REPLY, [], { '/home/me/.claude/claude-code-mods/bands.json': '{"order":["test","next-steps"]}' })
     await finishTurn($)
     const ui = await band($)
-    const root: any = await ui.drawn()
-    expect(root.children.map((c: any) => c.props.key)).toEqual(['band:where-am-i', 'band:next-steps'])
+    expect(rowPlugins(await ui.drawn())).toEqual(['test', 'next-steps'])
     await ui.unmount()
   })
 
