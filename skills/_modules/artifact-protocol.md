@@ -72,7 +72,7 @@ Claude Code and Antigravity IDE share one artifact directory per repo, and multi
 | Host | Chat Link Syntax | Example |
 |---|---|---|
 | **Antigravity IDE** | Absolute `file://` URI + `#L<line>` | `[<file>.md](file://<artifact-dir>/<file>.md#L8)` |
-| **Claude Code, IDE extension** (`$CLAUDE_CODE_ENTRYPOINT != cli`) | Absolute path + `#L<line>` | `[<file>.md](<artifact-dir>/<file>.md#L8)` |
+| **Claude Code, IDE extension or desktop app** (`$CLAUDE_CODE_ENTRYPOINT != cli`) | Absolute path + `#L<line>` | `[<file>.md](<artifact-dir>/<file>.md#L8)` |
 | **Claude Code, terminal CLI** (`$CLAUDE_CODE_ENTRYPOINT = cli`) | `antigravity-ide://file/` + absolute path + `:<line>` (`%20` for spaces, no range) | `[<file>.md](antigravity-ide://file/<artifact-dir>/<file>.md:8)` |
 
 - **Section anchors in chat**: always point at a line number (`#L<line>` or `:<line>`), never a heading slug. Read actual line numbers after writing or editing:
@@ -93,7 +93,7 @@ Every Command that writes or updates an artifact emits a compact link block in c
 ```
 
 - **Plain path line**: always print the artifact's absolute filesystem path in backticks on the line under the link, with no scheme and no `#L`/`:<line>`. A host link can fail to open or be mangled, but the user can always copy the plain path.
-- **Claude desktop app** (`$CLAUDE_CODE_ENTRYPOINT = claude-desktop`): its file pane opens only the session's own folders and refuses any other path ("This file is outside this session's folders"). It ignores `permissions.additionalDirectories` in `settings.json`. Before the first link block of a session, call `mcp__ccd_directory__request_directory` with `<artifact-dir>` (a deferred tool: load it with `ToolSearch` first). Call it once per session; when the tool is missing, emit the block as usual.
+- **Claude desktop app** (`$CLAUDE_CODE_ENTRYPOINT = claude-desktop`): its file pane opens only the session's own folders and refuses any other path ("This file is outside this session's folders"). It ignores `permissions.additionalDirectories` in `settings.json`. Before the first link to a file in `<artifact-dir>` in a session (a link block or a plain link in a reply), call `mcp__ccd_directory__request_directory` with `<artifact-dir>` (a deferred tool: load it with `ToolSearch` first). Call it once per session; when the tool is missing, emit the block as usual.
 
 ---
 
