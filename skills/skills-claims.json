@@ -4537,7 +4537,7 @@
       },
       "kind": "skill_ref",
       "value": "investigate",
-      "quote": "ings`, `grill-me`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `message-session`, `no-wt`, `on-snuffish-mac`, `on-",
+      "quote": "ings`, `grill-me`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `message-session`, `next`, `no-wt`, `on-snuffish-mac`, `on-",
       "verify": {
         "method": "skill_exists",
         "name": "investigate",
@@ -23882,7 +23882,7 @@
       },
       "kind": "skill_ref",
       "value": "artifacts",
-      "quote": "neral (top level) | Command | 65 | `analyze-personal-feedback`, `artifacts`, `brainstorming`, `branch-cleanup`, `bypass`, `clean`, `code-doc",
+      "quote": "neral (top level) | Command | 66 | `analyze-personal-feedback`, `artifacts`, `brainstorming`, `branch-cleanup`, `bypass`, `clean`, `code-doc",
       "verify": {
         "method": "skill_exists",
         "name": "artifacts",
@@ -23897,7 +23897,7 @@
       },
       "kind": "skill_ref",
       "value": "manual-testing",
-      "quote": "`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `message-session`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `o",
+      "quote": "`, `handoff`, `implement-feature`, `insights`, `investigate`, `manual-testing`, `message-session`, `next`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `o",
       "verify": {
         "method": "skill_exists",
         "name": "manual-testing",
@@ -23912,7 +23912,7 @@
       },
       "kind": "skill_ref",
       "value": "no-wt",
-      "quote": "`implement-feature`, `insights`, `investigate`, `manual-testing`, `message-session`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `par",
+      "quote": "`implement-feature`, `insights`, `investigate`, `manual-testing`, `message-session`, `next`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `par",
       "verify": {
         "method": "skill_exists",
         "name": "no-wt",
@@ -23927,7 +23927,7 @@
       },
       "kind": "skill_ref",
       "value": "organize",
-      "quote": "sion`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr-feedback-review`, `pr-fi",
+      "quote": "sion`, `next`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr-feedback-review`, `pr-fi",
       "verify": {
         "method": "skill_exists",
         "name": "organize",
@@ -23986,19 +23986,19 @@
       }
     },
     {
-      "id": "skills/README.md:42:count:66",
+      "id": "skills/README.md:42:count:67",
       "source": {
         "file": "skills/README.md",
         "line": 42
       },
       "kind": "count",
-      "value": "66",
-      "quote": "73 skills total \u2014 66 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
+      "value": "67",
+      "quote": "74 skills total \u2014 67 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/*/SKILL.md",
         "base": "repo",
-        "expected": 66,
+        "expected": 67,
         "op": "eq"
       }
     },
@@ -24010,7 +24010,7 @@
       },
       "kind": "count",
       "value": "6 GR.PRIIS project skills",
-      "quote": "73 skills total \u2014 66 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
+      "quote": "74 skills total \u2014 67 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/Projects/GR.PRIIS/*/SKILL.md",
@@ -24027,7 +24027,7 @@
       },
       "kind": "count",
       "value": "8 Modules",
-      "quote": "73 skills total \u2014 66 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
+      "quote": "74 skills total \u2014 67 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/_modules/*.md",
@@ -26235,7 +26235,7 @@
       },
       "kind": "skill_ref",
       "value": "on-snuffish-pc",
-      "quote": "e`, `manual-testing`, `message-session`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr-feedback-",
+      "quote": "e`, `manual-testing`, `message-session`, `next`, `no-wt`, `on-snuffish-mac`, `on-snuffish-pc`, `organize`, `parity-audit`, `plan`, `pr-desc`, `pr-feedback-",
       "verify": {
         "method": "skill_exists",
         "name": "on-snuffish-pc",
