@@ -1,0 +1,4 @@
+{
+  "description": "/wipe-sessions: free RAM of idle desktop sessions, archive them, delete archived ones",
+  "modules": ["./register.ts"]
+}
