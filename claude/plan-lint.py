@@ -20,6 +20,11 @@ MAX_PROSE_WORDS = 15
 SKIP_PREFIXES = ("#", "|", ">", "<!--", "**Status", "**Suffix", "**Inputs", "**Review")
 # Session-scoped locations a fresh `/proceed` session cannot read (/plan › §1 Style › Portable to a new session).
 SESSION_PATH = re.compile(r"<scratchpad>|(?<![\w.~-])(?:/private)?/tmp/")
+# The vc session folder sits beside <suffix>/, so `on-snuffish-pc` › *Hand work over* leaves it behind
+# (/plan › Case B step 2 › *Agreed mockup in the inputs*).
+VC_SESSION_PATH = re.compile(r"(?<![\w-])\.visual-companion/")
+# A Proposed Changes entry (/plan › §1 Skeleton: `[NEW|MODIFY|DELETE] <path>`).
+CHANGE_LINE = re.compile(r"\s*-\s*\[(?:NEW|MODIFY|DELETE)\]")
 
 
 def candidate_paths(event):
@@ -34,8 +39,25 @@ def candidate_paths(event):
 
 
 def session_path_problems(lines):
-    return [f"L{number}: session-scoped path, gone in a new session; copy it under <artifact-dir>/<suffix>/: "
-            f"{line.strip()[:60]}" for number, line in enumerate(lines, start=1) if SESSION_PATH.search(line)]
+    problems = []
+    for number, line in enumerate(lines, start=1):
+        if SESSION_PATH.search(line):
+            problems.append(f"L{number}: session-scoped path, gone in a new session; copy it under "
+                            f"<artifact-dir>/<suffix>/: {line.strip()[:60]}")
+        elif VC_SESSION_PATH.search(line):
+            problems.append(f"L{number}: vc session folder, left behind on a hand-over; copy it to "
+                            f"<artifact-dir>/<suffix>/vc-<id8>/ and cite it there: {line.strip()[:60]}")
+    return problems
+
+
+def inline_review_problems(lines):
+    """`fan-out` › *Review lenses* › *Inline threshold*: inline only for a plan whose Proposed Changes names one file."""
+    review = next((line for line in lines if line.startswith("**Review")), "")
+    files = sum(1 for line in lines if CHANGE_LINE.match(line))
+    if "inline" not in review.lower() or files <= 1:
+        return []
+    return [f"**Review:** says inline review, but Proposed Changes names {files} files; run the three review "
+            f"lenses (fan-out › Review lenses), or write \"`/plan --review` of this revision pending\""]
 
 
 def is_handoff(path):
@@ -63,6 +85,7 @@ def problems_in(text):
                      if not re.search(r"\*\*rec|\brec:", " ".join(block), re.IGNORECASE)]
 
     problems += session_path_problems(lines)
+    problems += inline_review_problems(lines)
 
     in_code = False
     for number, line in enumerate(lines, start=1):
