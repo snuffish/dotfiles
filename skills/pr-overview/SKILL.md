@@ -45,7 +45,7 @@ Read these before step 1:
 2. **Fetch the spec**: the linked work items and their parent story (acceptance criteria, or the decisions list in PRIIS). Without one, the Spec tab says so and holds the PR description's promises instead.
 3. **Size the change**: `git diff --stat <base>...<head>` in the snapshot.
 4. **Draft the cards yourself first** from the diff: one card per part (a seam, a table, an endpoint group, a wizard), grouped by what changes together, not by folder.
-5. **Map spec to code**: start one `Explore` sub-agent on `claude-sonnet-5-5`. Its brief carries the snapshot path, the pinned head, the spec rows (id and text) and the status list in [references/schema.md](references/schema.md) › *Spec status*; it returns one line per row: `id | status | path:line evidence`. Spot-check at least three of its rows yourself and say so in the footer. Done when every spec row has a status and evidence.
+5. **Map spec to code**: start one `Explore` sub-agent on `sonnet`. Its brief carries the snapshot path, the pinned head, the spec rows (id and text) and the status list in [references/schema.md](references/schema.md) › *Spec status*; it returns one line per row: `id | status | path:line evidence`. Spot-check at least three of its rows yourself and say so in the footer. Done when every spec row has a status and evidence.
 6. **Fold in earlier reviews of the same PR last** (`<artifact-dir>` family `*-code_review-*`, `*-priis_review-*`), after your own cards, so they do not steer them. Only confirmed findings go on the page; refuted ones are left out.
 7. **Write `overview.json`** to the scratchpad, following [references/schema.md](references/schema.md).
 8. **Render, claim and open**:

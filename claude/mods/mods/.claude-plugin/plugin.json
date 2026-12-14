@@ -1,0 +1,10 @@
+{
+  "name": "mods",
+  "version": "0.1.0",
+  "description": "The /mods pane: every Claude Code mod in ~/.terminal and its worktrees, whether it is linked and loaded, and buttons to link, unlink, switch to a worktree copy, validate, test and open it.",
+  "author": {
+    "name": "Snuffish"
+  },
+  "keywords": ["mods", "plugins", "manager", "pane"],
+  "types": "./types/index.d.ts"
+}

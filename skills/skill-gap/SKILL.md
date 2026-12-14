@@ -1,6 +1,6 @@
 ---
 name: skill-gap
-description: 'Works through the skill gaps logged in ~/.terminal/skill-gaps/ (core › Skill gaps). Lists which gaps are open and which look already fixed or out of date, verifies those, groups the open ones by skill, then asks Fix or log once and edits each group in the registry or leaves it logged for later. Use for /skill-gap, "any open skill gaps?", "fix the skill gaps", "which skill gaps are still open?", "clean up the skill-gap files".'
+description: 'Works through the skill gaps logged in ~/.terminal/skill-gaps/ (core › Skill gaps): sorts out which are still open, then fixes them in the registry or leaves them logged, as the user picks. Use for /skill-gap, "any open skill gaps?", "fix the skill gaps", "which skill gaps are still open?", "clean up the skill-gap files".'
 argument-hint: "[skill name — defaults to every gap]"
 ---
 

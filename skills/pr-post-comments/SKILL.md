@@ -41,6 +41,7 @@ Read these before step 1:
 
 - **`keep-open`** in arguments: post replies without resolving any thread.
 - **Draft mode is also the default** when user rules require confirmation before posting PR comments or when the user asks to preview first.
+- **vc post screen**: under `/pr-feedback-review --vc`, the draft preview is a Visual Companion post screen with **Post** / **Hold** per item ([vc-mode.md](../pr-feedback-review/references/vc-mode.md) › *Steps*). Its send counts as *Post all <N>* for the items left on **Post**; items on **Hold** are not posted.
 - **After a draft**: if approved ("post", "post 1,3"), re-run Step 2 (re-verify anchors if the PR head moved) and Step 5.1 dedupe, then continue from Step 5.3. If edited ("change item 3"), regenerate payloads and re-preview.
 
 ### When to Use

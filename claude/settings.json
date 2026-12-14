@@ -35,7 +35,7 @@
     ],
     "defaultMode": "auto",
     "additionalDirectories": [
-      "~/.cache/agent-artifacts"
+      "~"
     ]
   },
   "model": "opus",
@@ -173,7 +173,8 @@
           {
             "type": "command",
             "command": "python3 -I ~/Projects/cm-sync/cm_sync.py import --quiet || true",
-            "timeout": 60
+            "timeout": 60,
+            "async": true
           }
         ]
       },
@@ -253,7 +254,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=$(jq -r '.tool_input.file_path // empty'); [ -n \"$f\" ] || exit 0; case \"$(realpath \"$f\" 2>/dev/null || echo \"$f\")\" in \"$HOME\"/.terminal/skills/*) exit 0 ;; esac; npx prettier --find-config-path \"$f\" >/dev/null 2>&1 || exit 0; npx prettier --write --ignore-unknown \"$f\"",
+            "command": "bash ~/.terminal/claude/prettier-on-edit.sh",
             "timeout": 30
           },
           {
@@ -347,7 +348,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"$HOME/.terminal/claude/skill-help.py\""
+            "command": "python3 -I \"$HOME/.terminal/claude/skill-flags.py\""
           }
         ]
       }
@@ -405,19 +406,23 @@
     "refreshInterval": 5
   },
   "enabledPlugins": {
-    "csharp-lsp@claude-plugins-official": true,
+    "csharp-lsp@claude-plugins-official": false,
     "engineering-advanced-skills@claude-code-skills": false,
     "engineering-skills@claude-code-skills": false,
     "mattpocock-skills@claude-plugins-official": false,
     "claude-mem@thedotmack": true,
     "cc-plugin-you-should-know@builtin": true,
     "frontend-design@claude-plugins-official": false,
-    "skill-creator@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": false,
     "retro@netresearch-claude-code-marketplace": true,
     "prompt-improver@severity1-marketplace": false,
     "cmem-pro@thedotmack": false,
     "only-cli@only-cli": false,
-    "mods@benai-mods": true
+    "mods@benai-mods": false,
+    "subagents-pane@aitmpl": true,
+    "habblaud@habblaud": true,
+    "habblaud-permissoes@habblaud": true,
+    "habblaud-mensagens@habblaud": true
   },
   "extraKnownMarketplaces": {
     "claude-code-skills": {
@@ -460,6 +465,18 @@
       "source": {
         "source": "directory",
         "path": "/home/snuffish/Downloads/benai-mods"
+      }
+    },
+    "aitmpl": {
+      "source": {
+        "source": "url",
+        "url": "https://www.aitmpl.com/marketplace.json"
+      }
+    },
+    "habblaud": {
+      "source": {
+        "source": "directory",
+        "path": "/home/snuffish/Projects/habblaud"
       }
     }
   },

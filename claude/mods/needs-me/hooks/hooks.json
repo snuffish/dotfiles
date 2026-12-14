@@ -1,0 +1,4 @@
+{
+  "description": "Starts the desktop session title with 🔴 waiting (pinned), 🟡 working or 🟢 done",
+  "modules": ["./register.ts"]
+}

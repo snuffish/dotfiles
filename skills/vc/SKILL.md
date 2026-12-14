@@ -1,6 +1,6 @@
 ---
-name: visual-companion
-description: 'Shows mockups, diagrams and side-by-side options in the Visual Companion browser app, records the pick, and checks a built UI against the agreed mockup. Offer it, never start it unasked, during design or plan work when seeing an option beats reading it. Use for /visual-companion, "show me", "mock it up", "side by side". Not for the design conversation itself (use /brainstorming) or writing a plan (use /plan).'
+name: vc
+description: 'Shows mockups, diagrams and side-by-side options in the Visual Companion browser app, records the pick, and checks a built UI against the agreed mockup. Offer it, never start it unasked, during design or plan work when seeing an option beats reading it. Use for /vc, "show me", "mock it up", "side by side". Not for the design conversation itself (use /brainstorming) or writing a plan (use /plan).'
 argument-hint: "<what to show>"
 ---
 
@@ -29,7 +29,7 @@ On-demand references (`references/`):
 
 Never start the app unasked. Ask once with one AskUserQuestion: **open the app** or **decline**.
 
-- Skip the question when the user typed `/visual-companion …` or already said yes to a calling skill's offer.
+- Skip the question when the user typed `/vc …` or already said yes to a calling skill's offer.
 - Declined → don't offer again this session unless the user raises it.
 - A quick pick needs no app: one AskUserQuestion with 2–4 single-select options, each with an ASCII mockup in `preview`.
 
@@ -60,7 +60,7 @@ A question *about* a UI topic is not automatically a visual question. "What kind
 The app forks this CLI session (`vc --fork`), so the conversation, the plan and the files read so far carry over. Done when the user has the URL and knows the conversation now goes on in the browser.
 
 1. Check the launcher with `command -v vc`. Missing: tell the user to run `~/Projects/visual-companion/install.sh` once on this machine (it builds the app and links `~/.local/bin/vc`; `README.md` there), and stop.
-2. Write the brief, what to show and why, to `<artifact-dir>/vc-brief-<topic>.md`. `vc --brief` takes a file path as well as text (`server/args.ts` `readBrief`), which spares the shell quoting.
+2. Write the brief, what to show and why, to `<artifact-dir>/vc-brief-<topic>.md`. `vc --brief` takes a file path as well as text (`src/server/cli/args.ts` `readBrief`), which spares the shell quoting.
 3. Start it where it outlives this session. `CLAUDE_CODE_SESSION_ID` is this session's id (the name of its transcript under `~/.claude/projects/`); `vc` prints `Visual Companion: <url>` and opens the browser itself.
    - Inside tmux (`printenv TMUX` prints a value), open a window in the current tmux session. It prints the pane id; read the URL with `tmux capture-pane -p -t <pane-id>`:
 
@@ -69,13 +69,13 @@ The app forks this CLI session (`vc --fork`), so the conversation, the plan and 
      ```
 
    - Outside tmux, run `vc --fork "$CLAUDE_CODE_SESSION_ID" --brief <brief-file>` with `run_in_background: true` and read the URL from its output. The app then lives only as long as this CLI session and its background jobs: say so to the user.
-4. Give the user the **complete** URL: its `?key=` is the session key, and the server answers 403 without it (`server/http.ts`).
-5. Tell the user the conversation continues in the browser and this terminal session is now the older copy: continue there, not here. **⟲ Back to CLI** in the app ends it and shows the `claude --resume <id>` command that picks up the app's conversation. End your turn.
+4. Give the user the URL exactly as vc printed it. The server answers 403 to a request whose Host is not `127.0.0.1` or `localhost` on its port (`src/server/http/auth.ts` `isAllowedHost`), so don't rewrite the host.
+5. Tell the user the conversation continues in the browser and this terminal session is now the older copy: continue there, not here. **⟲ Back** in the app ends it and hands the conversation back (*Ending*, step 2). End your turn.
 
 Gotchas:
 
-- Open a window in the current tmux session. A separate detached session started from a Claude session vanished within two minutes with its process, before printing anything (2026-12-03, cause not found; `destroy-unattached` is off); a window in the attached session kept running.
-- `vc` reads the subscription token from `~/.claude/settings.api-key.json` and refuses to start when Claude would bill an API key instead; a rejected token shows as a failed badge with the fix (`server/env.ts`, `server/hub.ts`).
+- Open a window in the current tmux session: a separate detached session started from a Claude session can vanish with its process before printing anything, while a window in the attached session stays up.
+- `vc` reads the subscription token from `~/.claude/settings.api-key.json` and refuses to start when Claude would bill an API key instead; a rejected token shows as a failed badge with the fix (`src/server/cli/env.ts`, `src/server/session/chat-controller.ts` `TOKEN_REJECTED`).
 - Your settings' `defaultMode` applies in the app as in the CLI. `vc --permission-mode default` asks before every tool your rules don't allow, as approval cards in the chat rail.
 
 ## Inside the app
@@ -92,21 +92,25 @@ When `mcp__vc__show_screen` is among your tools, you are the app's agent: show s
 When a pick will become code, the build must look like the mockup, not like a paraphrase of it. Builds have drifted from agreed mockups again and again: light soft buttons in place of a dark toolbar, badges with names where the mockup had icons only, a two-line header in place of a one-line bar. Prose descriptions lose these details, and a builder's "design-system default" quietly replaces them.
 
 1. **Draw it buildable.** Before the first option screen, read the sibling component the build will extend and draw with its look: the same controls, colours and density. When an option departs from that look on purpose, label the departure on the screen ("dark bar, not a Radix button row"), so the pick decides it.
-2. **Build contract.** When a screen is agreed, write its element inventory in chat and hand it to the calling skill, which copies it word for word into the design it writes. That design file is the contract's only lasting record, because this skill writes no artifact. Write one row per element, region by region and in screen order, with these columns: the exact label text; dark or light and filled or outline; icon, text or both; the number of lines; and what it replaces or removes. Add the mockup's absolute path. Nothing the mockup shows is "left to the builder". A change found during the build is a question for the user, asked before you build the change.
+2. **Build contract.** When a screen is agreed, call `mcp__vc__submit_contract({screen, rows})` with its element inventory (`src/server/decisions/contract.ts` `submitContract`): one row per element, region by region and in screen order, with the exact label text; dark or light and filled or outline; icon, text or both; the number of lines; and what it replaces or removes. The app's prompt gives the field names and the row limit. The user checks each row; fix the rows they flag and submit again until the contract's `state` is `agreed`. vc keeps it as `contract-<mockup>.json` in the session folder (`ContractStore.save`); hand its rows and the mockup's absolute path to the calling skill, which copies them word for word into the design it writes. Nothing the mockup shows is "left to the builder". A change found during the build is a question for the user, asked before you build the change.
 3. **Compare before done.** After building, the UI phase ends with *Compare* below, never with a self-ticked "screenshots match".
 
 ## Compare (after building)
 
 Run this at the end of any UI phase whose plan or design names an agreed mockup, even when the building session never opened the app itself. The plan's Compare step counts as the user's request, so skip the offer question. From the terminal, launch the app (*Launch from the terminal*) with a brief naming the plan, the mockup and the running page; the steps below run inside the app.
 
-1. Bring the running page to the state the mockup shows, using the same data, tab and open popover. Then screenshot it in the light theme, and also in the dark theme when the app has one. Save the PNGs into the session's `content/` folder.
-2. Show a `compare-<screen>.html` screen: the mockup on the left (paste the agreed screen's markup and `<style>`, or its screenshot), the build's screenshot on the right with `<img src="files/<name>.png">`, and below them the build contract with a ✓ or ✗ on every row, judged element by element: label text, dark or light, icon or text, number of lines.
-3. Fix every ✗, or list it as an open question if fixing it needs a decision. Then show the compare screen again under a new name.
-4. The phase is done when the user approves the compare screen. Report done only then, and name any row they accepted as a ✗.
+1. Bring the running page to the state the mockup shows, using the same data, tab and open popover, at an `http://localhost:<port>/…` URL (`127.0.0.1` and `[::1]` also pass; a dev server is fine).
+2. Call `mcp__vc__compare_screen({screen, url})`, with `screen` the agreed mockup's file name, a mockup the app has shown (the session you forked from counts; otherwise show it again under that name first); add `themes: ["light", "dark"]` when the app has a dark theme. vc screenshots the mockup and the page, diffs them and shows the user the compare screen (`src/server/screens/compare.ts` `compareScreen`). Never build a compare screen yourself: vc refuses file names starting with `compare-` or `contract-` (`src/server/screens/show-screen.ts`).
+3. Judge every contract row element by element: label text, dark or light, icon or text, number of lines. Fix every ✗, or list it as an open question if fixing it needs a decision. Then compare again.
+4. The phase is done when the result says `approved: true` (the user picked Approve). Report done only then, and name any row they accepted as a ✗.
 
 ## Ending
 
-1. State the pick in chat with the screen's file name and the path of `result.json` (`<artifact-dir>/.visual-companion/<app-session>/`, `server/session-files.ts`). If the pick will be built, write the build contract too (*Mockups that will be built*, step 2).
-2. The user leaves with **⟲ Back to CLI**, which denies waiting approvals, cancels a waiting screen and shows the resume command; the server then exits. An unused app exits after 4 hours idle (`server/lifecycle.ts`).
+1. State the pick in chat with the screen's file name and the path of `result.json` (`<artifact-dir>/.visual-companion/<app-session>/`, `src/server/session/session-files.ts`). If the pick will be built, submit the build contract too (*Mockups that will be built*, step 2) and give the path of its `contract-<mockup>.json`, in the same folder as `result.json`.
+2. The user leaves with **⟲ Back**, which denies waiting approvals, cancels a waiting screen and closes Claude Code (`src/server/session/hub.ts` `backToCli`); the server then exits. Where it hands the conversation back (`src/server/cli/args.ts` `returnTargetOf`):
+   - **⟲ Back to CLI** (the default): prints the `claude --resume <id>` command.
+   - **⟲ Back to Claude app**, when vc was started from a Claude desktop app session (`CLAUDE_CODE_ENTRYPOINT=claude-desktop`): opens `claude://resume?session=<id>` so the app imports the conversation, and prints the command as a fallback.
+   - `vc --return-to cli|desktop` overrides the detection.
+3. An unused app exits after 4 hours idle (`src/server/cli/lifecycle.ts`).
 
-Mockups stay in `<artifact-dir>/.visual-companion/` for later reference. This skill writes no artifact; a calling skill records the decision.
+Mockups and contracts stay in `<artifact-dir>/.visual-companion/` for later reference. This skill writes no artifact of its own; a calling skill records the decision in its design. **Save to repo** on an approved build also writes a decision record to `docs/decisions/NNNN-<mockup>.json` and `.md` in the repository, uncommitted (`src/server/decisions/decision-record.ts` `saveDecision`).

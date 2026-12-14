@@ -3,6 +3,7 @@
 
 serve <md> [--open]   serve the page on 127.0.0.1, autosave answers to <base>.answers.json
 merge <md>            merge the submitted answers back into the .md
+apply <md> <json> [--submit]   write answers from decisions made elsewhere (vc cards); --submit marks them submitted
 Never talks to the PR host; writes only .answers.json and .answers.done.
 """
 import argparse, hashlib, html, http.server, json, os, re, secrets, subprocess, sys, tempfile, threading, datetime
@@ -650,12 +651,67 @@ def serve(md, do_open, bind='127.0.0.1'):
     return 0
 
 
+# ---------------------------------------------------------------- apply
+def apply(md, dpath, submit=False):
+    """Write answers from decisions made outside the page (vc's triage cards, vc-mode.md).
+
+    <dpath> is {"md_sha256": "<sha of the .md the cards were built from>", "threads": {"<order>:<id>":
+    {"decision": "accept|adjust|own|skip", "own": "...", "notes": "..."}}}. Keys it leaves out keep the
+    answer they had. Same answers file and exit codes as merge: 2 stale, 4 empty text."""
+    ap, text = base(md) + '.answers.json', open(md, encoding='utf-8').read()
+    try:
+        dec = json.load(open(dpath, encoding='utf-8'))
+    except (OSError, ValueError) as e:
+        print(f'cannot read decisions: {e}', file=sys.stderr); return 1
+    threads = parse(text)
+    if not threads:
+        print('no threads parsed from .md', file=sys.stderr); return 1
+    if dec.get('md_sha256') != sha(md):
+        print('stale: .md changed since the cards were built', file=sys.stderr); return 2
+    seed = make_seed(md, threads)
+    try:
+        old = json.load(open(ap, encoding='utf-8'))
+    except (OSError, ValueError):
+        old = None
+    ans = seed if old is None or old.get('merged') else reconcile(old, seed)
+    given = dec.get('threads') or {}
+    unknown = [k for k in given if k not in ans['threads']]
+    if unknown:
+        print('unknown thread keys: ' + ', '.join(unknown), file=sys.stderr); return 1
+    need = {'adjust': 'notes', 'own': 'own'}
+    bad, empty = [], []
+    for k, v in given.items():
+        d = v.get('decision') if isinstance(v, dict) else None
+        if d not in ('accept', 'adjust', 'own', 'skip'):
+            bad.append(k); continue
+        if d in need and not (v.get(need[d]) or '').strip():
+            empty.append(k); continue
+        t = ans['threads'][k]
+        t['decision'] = d
+        for f in ('own', 'notes'):
+            t[f] = v.get(f, '') if isinstance(v.get(f, ''), str) else ''
+    if bad:
+        print('no valid decision on ' + ', '.join(bad), file=sys.stderr); return 1
+    if empty:
+        print('empty notes or own text on ' + ', '.join(empty) + ': fill or skip them', file=sys.stderr); return 4
+    if submit:
+        ans['submitted'] = True
+        ans['submitted_at'] = datetime.datetime.now().strftime('%H:%M')
+    atomic(ap, ans)
+    os.chmod(ap, 0o600)
+    print(f"APPLIED {len(given)} submitted={bool(ans.get('submitted'))}")
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sp = p.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('serve'); s.add_argument('md'); s.add_argument('--open', action='store_true')
     m = sp.add_parser('merge'); m.add_argument('md'); m.add_argument('--force-unsubmitted', action='store_true')
+    ap_ = sp.add_parser('apply'); ap_.add_argument('md'); ap_.add_argument('decisions'); ap_.add_argument('--submit', action='store_true')
     a = p.parse_args()
+    if a.cmd == 'apply':
+        return apply(a.md, a.decisions, a.submit)
     return serve(a.md, a.open) if a.cmd == 'serve' else merge(a.md, a.force_unsubmitted)
 
 

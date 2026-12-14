@@ -5,7 +5,7 @@
     "[SSH TUNNEL] priis-docker01 (toggle)": "gr-tunnel 01 toggle",
     "[SSH TUNNEL] priis-docker02 (toggle)": "gr-tunnel 02 toggle",
     "[SSH TUNNEL & PROXY] IVO": "ivo-proxy",
-    "[PRIIS] Re-seed Demodata": "dotnet run --project ~/Projects/GR/GR.PRIIS.Backend/source/GR.PRIIS.CLI -- migrations -s -d",
+    "[PRIIS] Re-seed Demodata": "dotnet run --project ~/Projects/GR/GR.PRIIS/backend/source/GR.PRIIS.CLI -- migrations -s -d",
     "[PRIIS] Az login": "az login --tenant b0b2c7c9-3976-4e33-a0ba-1af04c8baeff --allow-no-subscriptions"
   },
   "gg": {

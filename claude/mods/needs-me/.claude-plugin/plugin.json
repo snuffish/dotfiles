@@ -1,0 +1,10 @@
+{
+  "name": "needs-me",
+  "version": "0.1.0",
+  "description": "In the Claude desktop app, starts each session title with its status: 🔴 waiting for you (pinned), 🟡 working, 🟢 done. Red is a turn that ends on a question, or an AskUserQuestion or ExitPlanMode.",
+  "author": {
+    "name": "Snuffish"
+  },
+  "keywords": ["desktop", "sidebar", "pin", "attention", "mod"],
+  "types": "./types/index.d.ts"
+}

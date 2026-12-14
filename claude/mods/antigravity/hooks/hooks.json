@@ -1,0 +1,4 @@
+{
+  "description": "Registers /antigravity, which opens the session's worktree in the Antigravity editor",
+  "modules": ["./register.ts"]
+}

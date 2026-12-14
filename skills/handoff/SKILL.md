@@ -132,7 +132,7 @@ Gather the concrete facts from the active workspace and conversation history:
 > to authorize and execute the next steps listed above.
 ```
 
-**Run fields** (read by [`/proceed`](../proceed/SKILL.md) › *Runner mode* and `proceed/scripts/run-plan.sh`, which rewrites them after each phase): `Run-Status` is `CONTINUE`, `BLOCKED` or `DONE`; `Next-Phase` names the first unfinished phase of the plan; `Base` is the diff base for gates and reviews, the PR's target branch (a stacked branch's parent), never an assumed `origin/main`; `Open caveats` lists what a skipped gate, a decision or a deviation left open. Write `Run-Status: CONTINUE` unless the handoff stops on a blocker.
+**Run fields** (read by [`/proceed`](../proceed/SKILL.md) › *Runner mode* and `proceed/scripts/run-plan.sh`, which rewrites them after each phase): `Run-Status` is `CONTINUE`, `BLOCKED` or `DONE`; `Next-Phase` names the first unfinished phase of the plan; `Base` is the diff base for gates and reviews, the PR's target branch (a stacked branch's parent), never an assumed `origin/main`; `Open caveats` lists what a skipped gate, a decision or a deviation left open. Write `Run-Status: CONTINUE` unless the handoff stops on a blocker. Write a caveat that needs the user's answer before a step as `Ask the user first before <step>: <why>`; `/proceed` settles it in a `/grill-me` round before that step runs.
 
 ### Step 4: Emit Chat Response
 

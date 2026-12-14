@@ -1,7 +1,7 @@
 ---
 name: pr-feedback-review
-description: "Triages the discussion on a pull request: every reviewer thread, comment and vote, checked against the code at the PR head, with a triage category, its state at head, a recommendation and a ready-to-send reply per thread, answered in chat. Also triages the counterpart PR in a sibling repo, where a comment's fix often lands. `--file` writes `<prefix>-pr_feedback_review-<suffix>.md`; `--deep` runs Verification, Merit and Impact as parallel sub-agents with the file; `--ui` opens a localhost page to edit, accept or skip replies, with the file; reads from a detached snapshot (`live` opts out). Use for /pr-feedback-review, \"triage the PR comments\", \"what did the reviewers say?\", \"draft replies to the threads\"."
-argument-hint: "[--file] [--deep] [--ui] [live] [<target>]"
+description: "Triages the discussion on a pull request: every reviewer thread, comment and vote, checked against the code at the PR head, with a triage category, its state at head, a recommendation and a ready-to-send reply per thread, answered in chat. Also triages the counterpart PR in a sibling repo, where a comment's fix often lands. `--file` writes `<prefix>-pr_feedback_review-<suffix>.md`; `--deep` runs Verification, Merit and Impact as parallel sub-agents with the file; `--ui` opens a localhost page to edit, accept or skip replies, with the file; `--vc` shows the same choices as cards in the Visual Companion pane and ends on a post screen, with the file; reads from a detached snapshot (`live` opts out). Use for /pr-feedback-review, \"triage the PR comments\", \"what did the reviewers say?\", \"draft replies to the threads\"."
+argument-hint: "[--file] [--deep] [--ui | --vc] [live] [<target>]"
 ---
 
 # PR Feedback Review Skill
@@ -12,8 +12,8 @@ Triages pull request reviewer comments, threads, and votes against the code at t
 
 ## Invariants
 
-1. **Chat by default, artifact on request:** a plain `/pr-feedback-review` answers in chat and writes no artifact. `--file`, `--deep` and `--ui` write `<prefix>-pr_feedback_review-<suffix>.md` in the artifact dir (`artifact-protocol`) and open the chat response with the `artifact-protocol` › *Chat link block*. Never substitute `<prefix>-implementation_plan-<suffix>.md` for the feedback review artifact.
-2. **Read-only:** never edit code, stage commits, run migrations, post replies, or modify the main checkout; the only files written are the artifact (under `--file`, `--deep` or `--ui`) and its `--ui` siblings, none on a plain run (`core` › *The `/proceed` gate*, `git-worktrees` › *Snapshot Lifecycle*).
+1. **Chat by default, artifact on request:** a plain `/pr-feedback-review` answers in chat and writes no artifact. `--file`, `--deep`, `--ui` and `--vc` write `<prefix>-pr_feedback_review-<suffix>.md` in the artifact dir (`artifact-protocol`) and open the chat response with the `artifact-protocol` › *Chat link block*. Never substitute `<prefix>-implementation_plan-<suffix>.md` for the feedback review artifact.
+2. **Read-only:** never edit code, stage commits, run migrations, or modify the main checkout, and post replies only through *Step 7*; the only files written are the artifact (under `--file`, `--deep`, `--ui` or `--vc`) and its `--ui` / `--vc` siblings, none on a plain run. `--vc` posts only after the user sends its post screen ([vc-mode.md](references/vc-mode.md)), which is the explicit request *Step 7* needs (`core` › *The `/proceed` gate*, `git-worktrees` › *Snapshot Lifecycle*).
 
 ---
 
@@ -56,6 +56,7 @@ Record the loaded profile (or `none`) in the artifact header's **Profile** line 
 | `/pr-feedback-review --deep [target]` | **Deep**, implies `--file` | Verification, Merit, and Impact run in parallel sub-agents ([deep-mode.md](references/deep-mode.md)), then aggregate into the artifact |
 | `/pr-feedback-review live [target]` | Standard or deep, **no snapshot** | Reads the main checkout directly (same as `/no-wt`) |
 | `/pr-feedback-review --ui [target]` | Any mode, plus a **review page**, implies `--file` | After publish, a localhost page edits, accepts or skips each reply ([ui-mode.md](references/ui-mode.md)); combinable with `--deep` and `live` |
+| `/pr-feedback-review --vc [target]` | Any mode, plus **vc cards**, implies `--file`; needs `mcp__vc__show_screen` | After publish, cards in the Visual Companion pane pick Fix, Reply only or Skip and edit each reply, then a post screen shows the exact text before anything posts ([vc-mode.md](references/vc-mode.md)); combinable with `--deep` and `live`. On `--ui` in a session that has `mcp__vc__show_screen`, offer `--vc` once |
 
 Every thread is assessed on three axes:
 - **Verification**: what does the code at *head* do about this thread (addressed, partial, not addressed, superseded; commit, `path:line`, and test)?
@@ -147,12 +148,13 @@ First re-fetch the threads with the Step 2.1 command and compare each thread's c
 
 ## Step 6 — Artifact Management & Output Format
 
-**Plain run (no `--file`, `--deep`, `--ui`):** remove the snapshot(s), then answer in chat, in this order: the reviewer votes; the triage table (thread, file, category, vote, *State at head* values as in 6.4, recommendation); the Step 5 analysis for each active or non-trivial thread; each draft reply (`Voice pass: done`); the closing gate line (`core` › *The `/proceed` gate*). Write no file. Post a reply only when the user asks for it (*Step 7*).
+**Plain run (no `--file`, `--deep`, `--ui`, `--vc`):** remove the snapshot(s), then answer in chat, in this order: the reviewer votes; the triage table (thread, file, category, vote, *State at head* values as in 6.4, recommendation); the Step 5 analysis for each active or non-trivial thread; each draft reply (`Voice pass: done`); the closing gate line (`core` › *The `/proceed` gate*). Write no file. Post a reply only when the user asks for it (*Step 7*).
 
-**With `--file`, `--deep` or `--ui`:**
+**With `--file`, `--deep`, `--ui` or `--vc`:**
 1. Publish `<prefix>-pr_feedback_review-<suffix>.md` in the artifact dir (`artifact-protocol`) via `artifact-protocol` › *Claim*, following the template in [artifact-template.md](references/artifact-template.md), then remove the snapshot(s).
 2. Begin the chat response with the `artifact-protocol` › *Chat link block*, followed by a concise summary of reviewer votes, blocking/open thread counts, and the closing gate line (`core` › *The `/proceed` gate*).
 3. **`--ui`**: after publish, follow [ui-mode.md](references/ui-mode.md) before the chat summary; the chat link block adds the `.answers.json` sibling.
+4. **`--vc`**: after publish, follow [vc-mode.md](references/vc-mode.md) before the chat summary; the chat link block adds the `.answers.json` sibling.
 
 ### 6.4 — Status fields
 

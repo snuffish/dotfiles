@@ -1,0 +1,9 @@
+{
+  "name": "wipe-sessions",
+  "version": "0.1.0",
+  "description": "In the Claude desktop app, /wipe-sessions frees the RAM of idle sessions, archives them (unpinning first) and deletes archived ones. Bare /wipe-sessions only shows what each step would do.",
+  "author": {
+    "name": "Snuffish"
+  },
+  "keywords": ["desktop", "sessions", "archive", "cleanup", "mod"]
+}

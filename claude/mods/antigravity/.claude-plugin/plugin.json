@@ -1,0 +1,9 @@
+{
+  "name": "antigravity",
+  "version": "0.1.0",
+  "description": "/antigravity opens this session's worktree (the git root of its working folder) in the Antigravity editor.",
+  "author": {
+    "name": "Snuffish"
+  },
+  "keywords": ["antigravity", "editor", "worktree", "open"]
+}

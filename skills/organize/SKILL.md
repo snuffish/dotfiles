@@ -30,8 +30,8 @@ On-demand references (`references/`):
 > 1. **PROPOSAL & PLAN FIRST.** Before moving, renaming or modifying files, write `<prefix>-organize_plan-<suffix>.md` in the artifact dir (`artifact-protocol`) and present the before/after structure. Exception: when the user names the exact moves themselves (`a/x.ts → b/x.ts`), list them in chat and skip the artifact.
 > 2. **THE APPROVAL GATE (`/proceed`).** Do not mutate files until the user opens `core` › _The `/proceed` gate_, including the exact-moves case above.
 > 3. **PRESERVE GIT HISTORY WITH `git mv`.** Never use plain `rm`/`cp`/`mv` or filesystem-only writes that break git file identity and blame.
-> 4. **ZERO BROKEN REFERENCES (CODE & NON-CODE).** Scan and update static/dynamic imports, CSS `url()` assets, test fixtures, string paths, build configs, and `.csproj` inclusions.
-> 5. **MANDATORY POST-MIGRATION VERIFICATION.** Finish with formatters (scoped to touched files), linters, type-checkers/builds, and targeted tests (`core` › _Post-edit verification_).
+> 4. **Update every reference to a moved path** (static/dynamic imports, CSS `url()` assets, test fixtures, string paths, build configs, `.csproj` inclusions) so nothing dangles.
+> 5. **Verify after the move:** formatters scoped to touched files, linters, type-check or build, and targeted tests (`core` › _Post-edit verification_).
 
 ---
 

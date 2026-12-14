@@ -86,7 +86,7 @@ Preview conflicts without touching the tree (`git -C "$R" merge-tree --write-tre
 1. **Preflight:** refuse on the default branch, a detached HEAD or tracked working-tree edits (never stash). **Base:** the argument, else the open PR's target branch (`pr-host` › *Resolve the PR from a branch*), else `origin/HEAD`; never assume `main`.
 2. **Merge:** `git -C "$R" fetch origin`, then `git -C "$R" merge --no-commit --no-ff <base>` (`--no-commit` keeps gate output in the merge commit). Already up to date → say so and stop.
 3. **Resolve** per Steps 1–5. Keep this branch's structure and fold the base's additions in; when the base already holds this branch's own work (a squash-merged PR it stacked on), prefer this branch's hunks and say so per file. Mark each conflict trivial or non-trivial (competing values, shape vs. content, modify/delete, or a user decision).
-4. **Gates:** run [`/commit`](../commit/SKILL.md) › *Step 2: Skill-drift gate (before grouping)* and the repo's formatters and import sorters (`commit` › *Step 4: Run the repo's pre-commit gates*) on the merged files. Stage every file they modify; `git -C "$R" status --short` must show no unstaged tracked edits.
+4. **Gates:** run [`/commit`](../commit/SKILL.md) › *Step 2: Skill-drift gate (before grouping)* and the repo's formatters and import sorters (`commit` › *Step 4: Run the repo's pre-commit and pre-push gates*) on the merged files. Stage every file they modify; `git -C "$R" status --short` must show no unstaged tracked edits.
 5. **Commit** per Step 6 (merge row), then show `git -C "$R" diff --stat HEAD^1 HEAD`.
 6. **Push:** list the non-trivial conflicts with their resolutions and ask; push per `commit` › *Step 6: Push* only on the user's go.
 
