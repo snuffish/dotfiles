@@ -65,5 +65,60 @@ class BacktickInDoubleQuotes(unittest.TestCase):
             self.assertFalse(guard.backtick_in_double_quotes(command), command)
 
 
+
+class EnvDump(unittest.TestCase):
+    def test_denies_commands_that_print_the_whole_environment(self):
+        for command in (
+            "printenv",
+            "printenv -0",
+            "printenv | grep -i token",
+            "printenv > /tmp/env.txt",
+            "env",
+            "env | sort",
+            "env -0",
+            "env -u HOME",
+            "env FOO=1",
+            "set",
+            "export",
+            "export -p",
+            "declare -x",
+            "declare -px",
+            "typeset -x",
+            "sudo printenv",
+            "cd /repo && env",
+            "echo $(printenv)",
+            "cat /proc/self/environ",
+            'xargs -0 -n1 < "/proc/1234/environ"',
+            "ps eww",
+            "ps auxe",
+            "ps eww 1234",
+        ):
+            self.assertIsNotNone(guard.env_dump(command), command)
+
+    def test_allows_reading_one_variable_and_running_a_command_under_env(self):
+        for command in (
+            "printenv CLAUDE_CODE_SESSION_ID",
+            'printenv "TMUX"',
+            "printenv HOME PATH",
+            "env FOO=1 npm test",
+            "env -u HOME bash -c 'echo hi'",
+            "/usr/bin/env python3 script.py",
+            "set -euo pipefail",
+            "export FOO=1",
+            "declare -p FOO",
+            "declare -f my_func",
+            "npm run env",
+            "git config set core.editor vim",
+            "echo env",
+            "grep -n printenv notes.md",
+            "ps -ef",
+            "ps aux",
+            "ps -o pid,ppid,lstart,args -p 42",
+            "cat > Foo.cs <<'EOF'\npublic string Name { get; set; }\nEOF",
+            "python3 -I -c \"import os; print(sorted(os.environ))\"",
+        ):
+            self.assertIsNone(guard.env_dump(command), command)
+
+
 if __name__ == "__main__":
     unittest.main()
