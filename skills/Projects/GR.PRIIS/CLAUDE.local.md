@@ -33,3 +33,13 @@ Applies to every PR I create or draft from a session in this repo, however it wa
 - The container registry `indra3acr` is in a different tenant than GR; GR tokens fail with `unknown tenantId`. Local AcrPull is not needed for normal work: note it once and move on, never block on it or repeat "still blocked".
 - Before giving an `az` or shell command to copy, double-check the tenant IDs and that there are no trailing commas.
 - When I ask for a specific model (Sonnet/Opus) for a subagent or lens, pin the full model ID (e.g. `claude-sonnet-5-5`) and verify it ran on that model: count every `model` value in the agent's output, since the first one is the parent's.
+
+## Agentation browser notes (personal trial)
+
+The `agentation` MCP server (local scope, `127.0.0.1:4747`) carries notes I make on the local priis-web. The toolbar is a patch, not part of any branch: `~/.cache/agent-artifacts/GR.PRIIS/agentation-trial.patch`.
+
+- **Turn on:** `git -C <repo> apply <patch>`, then `npm --prefix frontend/source/priis-web install --no-save agentation@3.1.2`. **Turn off before any commit:** `git -C <repo> apply -R <patch>`. Never commit its files (`agentation-devtools.tsx`, `vite-plugin-jsx-source.ts`, the plugin line in `vite.config.ts`, the toolbar lines in `layout.tsx`, `.claude/launch.json`).
+- **Source line:** take a note's `attributes.data-src` (`file:line:col`, stamped by `vite-plugin-jsx-source.ts`). Its `sourceFile` is wrong on React 19. No `data-src` (elements rendered from data, e.g. markdown): use the last `data-src` in `elementPath`.
+- **Several sessions see every note.** `agentation_acknowledge` a note before working on it and skip notes another session acknowledged; `agentation_resolve` with a one-line summary only after the fix is verified; `agentation_reply` to ask.
+- **Test notes leave the branch as it was.** A note made to test the tool, not by me, gets a throwaway fix: save `git diff -- <file>` to the artifacts dir, then `git restore -- <file>`. On a PR branch, a fix stays only when I asked for that change. `data-src` names the JSX that renders the text; text built by a helper is fixed in the helper.
+- Only the first GR.PRIIS session binds the port. When it closes, the browser holds notes locally until a new session starts.
