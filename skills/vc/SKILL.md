@@ -57,7 +57,7 @@ A question *about* a UI topic is not automatically a visual question. "What kind
 
 ## Launch from the terminal
 
-The app forks this CLI session (`vc --fork`), so the conversation, the plan and the files read so far carry over. Done when the user has the URL and knows the conversation now goes on in the browser.
+The app runs a copy of this session (`vc --fork`), so the conversation, the plan and the files read so far carry over; this session's transcript is never written by the app. Done when the user has the URL and knows the conversation now goes on in the browser.
 
 1. Check the launcher with `command -v vc`. Missing: tell the user to run `~/Projects/visual-companion/install.sh` once on this machine (it builds the app and links `~/.local/bin/vc`; `README.md` there), and stop.
 2. Write the brief, what to show and why, to `<artifact-dir>/vc-brief-<topic>.md`. `vc --brief` takes a file path as well as text (`src/server/cli/args.ts` `readBrief`), which spares the shell quoting.
@@ -70,7 +70,7 @@ The app forks this CLI session (`vc --fork`), so the conversation, the plan and 
 
    - Outside tmux, run `vc --fork "$CLAUDE_CODE_SESSION_ID" --brief <brief-file>` with `run_in_background: true` and read the URL from its output. The app then lives only as long as this CLI session and its background jobs: say so to the user.
 4. Give the user the URL exactly as vc printed it. The server answers 403 to a request whose Host is not `127.0.0.1` or `localhost` on its port (`src/server/http/auth.ts` `isAllowedHost`), so don't rewrite the host.
-5. Tell the user the conversation continues in the browser and this terminal session is now the older copy: continue there, not here. **⟲ Back** in the app ends it and hands the conversation back (*Ending*, step 2). End your turn.
+5. Tell the user the design conversation continues in the browser, and **⟲ Back** there returns to this session (*Back in the launching session*); nothing else to do here until then. End your turn.
 
 Gotchas:
 
@@ -106,11 +106,15 @@ Run this at the end of any UI phase whose plan or design names an agreed mockup,
 
 ## Ending
 
-1. State the pick in chat with the screen's file name and the path of `result.json` (`<artifact-dir>/.visual-companion/<app-session>/`, `src/server/session/session-files.ts`). If the pick will be built, submit the build contract too (*Mockups that will be built*, step 2) and give the path of its `contract-<mockup>.json`, in the same folder as `result.json`.
-2. The user leaves with **⟲ Back**, which denies waiting approvals, cancels a waiting screen and closes Claude Code (`src/server/session/hub.ts` `backToCli`); the server then exits. Where it hands the conversation back (`src/server/cli/args.ts` `returnTargetOf`):
-   - **⟲ Back to CLI** (the default): prints the `claude --resume <id>` command.
-   - **⟲ Back to Claude app**, when vc was started from a Claude desktop app session (`CLAUDE_CODE_ENTRYPOINT=claude-desktop`): opens `claude://resume?session=<id>` so the app imports the conversation, and prints the command as a fallback.
-   - `vc --return-to cli|desktop` overrides the detection.
+1. State the pick in chat with the screen's file name and the path of `result.json` (`<artifact-dir>/.visual-companion/<app-session>/`, `src/server/session/session-files.ts`). If the pick will be built, submit the build contract too (*Mockups that will be built*, step 2) and give the path of its `contract-<mockup>.json`, in the same folder as `result.json`. Then stop: the build continues in the original session after ⟲ Back.
+2. The user leaves with **⟲ Back**, which denies waiting approvals, cancels a waiting screen and closes Claude Code (`src/server/session/hub.ts` `backToCli`); the server then exits. With `--fork` it returns to the **original** session, not the app's copy (`src/server/session/session-switcher.ts` `handoverFor`). Once the copy has run a turn, it writes `handback.md` in the vc session folder (`src/server/session/handback.ts`) and prints one line naming it, which reaches the launching session when vc ran as its background job. Where it goes (`src/server/cli/args.ts` `returnTargetOf`):
+   - **⟲ Back to CLI** (the default): back to the terminal session vc was started from; `claude --resume <original id>` if it was closed.
+   - **⟲ Back to Claude app**, when vc was started from a Claude desktop app session (`CLAUDE_CODE_ENTRYPOINT=claude-desktop`): opens `claude://code/continue?session=<CLAUDE_CODE_HOST_SESSION_ID>`, which shows that session where it is (`originAppUrlOf`); `claude://resume?session=<id>` when vc forked another session.
+   - `vc --return-to cli|desktop` overrides the detection. `vc --back-to copy` hands over the copy instead (the desktop app then imports the copy as a second session, and the original becomes the older one); use it only when the user asks.
 3. An unused app exits after 4 hours idle (`src/server/cli/lifecycle.ts`).
 
 Mockups and contracts stay in `<artifact-dir>/.visual-companion/` for later reference. This skill writes no artifact of its own; a calling skill records the decision in its design. A plan that builds a pick copies the session folder into its own `<suffix>/` first (`plan` › _Agreed mockup in the inputs_), since a hand-over to another machine copies only `*-<suffix>.md` and `<suffix>/`. **Save to repo** on an approved build also writes a decision record to `docs/decisions/NNNN-<mockup>.json` and `.md` in the repository, uncommitted (`src/server/decisions/decision-record.ts` `saveDecision`).
+
+## Back in the launching session
+
+When vc's exit output or the user's message names `handback.md`, read that note first. It lists the copy's session id, the picks, each build contract's state and file, and Claude's last reply in the app (`src/server/session/handback.ts` `renderHandback`). Continue from it here; never resume the copy.

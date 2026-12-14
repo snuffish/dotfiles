@@ -30175,10 +30175,10 @@
       }
     },
     {
-      "id": "skills/vc/SKILL.md:110:other:IDLE_TIMEOUT_MS 4 hours",
+      "id": "skills/vc/SKILL.md:114:other:IDLE_TIMEOUT_MS 4 hours",
       "source": {
         "file": "skills/vc/SKILL.md",
-        "line": 110
+        "line": 114
       },
       "kind": "other",
       "value": "IDLE_TIMEOUT_MS 4 hours",
@@ -30252,10 +30252,10 @@
       },
       "kind": "other",
       "value": "claude://resume link",
-      "quote": "opens `claude://resume?session=<id>` so the app imports the conversation, and prints the command as a fallback",
+      "quote": "`claude://resume?session=<id>` when vc forked another session",
       "verify": {
         "method": "manual",
-        "reason": "src/shared/protocol.ts:162 appResumeUrl builds the link; src/server/cli/main.ts:247 onHandover prints the app link and the terminal command; checked in ~/Projects/visual-companion at 78f515f on 2026-12-10 (app repo outside ~/.terminal)"
+        "reason": "src/shared/protocol.ts appResumeUrl builds the link; src/server/session/session-switcher.ts handoverFor uses it when no originAppUrl applies (hub.ts backToCli passes originApp only while context.origin is the --fork session); checked in ~/Projects/visual-companion at 7a2749f on 2026-12-14 (app repo outside ~/.terminal)"
       }
     },
     {
@@ -30270,6 +30270,104 @@
       "verify": {
         "method": "manual",
         "reason": "src/server/cli/args.ts:167 parses --return-to, accepting only cli or desktop; checked in ~/Projects/visual-companion at 78f515f on 2026-12-10 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:109:other:stop at agreed contract",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 109
+      },
+      "kind": "other",
+      "value": "stop at agreed contract",
+      "quote": "Then stop: the build continues in the original session after \u27f2 Back",
+      "verify": {
+        "method": "manual",
+        "reason": "Workflow rule from the 2026-12-14 #32234 run, where both copies built; src/server/session/hub.ts backToCli hands over to the original session; checked in ~/Projects/visual-companion at 7a2749f on 2026-12-14 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:110:symbol:handoverFor",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 110
+      },
+      "kind": "symbol",
+      "value": "handoverFor",
+      "quote": "`src/server/session/session-switcher.ts` `handoverFor`",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/session/session-switcher.ts:18 handoverFor returns the origin session as sessionId when backTo is original and context.origin is set; copyId is the agent's session; checked in ~/Projects/visual-companion at 7a2749f on 2026-12-14 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:110:other:handback.md after a turn",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 110
+      },
+      "kind": "other",
+      "value": "handback.md after a turn",
+      "quote": "Once the copy has run a turn, it writes `handback.md` in the vc session folder (`src/server/session/handback.ts`) and prints one line naming it",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/session/hub.ts:386 writes the note only when handover.copyId is set (session-switcher.ts:30: the agent has a session id); handback.ts writeHandback writes handback.md 0600; src/server/cli/main.ts onHandover prints h.handback.message; checked in ~/Projects/visual-companion at 7a2749f on 2026-12-14 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:112:env_var:CLAUDE_CODE_HOST_SESSION_ID",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 112
+      },
+      "kind": "env_var",
+      "value": "CLAUDE_CODE_HOST_SESSION_ID",
+      "quote": "`claude://code/continue?session=<CLAUDE_CODE_HOST_SESSION_ID>`",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/cli/args.ts:338 originAppUrlOf reads env.CLAUDE_CODE_HOST_SESSION_ID (local_<id>) when CLAUDE_CODE_SESSION_ID equals the --fork id; protocol.ts appContinueUrl builds claude://code/continue; the desktop app (app.asar claudeURLHandler) accepts ^local_[A-Za-z0-9-]{1,64}$ and opened an existing session with no import on 2026-12-14; checked in ~/Projects/visual-companion at 7a2749f on 2026-12-14 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:112:symbol:originAppUrlOf",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 112
+      },
+      "kind": "symbol",
+      "value": "originAppUrlOf",
+      "quote": "which shows that session where it is (`originAppUrlOf`)",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/cli/args.ts:338 originAppUrlOf; checked in ~/Projects/visual-companion at 7a2749f on 2026-12-14 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:113:cli_command:--back-to",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 113
+      },
+      "kind": "cli_command",
+      "value": "--back-to",
+      "quote": "`vc --back-to copy` hands over the copy instead",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/cli/args.ts:178 parses --back-to, accepting only original or copy; null means original; checked in ~/Projects/visual-companion at 7a2749f on 2026-12-14 (app repo outside ~/.terminal)"
+      }
+    },
+    {
+      "id": "skills/vc/SKILL.md:120:symbol:renderHandback",
+      "source": {
+        "file": "skills/vc/SKILL.md",
+        "line": 120
+      },
+      "kind": "symbol",
+      "value": "renderHandback",
+      "quote": "the copy's session id, the picks, each build contract's state and file, and Claude's last reply in the app (`src/server/session/handback.ts` `renderHandback`)",
+      "verify": {
+        "method": "manual",
+        "reason": "src/server/session/handback.ts renderHandback lists the copy session, result.json, decisions.md, screens, each contract's state and file, and the last assistant reply; checked in ~/Projects/visual-companion at 7a2749f on 2026-12-14 (app repo outside ~/.terminal)"
       }
     },
     {
