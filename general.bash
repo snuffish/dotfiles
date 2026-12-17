@@ -127,3 +127,33 @@ function today() {
   date -u "+%F %T (Week %V)"
   date -u "+%A -%eth of %B"
 }
+
+# nosleep [on|off|status]: keep the Mac awake with the lid closed (pmset disablesleep).
+# No argument toggles.
+if [[ "$OSTYPE" == darwin* ]]; then
+  function nosleep() {
+    local current
+    current=$(pmset -g | awk '/SleepDisabled/ {print $2}')
+    case "${1:-toggle}" in
+      on) sudo pmset -a disablesleep 1 ;;
+      off) sudo pmset -a disablesleep 0 ;;
+      status) ;;
+      toggle)
+        if [[ "$current" == "1" ]]; then
+          sudo pmset -a disablesleep 0
+        else
+          sudo pmset -a disablesleep 1
+        fi
+        ;;
+      *)
+        echo "usage: nosleep [on|off|status]" >&2
+        return 1
+        ;;
+    esac
+    if [[ "$(pmset -g | awk '/SleepDisabled/ {print $2}')" == "1" ]]; then
+      echo "nosleep: ON (Mac stays awake with the lid closed)"
+    else
+      echo "nosleep: OFF (normal sleep)"
+    fi
+  }
+fi
