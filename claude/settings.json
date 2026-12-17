@@ -16,7 +16,6 @@
       "Bash(git -C /Users/snuffish/.terminal push)",
       "Bash(quiet dotnet format:*)",
       "Bash(quiet dotnet build:*)",
-      "Bash(quiet dotnet test:*)",
       "Bash(quiet npm run lint:*)",
       "Bash(quiet npm run build:*)",
       "Bash(quiet pwsh -NoProfile -File *backend/scripts/format-changed.ps1*)",
@@ -30,8 +29,7 @@
       "mcp__priis-local__db_write",
       "mcp__priis-local__api_send",
       "mcp__priis-local__operation_apply",
-      "mcp__priis-local__control_ticket_apply",
-      "mcp__priis-local__sensitive_rescan_apply"
+      "mcp__priis-local__control_ticket_apply"
     ],
     "defaultMode": "auto",
     "additionalDirectories": [
@@ -409,7 +407,7 @@
     "csharp-lsp@claude-plugins-official": false,
     "engineering-advanced-skills@claude-code-skills": false,
     "engineering-skills@claude-code-skills": false,
-    "mattpocock-skills@claude-plugins-official": false,
+    "mattpocock-skills@claude-plugins-official": true,
     "claude-mem@thedotmack": true,
     "cc-plugin-you-should-know@builtin": true,
     "frontend-design@claude-plugins-official": false,
@@ -419,10 +417,11 @@
     "cmem-pro@thedotmack": false,
     "only-cli@only-cli": false,
     "mods@benai-mods": false,
-    "subagents-pane@aitmpl": true,
+    "subagents-pane@aitmpl": false,
     "habblaud@habblaud": true,
     "habblaud-permissoes@habblaud": true,
-    "habblaud-mensagens@habblaud": true
+    "habblaud-mensagens@habblaud": true,
+    "floorplan@floorplan": true
   },
   "extraKnownMarketplaces": {
     "claude-code-skills": {
@@ -477,6 +476,12 @@
       "source": {
         "source": "directory",
         "path": "/home/snuffish/Projects/habblaud"
+      }
+    },
+    "floorplan": {
+      "source": {
+        "source": "github",
+        "repo": "haydenschmitty/floorplan"
       }
     }
   },
