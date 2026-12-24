@@ -4750,7 +4750,7 @@
       },
       "kind": "skill_ref",
       "value": "verify-assumptions",
-      "quote": ", `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": ", `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all`, `write-prompt` |",
       "verify": {
         "method": "skill_exists",
         "name": "verify-assumptions",
@@ -4780,7 +4780,7 @@
       },
       "kind": "skill_ref",
       "value": "what-am-I-missing",
-      "quote": ", `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": ", `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all`, `write-prompt` |",
       "verify": {
         "method": "skill_exists",
         "name": "what-am-I-missing",
@@ -4795,7 +4795,7 @@
       },
       "kind": "skill_ref",
       "value": "wt",
-      "quote": ", `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all` |",
+      "quote": ", `state`, `suggestion`, `sync-skills`, `tail-check`, `vc`, `verify-assumptions`, `walkthrough`, `what-am-I-missing`, `wt`, `wt-close-all`, `write-prompt` |",
       "verify": {
         "method": "skill_exists",
         "name": "wt",
@@ -23882,7 +23882,7 @@
       },
       "kind": "skill_ref",
       "value": "artifacts",
-      "quote": "neral (top level) | Command | 66 | `analyze-personal-feedback`, `artifacts`, `brainstorming`, `branch-cleanup`, `bypass`, `clean`, `code-doc",
+      "quote": "neral (top level) | Command | 67 | `analyze-personal-feedback`, `artifacts`, `brainstorming`, `branch-cleanup`, `bypass`, `clean`, `code-doc",
       "verify": {
         "method": "skill_exists",
         "name": "artifacts",
@@ -23986,19 +23986,19 @@
       }
     },
     {
-      "id": "skills/README.md:42:count:67",
+      "id": "skills/README.md:42:count:68",
       "source": {
         "file": "skills/README.md",
         "line": 42
       },
       "kind": "count",
-      "value": "67",
-      "quote": "74 skills total \u2014 67 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
+      "value": "68",
+      "quote": "75 skills total \u2014 68 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/*/SKILL.md",
         "base": "repo",
-        "expected": 67,
+        "expected": 68,
         "op": "eq"
       }
     },
@@ -24010,7 +24010,7 @@
       },
       "kind": "count",
       "value": "6 GR.PRIIS project skills",
-      "quote": "74 skills total \u2014 67 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
+      "quote": "75 skills total \u2014 68 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/Projects/GR.PRIIS/*/SKILL.md",
@@ -24027,7 +24027,7 @@
       },
       "kind": "count",
       "value": "8 Modules",
-      "quote": "74 skills total \u2014 67 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
+      "quote": "75 skills total \u2014 68 general + 6 under `Projects/GR.PRIIS/` + 1 under `Projects/GR.PRIIS.AI/` \u2014 plus 8 Modules.",
       "verify": {
         "method": "count",
         "glob": "skills/_modules/*.md",
