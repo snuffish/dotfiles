@@ -284,15 +284,6 @@
     ],
     "Notification": [
       {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v osascript >/dev/null || exit 0; osascript -e 'display notification \"Claude Code needs your attention\" with title \"Claude Code\"'"
-          }
-        ]
-      },
-      {
         "matcher": "permission_prompt|elicitation_dialog|elicitation_url_dialog|agent_needs_input",
         "hooks": [
           {
