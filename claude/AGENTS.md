@@ -34,6 +34,8 @@ Read the named file before the work it covers; it holds the full rules.
 ## Working Style
 
 - **Analysis-only requests:** when I ask for pros/cons, research, a recommendation, or a design review, do not create or edit files, not even scratch or benchmark files, unless asked. Answer in chat or in the requested artifact only.
+- **Multiple choices:** when presenting multiple options or designs, always pick a clear recommendation and explain the reasoning behind it.
+- **Drafted prompts:** when you write a prompt for me to use, always include your model and effort recommendation and explain the reasoning why. Verify model tiers and thinking/effort levels against `antigravity-guide` (and live docs when needed) rather than inferring from the active session model; if a recommendation is ever wrong or corrected, explicitly disclose that it happened and why.
 
 ## Friction becomes configuration
 
