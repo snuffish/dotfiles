@@ -1,3 +1,5 @@
+When a repo has its own `AGENTS.md` or `CLAUDE.md`, its rules win wherever they differ from my personal ones (commits, worktrees, asking first, running tests): this file, the files it points to, and the imported `MY-RULES.md` and `RULES-AND-TOOLS.md`.
+
 ## Rules read on demand
 
 Read the named file before the work it covers; it holds the full rules.
