@@ -332,6 +332,9 @@ function claude() {
   done
   if (( found )); then
     command claude "${args[@]}"
+  elif [[ "${1:-}" == remote-control || "${1:-}" == rc ]]; then
+    # Remote Control refuses to start with --settings before its verb; it takes its own --settings after it
+    command claude "$1" --settings "$private" "${@:2}"
   else
     command claude --settings "$private" "${args[@]}"
   fi
