@@ -128,32 +128,54 @@ function today() {
   date -u "+%A -%eth of %B"
 }
 
-# nosleep [on|off|status]: keep the Mac awake with the lid closed (pmset disablesleep).
-# No argument toggles.
+# nosleep [on|off|status]: keep the Mac awake with the lid closed (pmset disablesleep) and
+# the screen on, so it doesn't lock by itself (caffeinate -d). No argument toggles.
+# A restart keeps disablesleep but ends caffeinate; "nosleep on" then brings the screen part back.
 if [[ "$OSTYPE" == darwin* ]]; then
   function nosleep() {
-    local current
-    current=$(pmset -g | awk '/SleepDisabled/ {print $2}')
-    case "${1:-toggle}" in
-      on) sudo pmset -a disablesleep 1 ;;
-      off) sudo pmset -a disablesleep 0 ;;
-      status) ;;
-      toggle)
-        if [[ "$current" == "1" ]]; then
-          sudo pmset -a disablesleep 0
-        else
-          sudo pmset -a disablesleep 1
+    local awake=0 screen=0 action="${1:-toggle}"
+    [[ "$(pmset -g | awk '/SleepDisabled/ {print $2}')" == "1" ]] && awake=1
+    # "command" skips the pgrep alias above.
+    command pgrep -xf "caffeinate -d" >/dev/null && screen=1
+
+    if [[ "$action" == "toggle" ]]; then
+      action=on
+      [[ "$awake$screen" == "11" ]] && action=off
+    fi
+
+    case "$action" in
+      on)
+        if [[ "$awake" == "0" ]]; then
+          sudo pmset -a disablesleep 1 || return 1
+          awake=1
+        fi
+        if [[ "$screen" == "0" ]]; then
+          (nohup caffeinate -d >/dev/null 2>&1 &)
+          screen=1
         fi
         ;;
+      off)
+        if [[ "$screen" == "1" ]]; then
+          pkill -xf "caffeinate -d" || return 1
+          screen=0
+        fi
+        if [[ "$awake" == "1" ]]; then
+          sudo pmset -a disablesleep 0 || return 1
+          awake=0
+        fi
+        ;;
+      status) ;;
       *)
         echo "usage: nosleep [on|off|status]" >&2
         return 1
         ;;
     esac
-    if [[ "$(pmset -g | awk '/SleepDisabled/ {print $2}')" == "1" ]]; then
-      echo "nosleep: ON (Mac stays awake with the lid closed)"
-    else
-      echo "nosleep: OFF (normal sleep)"
-    fi
+
+    case "$awake$screen" in
+      11) echo "nosleep: ON (Mac stays awake with the lid closed, screen stays on)" ;;
+      10) echo "nosleep: PARTLY ON (Mac stays awake with the lid closed, but the screen can turn off and lock)" ;;
+      01) echo "nosleep: PARTLY ON (screen stays on, but closing the lid sleeps the Mac)" ;;
+      *) echo "nosleep: OFF (normal sleep)" ;;
+    esac
   }
 fi
