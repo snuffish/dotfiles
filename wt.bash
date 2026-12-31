@@ -5,6 +5,7 @@
 # A tree is safe to remove when it is clean, has no commit missing from every other branch and remote, no running
 # Claude session has its cwd inside it or owns its lock (~/.claude/sessions/<pid>.json, pid alive and procStart matching), and its
 # .worktreeinclude copies equal the main checkout's. Unreadable session registry → unknown → keep.
+# MoonVane's own trees are always kept: its sessions go on in them after a quit, and its Archive removes them.
 # Sourced into zsh too: no zsh special names (path, status) as variables, no unmatched globs.
 
 # Absolute main checkout of the repo that holds $1 (a checkout or any of its worktrees)
@@ -81,6 +82,8 @@ function wt-status() {
     fi
     if [[ $live == alive ]]; then class=keep:live
     elif [[ $live == unknown ]]; then class=keep:unknown
+    # MoonVane leaves this file in the git dir of each tree it makes
+    elif [[ -f "$(git -C "$dir" rev-parse --absolute-git-dir 2>/dev/null)/moonvane-checkout" ]]; then class=keep:moonvane
     elif [[ "$dirty" != 0 ]]; then class=keep:dirty
     elif [[ "${unpushed:-1}" != 0 ]]; then class=keep:unpushed
     else

@@ -146,6 +146,14 @@ class Status(Base):
         self.env["WT_SESSIONS_DIR"] = str(self.reg / "missing")
         self.assertEqual(self.cls("t1"), "keep:unknown")
 
+    def test_moonvane_tree_keeps(self):
+        d = self.new("t1")
+        self.assertEqual(self.cls("t1"), "safe")
+        (Path(self.git(d, "rev-parse", "--absolute-git-dir")) / "moonvane-checkout").write_text(str(self.repo))
+        self.assertEqual(self.cls("t1"), "keep:moonvane")
+        self.wt("wt-sweep", str(self.repo), "--apply")
+        self.assertTrue(d.exists())
+
     def test_include_copy_edited_keeps(self):
         (self.repo / ".gitignore").write_text(".env\n")
         (self.repo / ".env").write_text("A=1\n")
